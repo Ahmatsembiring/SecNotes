@@ -23,6 +23,11 @@ nyata dari pengalaman pengujian.
   bahaya kerentanan secara umum, pendalaman BAC-multitenant-isolation,
   JWT key confusion, SSRF, dan peta sinyal teknologi/arsitektur →
   kelas kerentanan yang kemungkinan menyertainya.
+- `peta-fitur-wajib-diuji.md` — peta 18 fitur aplikasi web yang wajib
+  diuji, disusun per fitur (bukan per kelas kerentanan): kenapa fitur
+  itu secara teknis rawan, kelas kerentanan yang relevan, dan apa yang
+  spesifik dicek. Komplemen dari seri `owasp-top10/` — dipakai saat
+  menyusuri menu/fitur target baru satu per satu.
 
 ## Status Pembahasan
 
