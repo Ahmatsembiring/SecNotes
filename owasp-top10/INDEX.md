@@ -10,14 +10,14 @@
 |---|---|---|---|
 | A01 | Broken Access Control | [A01-broken-access-control.md](A01-broken-access-control.md) | ✅ Tuntas |
 | A02 | Cryptographic Failures | A02-cryptographic-failures.md | ⏳ Belum dibahas |
-| A03 | Injection (SQLi, SSTI, Command Injection, dll) | A03-injection.md | ⏳ Belum dibahas |
+| A03 | Injection (SQLi, SSTI, Command Injection, dll) | [A03-injection.md](A03-injection.md) | ✅ Tuntas |
 | A04 | Insecure Design | A04-insecure-design.md | ⏳ Belum dibahas |
-| A05 | Security Misconfiguration | A05-security-misconfiguration.md | ⏳ Belum dibahas |
+| A05 | Security Misconfiguration | [A05-security-misconfiguration.md](A05-security-misconfiguration.md) | ✅ Tuntas |
 | A06 | Vulnerable and Outdated Components | A06-vulnerable-components.md | ⏳ Belum dibahas |
-| A07 | Identification and Authentication Failures | A07-auth-failures.md | ⏳ Belum dibahas |
+| A07 | Identification and Authentication Failures | [A07-auth-failures.md](A07-auth-failures.md) | ✅ Tuntas |
 | A08 | Software and Data Integrity Failures (termasuk Deserialization) | A08-integrity-failures.md | ⏳ Belum dibahas |
 | A09 | Security Logging and Monitoring Failures | A09-logging-monitoring.md | ⏳ Belum dibahas |
-| A10 | Server-Side Request Forgery (SSRF) | A10-ssrf.md | ⏳ Belum dibahas |
+| A10 | Server-Side Request Forgery (SSRF) | [A10-ssrf.md](A10-ssrf.md) | ✅ Tuntas |
 
 ## Catatan pemetaan ke katalog internal kita
 
