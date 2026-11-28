@@ -11,7 +11,7 @@
 | A01 | Broken Access Control | [A01-broken-access-control.md](A01-broken-access-control.md) | ✅ Tuntas |
 | A02 | Cryptographic Failures | [A02-cryptographic-failures.md](A02-cryptographic-failures.md) | ✅ Tuntas |
 | A03 | Injection (SQLi, SSTI, Command Injection, dll) | [A03-injection.md](A03-injection.md) | ✅ Tuntas |
-| A04 | Insecure Design | A04-insecure-design.md | ⏳ Belum dibahas |
+| A04 | Insecure Design | [A04-insecure-design.md](A04-insecure-design.md) | ✅ Tuntas |
 | A05 | Security Misconfiguration | [A05-security-misconfiguration.md](A05-security-misconfiguration.md) | ✅ Tuntas |
 | A06 | Vulnerable and Outdated Components | A06-vulnerable-components.md | ⏳ Belum dibahas |
 | A07 | Identification and Authentication Failures | [A07-auth-failures.md](A07-auth-failures.md) | ✅ Tuntas |
