@@ -29,12 +29,15 @@ nyata dari pengalaman pengujian.
 | Kelas | Status |
 |---|---|
 | A01 — Broken Access Control | ✅ Tuntas |
-| A02 — Cryptographic Failures | ⏳ Belum |
-| A03 — Injection | ⏳ Belum |
-| A04 — Insecure Design | ⏳ Belum |
-| A05 — Security Misconfiguration | ⏳ Belum |
-| A06 — Vulnerable and Outdated Components | ⏳ Belum |
-| A07 — Identification and Authentication Failures | ⏳ Belum |
-| A08 — Software and Data Integrity Failures | ⏳ Belum |
-| A09 — Security Logging and Monitoring Failures | ⏳ Belum |
-| A10 — Server-Side Request Forgery (SSRF) | ⏳ Belum |
+| A02 — Cryptographic Failures | ✅ Tuntas |
+| A03 — Injection | ✅ Tuntas |
+| A04 — Insecure Design | ✅ Tuntas |
+| A05 — Security Misconfiguration | ✅ Tuntas |
+| A06 — Vulnerable and Outdated Components | ✅ Tuntas |
+| A07 — Identification and Authentication Failures | ✅ Tuntas |
+| A08 — Software and Data Integrity Failures | ✅ Tuntas |
+| A09 — Security Logging and Monitoring Failures | ✅ Tuntas |
+| A10 — Server-Side Request Forgery (SSRF) | ✅ Tuntas |
+
+Seluruh 10 kelas OWASP Top 10 (2021) sudah dibahas tuntas per
+2026-11-28.

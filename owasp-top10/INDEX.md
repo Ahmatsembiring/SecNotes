@@ -16,7 +16,7 @@
 | A06 | Vulnerable and Outdated Components | [A06-vulnerable-components.md](A06-vulnerable-components.md) | ✅ Tuntas |
 | A07 | Identification and Authentication Failures | [A07-auth-failures.md](A07-auth-failures.md) | ✅ Tuntas |
 | A08 | Software and Data Integrity Failures (termasuk Deserialization) | [A08-integrity-failures.md](A08-integrity-failures.md) | ✅ Tuntas |
-| A09 | Security Logging and Monitoring Failures | A09-logging-monitoring.md | ⏳ Belum dibahas |
+| A09 | Security Logging and Monitoring Failures | [A09-logging-monitoring.md](A09-logging-monitoring.md) | ✅ Tuntas |
 | A10 | Server-Side Request Forgery (SSRF) | [A10-ssrf.md](A10-ssrf.md) | ✅ Tuntas |
 
 ## Catatan pemetaan ke katalog internal kita
