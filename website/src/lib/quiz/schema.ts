@@ -1,0 +1,116 @@
+import { z } from "zod";
+
+/**
+ * Format soal kuis yang ditulis di Markdown sebagai blok ```quiz berisi YAML.
+ *
+ *   type: single | http | case   → pilihan ganda (http = interpretasi pesan HTTP statis,
+ *                                   case = studi kasus desain keamanan)
+ *   type: truefalse              → benar/salah
+ *   type: matching               → mencocokkan konsep
+ *
+ * Setiap opsi pilihan ganda wajib punya `why` (pembahasan mengapa benar / kurang tepat).
+ */
+const text = z.string().trim().min(1).max(4000);
+const quizId = z
+  .string()
+  .regex(/^[\w.-]+$/, "id hanya boleh huruf, angka, titik, garis bawah, dan tanda hubung")
+  .max(80);
+const level = z.enum(["dasar", "menengah", "lanjut"]).optional();
+
+export const quizOptionSchema = z.object({
+  text,
+  correct: z.boolean().optional().default(false),
+  why: text,
+});
+
+export const choiceQuestionSchema = z
+  .object({
+    id: quizId,
+    type: z.enum(["single", "http", "case"]),
+    level,
+    question: text,
+    scenario: z.string().trim().max(4000).optional(),
+    code: z.string().max(4000).optional(),
+    lang: z.string().max(20).optional(),
+    options: z.array(quizOptionSchema).min(2).max(6),
+    explanation: z.string().trim().max(4000).optional(),
+  })
+  .refine((q) => q.options.filter((o) => o.correct).length === 1, { message: "Tepat satu opsi harus bertanda correct: true" })
+  .refine((q) => q.type !== "http" || !!q.code, { message: "Soal type http wajib memiliki `code` (pesan HTTP statis)" })
+  .refine((q) => q.type !== "case" || !!q.scenario, { message: "Soal type case wajib memiliki `scenario`" });
+
+export const trueFalseQuestionSchema = z.object({
+  id: quizId,
+  type: z.literal("truefalse"),
+  level,
+  statement: text,
+  code: z.string().max(4000).optional(),
+  lang: z.string().max(20).optional(),
+  answer: z.boolean(),
+  explanation: text,
+});
+
+export const matchingQuestionSchema = z
+  .object({
+    id: quizId,
+    type: z.literal("matching"),
+    level,
+    question: text,
+    pairs: z
+      .array(z.object({ left: z.string().trim().min(1).max(300), right: z.string().trim().min(1).max(500) }))
+      .min(2)
+      .max(8),
+    explanation: text,
+  })
+  .refine((q) => new Set(q.pairs.map((p) => p.right)).size === q.pairs.length, { message: "Setiap pasangan kanan harus unik" });
+
+export const quizQuestionSchema = z.union([choiceQuestionSchema, trueFalseQuestionSchema, matchingQuestionSchema]);
+
+export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
+export type ChoiceQuestion = z.infer<typeof choiceQuestionSchema>;
+export type TrueFalseQuestion = z.infer<typeof trueFalseQuestionSchema>;
+export type MatchingQuestion = z.infer<typeof matchingQuestionSchema>;
+
+export const QUIZ_TYPE_LABEL: Record<QuizQuestion["type"], string> = {
+  single: "Pilihan ganda",
+  http: "Interpretasi HTTP",
+  case: "Studi kasus desain",
+  truefalse: "Benar / Salah",
+  matching: "Mencocokkan konsep",
+};
+
+/** Jawaban yang disimpan: indeks opsi (pilihan ganda), boolean (benar/salah), atau daftar jawaban kanan (matching). */
+export const quizAnswerSchema = z.object({
+  answer: z.union([z.number().int().min(0).max(10), z.boolean(), z.array(z.string().max(500)).max(10)]),
+  correct: z.boolean(),
+  answeredAt: z.string().min(1).max(64),
+});
+export const quizAnswersSchema = z.record(z.string().max(80), quizAnswerSchema);
+export type QuizAnswer = z.infer<typeof quizAnswerSchema>;
+export type QuizAnswers = z.infer<typeof quizAnswersSchema>;
+
+/** PRNG kecil (mulberry32) — urutan acak yang sama di server & client (tanpa hydration mismatch). */
+function seeded(seedText: string) {
+  let h = 1779033703 ^ seedText.length;
+  for (let i = 0; i < seedText.length; i++) {
+    h = Math.imul(h ^ seedText.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
+  const rand = seeded(seed);
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j]!, out[i]!];
+  }
+  return out;
+}

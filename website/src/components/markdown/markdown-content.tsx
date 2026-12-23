@@ -8,6 +8,7 @@ import { Blockquote, Paragraph } from "./callout";
 import { TableBlock } from "./table-block";
 import { CodeBlock } from "./code-block";
 import { MermaidDiagram } from "./mermaid-diagram";
+import { QuizBlock } from "@/components/quiz/quiz-block";
 
 type AnyProps = Record<string, unknown> & { children?: React.ReactNode };
 
@@ -39,6 +40,8 @@ const components: Partial<Components> = {
   div: (props: AnyProps) =>
     props["data-mermaid"] !== undefined ? (
       <MermaidDiagram code={typeof props.children === "string" ? props.children : String(props.children ?? "")} />
+    ) : props["data-quiz"] !== undefined ? (
+      <QuizBlock source={typeof props.children === "string" ? props.children : String(props.children ?? "")} />
     ) : (
       <div>{props.children}</div>
     ),

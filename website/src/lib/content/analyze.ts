@@ -33,7 +33,11 @@ export interface Analysis {
   parts: string[];
   rawLinks: string[];
   searchSections: SectionText[];
+  /** ID soal dari blok ```quiz (baris `id:`), urut sesuai dokumen. */
+  quizIds: string[];
 }
+
+const QUIZ_ID = /^id:\s*["']?([\w.-]+)["']?\s*$/m;
 
 const collapse = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -87,13 +91,21 @@ export function analyzeMarkdown(body: string): Analysis {
   let diagrams = 0;
   let images = 0;
   let codeWords = 0;
+  let quizzes = 0;
+  const quizIds: string[] = [];
   visit(tree, (node) => {
     if (node.type === "table") tables++;
     else if (node.type === "image") images++;
     else if (node.type === "code") {
       const lang = (node as { lang?: string | null }).lang?.toLowerCase();
       if (lang === "mermaid") diagrams++;
-      else {
+      else if (lang === "quiz") {
+        quizzes++;
+        const value = (node as { value: string }).value;
+        const id = value.match(QUIZ_ID)?.[1];
+        if (id) quizIds.push(id);
+        codeWords += countWords(value);
+      } else {
         codeBlocks++;
         codeWords += countWords((node as { value: string }).value);
       }
@@ -158,10 +170,11 @@ export function analyzeMarkdown(body: string): Analysis {
     title,
     description,
     toc,
-    stats: { words: proseWords + codeWords, readingMinutes, headings, tables, codeBlocks, diagrams, images, lines },
+    stats: { words: proseWords + codeWords, readingMinutes, headings, tables, codeBlocks, diagrams, images, lines, quizzes },
     sections,
     parts,
     rawLinks,
     searchSections,
+    quizIds,
   };
 }

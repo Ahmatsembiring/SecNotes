@@ -18,7 +18,7 @@ import {
 } from "shiki";
 import type { DocRecord } from "@/types/content";
 import { getContentIndex, resolveCodeRef, resolveDocLink } from "./index";
-import { assignHeadingIds, markCallouts, markMermaid, rewriteLinks, stripLeadingTitle, type LinkResolver } from "./remark-plugins";
+import { assignHeadingIds, markCallouts, markMermaid, markQuiz, rewriteLinks, stripLeadingTitle, type LinkResolver } from "./remark-plugins";
 import { resolveRelative } from "./paths";
 
 // ---------------------------------------------------------------------------
@@ -51,13 +51,13 @@ async function highlight(code: string, rawLang: string): Promise<{ lang: string;
   return { lang, tree: codeEl.children };
 }
 
-/** Blok mermaid: lepaskan dari <pre> pembungkus agar dirender sebagai diagram. */
+/** Blok mermaid & quiz: lepaskan dari <pre> pembungkus agar dirender sebagai komponen. */
 function rehypeUnwrapMermaid() {
   return (tree: HastRoot) => {
     visit(tree, "element", (node: Element, index, parent) => {
       if (node.tagName !== "pre" || !parent || index === undefined) return;
       const child = node.children.find((c) => c.type === "element");
-      if (child && child.type === "element" && child.tagName === "div" && child.properties.dataMermaid !== undefined) {
+      if (child && child.type === "element" && child.tagName === "div" && (child.properties.dataMermaid !== undefined || child.properties.dataQuiz !== undefined)) {
         parent.children[index] = child;
       }
     });
@@ -100,10 +100,10 @@ const sanitizeSchema: SanitizeSchema = {
   attributes: {
     ...defaultSchema.attributes,
     "*": [...(defaultSchema.attributes?.["*"] ?? []), "id"],
-    a: [...(defaultSchema.attributes?.a ?? []), "dataDocId", "dataExternal", "dataBrokenLink", "dataUnsafeLink", "dataCodeRef"],
+    a: [...(defaultSchema.attributes?.a ?? []), "dataDocId", "dataExternal", "dataBrokenLink", "dataUnsafeLink", "dataCodeRef", "dataSiteLink"],
     blockquote: ["dataCallout", "dataCalloutLabel"],
     p: ["dataCallout", "dataCalloutLabel"],
-    div: ["dataMermaid"],
+    div: ["dataMermaid", "dataQuiz"],
     code: [["className", /^language-[\w+#.-]+$/]],
     input: [["type", "checkbox"], ["disabled", true], "checked"],
     li: [["className", "task-list-item"]],
@@ -150,6 +150,7 @@ export async function renderDocToHast(doc: DocRecord): Promise<RenderedDoc> {
       stripLeadingTitle(tree);
       markCallouts(tree);
       markMermaid(tree);
+      markQuiz(tree);
       rewriteLinks(tree, resolver);
     })
     .use(remarkRehype, { allowDangerousHtml: false })

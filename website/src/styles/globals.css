@@ -29,13 +29,17 @@
   --row-alt: #f6f8fa;
   --overlay: rgba(15, 23, 42, 0.45);
 
-  /* identitas jalur */
+  /* identitas jalur: Web = biru, Android = emerald, API = oranye, HTTP Reference = violet, Umum = slate */
   --track-web: #2563eb;
   --track-web-soft: rgba(37, 99, 235, 0.1);
   --track-android: #047857;
   --track-android-soft: rgba(4, 120, 87, 0.1);
-  --track-general: #7c3aed;
-  --track-general-soft: rgba(124, 58, 237, 0.1);
+  --track-api: #c2410c;
+  --track-api-soft: rgba(234, 88, 12, 0.1);
+  --track-http: #7c3aed;
+  --track-http-soft: rgba(124, 58, 237, 0.1);
+  --track-general: #475569;
+  --track-general-soft: rgba(71, 85, 105, 0.1);
 
   --article-font-size: 17px;
   --header-h: 3.5rem;
@@ -67,8 +71,12 @@
   --track-web-soft: rgba(59, 130, 246, 0.14);
   --track-android: #34d399;
   --track-android-soft: rgba(16, 185, 129, 0.14);
-  --track-general: #a78bfa;
-  --track-general-soft: rgba(139, 92, 246, 0.14);
+  --track-api: #fb923c;
+  --track-api-soft: rgba(249, 115, 22, 0.14);
+  --track-http: #a78bfa;
+  --track-http-soft: rgba(139, 92, 246, 0.14);
+  --track-general: #94a3b8;
+  --track-general-soft: rgba(148, 163, 184, 0.14);
 }
 
 @theme inline {
@@ -92,6 +100,10 @@
   --color-track-web-soft: var(--track-web-soft);
   --color-track-android: var(--track-android);
   --color-track-android-soft: var(--track-android-soft);
+  --color-track-api: var(--track-api);
+  --color-track-api-soft: var(--track-api-soft);
+  --color-track-http: var(--track-http);
+  --color-track-http-soft: var(--track-http-soft);
   --color-track-general: var(--track-general);
   --color-track-general-soft: var(--track-general-soft);
 

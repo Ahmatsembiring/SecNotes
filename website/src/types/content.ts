@@ -1,6 +1,6 @@
 import type { DocGroup } from "@/config/site";
 
-export type TrackId = "web" | "android" | "general";
+export type TrackId = "web" | "android" | "api" | "http" | "general";
 
 export type CalloutType =
   | "note"
@@ -28,6 +28,8 @@ export interface DocStats {
   diagrams: number;
   images: number;
   lines: number;
+  /** Jumlah blok ```quiz (soal interaktif). */
+  quizzes: number;
 }
 
 /** Ringkasan dokumen yang aman dikirim ke client (tanpa isi penuh). */
@@ -42,15 +44,19 @@ export interface DocSummary {
   track: TrackId;
   group: DocGroup;
   order: number;
-  /** Kode kelas, mis. "A01" / "M05" bila terdeteksi dari judul. */
+  /** Kode kelas, mis. "A01" / "M05" / "API1" bila terdeteksi dari judul. */
   code?: string;
   /** Edisi standar yang tertulis di judul, mis. "2021" dari "A01:2021". */
   edition?: string;
+  /** Kunci modul (sub-folder), mis. "api-security/01-fundamentals". */
+  module?: string;
   stats: DocStats;
   /** Bagian pembelajaran yang terdeteksi dari heading (lihat config learningSections). */
   sections: string[];
   /** Judul bagian (H1 sekunder) bila dokumen dipecah per BAGIAN. */
   parts: string[];
+  /** ID soal kuis di dokumen ini (bila ada). */
+  quizIds?: string[];
 }
 
 export interface InternalLink {
@@ -74,8 +80,11 @@ export interface DocRecord extends DocSummary {
 }
 
 export interface NavGroup {
+  /** Kunci unik grup di dalam jalur, mis. "intro" atau "mod:api-security/01-fundamentals". */
+  key: string;
   group: DocGroup;
   label: string;
+  description?: string;
   docs: DocSummary[];
 }
 
@@ -90,6 +99,8 @@ export interface TrackNav {
   docCount: number;
   moduleCount: number;
   readingMinutes: number;
+  /** true bila modul jalur ini berupa sub-folder (bukan satu file per modul). */
+  hasModules: boolean;
 }
 
 export interface ContentIssue {
@@ -118,8 +129,9 @@ export interface TrackMeta {
   shortTitle: string;
   description: string;
   standard?: string;
-  groups: { group: NavGroup["group"]; label: string; docIds: string[] }[];
+  groups: { key: string; group: NavGroup["group"]; label: string; description?: string; docIds: string[] }[];
   docCount: number;
   moduleCount: number;
   readingMinutes: number;
+  hasModules: boolean;
 }

@@ -2,7 +2,8 @@
 
 import type { ExportData, Note } from "./schema";
 import { exportSchema } from "./schema";
-import { bookmarksStore, historyStore, notesStore, progressStore, recentSearchesStore } from "./stores";
+import { bookmarksStore, historyStore, notesStore, progressStore, quizStore, recentSearchesStore } from "./stores";
+import type { QuizAnswer } from "@/lib/quiz/schema";
 
 const now = () => new Date().toISOString();
 const HISTORY_LIMIT = 200;
@@ -93,6 +94,16 @@ export function clearRecentSearches() {
   recentSearchesStore.reset();
 }
 
+// ----------------------------- Quiz ---------------------------------------
+export function saveQuizAnswer(id: string, answer: QuizAnswer["answer"], correct: boolean) {
+  quizStore.set((q) => ({ ...q, [id]: { answer, correct, answeredAt: now() } }));
+}
+
+export function clearQuizAnswers(ids: string[]) {
+  const drop = new Set(ids);
+  quizStore.set((q) => Object.fromEntries(Object.entries(q).filter(([k]) => !drop.has(k))));
+}
+
 // ----------------------------- Export / Import ----------------------------
 export function buildExport(): ExportData {
   return {
@@ -103,6 +114,7 @@ export function buildExport(): ExportData {
     history: historyStore.get(),
     bookmarks: bookmarksStore.get(),
     notes: notesStore.get(),
+    quiz: quizStore.get(),
   };
 }
 
@@ -129,4 +141,5 @@ export function applyImport(data: ExportData) {
   historyStore.set(data.history);
   bookmarksStore.set(data.bookmarks);
   notesStore.set(data.notes);
+  quizStore.set(data.quiz);
 }

@@ -5,7 +5,7 @@
 import type { Root, Heading, Blockquote, Paragraph, Code, Link, Image, InlineCode, PhrasingContent, Text } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { visit, SKIP } from "unist-util-visit";
-import { calloutLabelMap } from "@/config/site";
+import { calloutLabelMap, isSitePageLink } from "@/config/site";
 import type { CalloutType } from "@/types/content";
 import { createHeadingSlugger } from "./slug";
 
@@ -128,6 +128,10 @@ export function rewriteLinks(tree: Root, resolver: LinkResolver): void {
         }
         return;
       }
+      if (isSitePageLink(url)) {
+        setData(link, { hProperties: { dataSiteLink: "true" } });
+        return;
+      }
       const resolved = resolver.resolveDoc(url);
       if (resolved) {
         link.url = resolved.href;
@@ -164,6 +168,18 @@ export function rewriteLinks(tree: Root, resolver: LinkResolver): void {
       return SKIP;
     }
     return undefined;
+  });
+}
+
+/** Ubah blok ```quiz (YAML) menjadi elemen khusus yang dirender sebagai kuis interaktif. */
+export function markQuiz(tree: Root): void {
+  visit(tree, "code", (node: Code) => {
+    if ((node.lang ?? "").toLowerCase() !== "quiz") return;
+    setData(node, {
+      hName: "div",
+      hProperties: { dataQuiz: "true" },
+      hChildren: [{ type: "text", value: node.value } satisfies Text as unknown],
+    });
   });
 }
 

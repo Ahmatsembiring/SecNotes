@@ -108,10 +108,10 @@ export function PrevNext({ prev, next, track }: { prev?: DocSummary; next?: DocS
   );
 }
 
-function RelatedList({ title, docs }: { title: string; docs: DocSummary[] }) {
+function RelatedList({ title, docs, testId }: { title: string; docs: DocSummary[]; testId?: string }) {
   if (!docs.length) return null;
   return (
-    <div>
+    <div data-testid={testId}>
       <p className="mb-2 text-xs font-medium text-muted">{title}</p>
       <ul className="grid gap-2 sm:grid-cols-2">
         {docs.map((d) => {
@@ -133,13 +133,14 @@ function RelatedList({ title, docs }: { title: string; docs: DocSummary[] }) {
   );
 }
 
-export function RelatedDocs({ outgoing, incoming }: { outgoing: DocSummary[]; incoming: DocSummary[] }) {
-  if (!outgoing.length && !incoming.length) return null;
+export function RelatedDocs({ outgoing, incoming, meta = [] }: { outgoing: DocSummary[]; incoming: DocSummary[]; meta?: DocSummary[] }) {
+  if (!outgoing.length && !incoming.length && !meta.length) return null;
   return (
     <section aria-labelledby="related-heading" className="no-print space-y-4">
       <h2 id="related-heading" className="flex items-center gap-2 text-base font-semibold">
         <Link2 className="size-4 text-muted" /> Dokumentasi terkait
       </h2>
+      <RelatedList title="Materi terkait lintas jalur (Web · Android · API · HTTP)" docs={meta} testId="related-meta" />
       <RelatedList title="Dirujuk oleh dokumen ini" docs={outgoing} />
       <RelatedList title="Dokumen yang merujuk ke sini" docs={incoming} />
     </section>

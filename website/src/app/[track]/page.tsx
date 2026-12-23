@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpen, Clock, Layers } from "lucide-react";
-import { tracks as trackConfigs } from "@/config/site";
+import { ArrowRight, BookOpen, Clock, Layers, ListChecks } from "lucide-react";
+import { interactiveTools, tracks as trackConfigs } from "@/config/site";
 import { getContentIndex } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/lib/format";
@@ -9,6 +10,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { trackStyle } from "@/components/layout/track-style";
 import { ModuleCard } from "@/components/learning/module-card";
 import { TrackProgressHeader } from "@/components/learning/track-progress-header";
+import { ToolCard } from "@/components/learning/tool-card";
 
 export const dynamicParams = false;
 
@@ -37,7 +39,10 @@ export default async function TrackPage({ params }: Props) {
   const track = idx.tracks.find((t) => t.slug === slug);
   if (!track) notFound();
   const style = trackStyle[track.id];
-  let step = 0;
+  const tools = interactiveTools.filter((t) => t.track === track.id);
+  const quizCount = idx.docs.filter((d) => d.track === track.id).reduce((s, d) => s + d.stats.quizzes, 0);
+  // nomor langkah: berlanjut antar grup, kecuali jalur bermodul (mulai ulang per modul)
+  const groupStart = track.groups.map((_, gi) => (track.hasModules ? 0 : track.groups.slice(0, gi).reduce((n, g) => n + g.docs.length, 0)));
 
   return (
     <PageShell>
@@ -52,7 +57,7 @@ export default async function TrackPage({ params }: Props) {
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{track.description}</p>
             <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
               <li className="flex items-center gap-1.5">
-                <Layers className="size-4" /> {track.moduleCount} modul
+                <Layers className="size-4" /> {track.moduleCount} {track.hasModules ? "bagian" : "modul"}
               </li>
               <li className="flex items-center gap-1.5">
                 <BookOpen className="size-4" /> {track.docCount} dokumen
@@ -60,29 +65,63 @@ export default async function TrackPage({ params }: Props) {
               <li className="flex items-center gap-1.5">
                 <Clock className="size-4" /> ± {formatMinutes(track.readingMinutes)} membaca
               </li>
+              {quizCount > 0 && (
+                <li className="flex items-center gap-1.5">
+                  <ListChecks className="size-4" /> {quizCount} soal kuis
+                </li>
+              )}
             </ul>
           </div>
 
+          {tools.length > 0 && (
+            <section aria-labelledby="tools-heading" className="mb-10">
+              <h2 id="tools-heading" className="mb-1 text-lg font-semibold tracking-tight">
+                Alat interaktif
+              </h2>
+              <p className="mb-3 text-sm text-muted">Semua data diambil dari file Markdown jalur ini; tidak ada request jaringan ke sistem luar.</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {tools.map((t) => (
+                  <ToolCard key={t.href} tool={t} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {track.id === "api" && (
+            <Link
+              href="/http-reference"
+              className="mb-10 flex items-center justify-between gap-3 rounded-xl border border-track-http/40 bg-track-http-soft px-4 py-3 text-sm transition-colors hover:border-track-http"
+            >
+              <span>
+                <span className="font-medium text-track-http">HTTP Reference Center</span>
+                <span className="text-muted"> — kamus status code, header, CORS, dan glosarium yang dipakai di seluruh modul.</span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-track-http" />
+            </Link>
+          )}
+
           <div className="space-y-10">
-            {track.groups.map((g) => (
-              <section key={g.group} aria-labelledby={`g-${g.group}`}>
-                <div className="mb-3">
-                  <h2 id={`g-${g.group}`} className="text-lg font-semibold tracking-tight">
-                    {g.label} <span className="text-sm font-normal text-muted">({g.docs.length})</span>
-                  </h2>
-                  <p className="text-sm text-muted">{GROUP_INTRO[g.group]}</p>
-                </div>
-                <ol className="space-y-3">
-                  {g.docs.map((d) => {
-                    step++;
-                    const rec = idx.byId.get(d.id)!;
-                    // outline: BAGIAN (H1 sekunder) bila ada; untuk roadmap pakai H2 (fase)
-                    const outline = d.parts.length ? d.parts : g.group === "roadmap" ? rec.toc.filter((t) => t.level === 2).map((t) => t.text) : undefined;
-                    return <ModuleCard key={d.id} doc={d} step={step} outline={outline} />;
-                  })}
-                </ol>
-              </section>
-            ))}
+            {track.groups.map((g, gi) => {
+              return (
+                <section key={g.key} aria-labelledby={`g-${g.key}`}>
+                  <div className="mb-3">
+                    <h2 id={`g-${g.key}`} className="text-lg font-semibold tracking-tight">
+                      {g.label} <span className="text-sm font-normal text-muted">({g.docs.length})</span>
+                    </h2>
+                    <p className="text-sm text-muted">{g.description ?? GROUP_INTRO[g.group]}</p>
+                  </div>
+                  <ol className="space-y-3">
+                    {g.docs.map((d, di) => {
+                      const step = (groupStart[gi] ?? 0) + di + 1;
+                      const rec = idx.byId.get(d.id)!;
+                      // outline: BAGIAN (H1 sekunder) bila ada; untuk roadmap pakai H2 (fase)
+                      const outline = d.parts.length ? d.parts : g.group === "roadmap" ? rec.toc.filter((t) => t.level === 2).map((t) => t.text) : undefined;
+                      return <ModuleCard key={d.id} doc={d} step={step} outline={outline} />;
+                    })}
+                  </ol>
+                </section>
+              );
+            })}
           </div>
         </div>
         <aside className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">

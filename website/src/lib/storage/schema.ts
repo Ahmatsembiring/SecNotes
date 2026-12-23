@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { quizAnswersSchema } from "@/lib/quiz/schema";
 
 const iso = z.string().min(1).max(64);
 const docId = z.string().min(1).max(512);
@@ -59,5 +60,7 @@ export const exportSchema = z.object({
   history: historySchema.default([]),
   bookmarks: bookmarksSchema.default([]),
   notes: notesSchema.default([]),
+  /** Jawaban kuis (ditambahkan setelah versi awal; file ekspor lama tetap valid). */
+  quiz: quizAnswersSchema.default({}),
 });
 export type ExportData = z.infer<typeof exportSchema>;

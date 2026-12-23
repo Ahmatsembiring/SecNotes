@@ -6,7 +6,7 @@ import { Bookmark, ChevronDown, ChevronsUpDown, PanelLeftClose, Search, X } from
 import { cn } from "@/lib/utils";
 import type { TrackId } from "@/types/content";
 import { useContent } from "@/components/layout/content-provider";
-import { trackStyle } from "@/components/layout/track-style";
+import { stripCodePrefix, trackStyle } from "@/components/layout/track-style";
 import { useBookmarks, useProgress } from "@/hooks/use-learning";
 import { useMounted } from "@/hooks/use-mounted";
 import { Progress } from "@/components/ui/progress";
@@ -42,6 +42,8 @@ export function DocSidebar({
   const style = trackStyle[track.id];
 
   const allDocIds = track.groups.flatMap((g) => g.docIds);
+  // Jalur besar (mis. HTTP Reference): grup selain grup dokumen aktif dilipat secara default.
+  const bigTrack = allDocIds.length > 30;
   const done = mounted ? allDocIds.filter((id) => progress[id]?.status === "completed").length : 0;
   const pct = allDocIds.length ? (done / allDocIds.length) * 100 : 0;
 
@@ -131,18 +133,22 @@ export function DocSidebar({
       <nav className="thin-scroll min-h-0 flex-1 overflow-y-auto px-2 py-3" aria-label={`Navigasi ${track.title}`}>
         {groups.length === 0 && <p className="px-2 py-4 text-center text-xs text-muted">Tidak ada dokumen yang cocok.</p>}
         {groups.map((g) => {
-          const key = track.id + g.group;
-          const isCollapsed = !!collapsed[key] && !q;
+          const key = track.id + ":" + g.key;
+          const defaultCollapsed = bigTrack && !g.docIds.includes(activeDocId);
+          const isCollapsed = (collapsed[key] ?? defaultCollapsed) && !q;
           return (
             <div key={key} className="mb-3">
               <button
                 type="button"
-                onClick={() => setCollapsed((c) => ({ ...c, [key]: !c[key] }))}
-                className="flex w-full items-center justify-between rounded-md px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted hover:text-fg"
+                onClick={() => setCollapsed((c) => ({ ...c, [key]: !(c[key] ?? defaultCollapsed) }))}
+                className="flex w-full items-center justify-between gap-2 rounded-md px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wider text-muted hover:text-fg"
                 aria-expanded={!isCollapsed}
               >
-                {g.label}
-                <ChevronDown className={cn("size-3.5 transition-transform", isCollapsed && "-rotate-90")} />
+                <span className="min-w-0">{g.label}</span>
+                <span className="flex shrink-0 items-center gap-1">
+                  {track.hasModules && <span className="font-normal normal-case tracking-normal">{g.docs.length}</span>}
+                  <ChevronDown className={cn("size-3.5 transition-transform", isCollapsed && "-rotate-90")} />
+                </span>
               </button>
               {!isCollapsed && (
                 <ul className="mt-1 space-y-px">
@@ -163,7 +169,7 @@ export function DocSidebar({
                           <span className="mt-[3px]">{mounted ? <DocStatusIcon entry={progress[d.id]} /> : <DocStatusIcon />}</span>
                           <span className="min-w-0 flex-1">
                             {d.code && <span className={cn("mr-1.5 font-mono text-[11px] font-semibold", style.text)}>{d.code}</span>}
-                            {d.code ? d.title.replace(/^[A-Z]\d{2}:\d{4}\s*[—-]\s*/, "") : d.title}
+                            {d.code ? stripCodePrefix(d.title) : d.title}
                           </span>
                         </Link>
                       </li>
@@ -185,7 +191,7 @@ export function DocSidebar({
               return (
                 <Link key={b.docId + (b.anchor ?? "")} href={d.href} onClick={onNavigate} className="block truncate py-0.5 text-xs text-muted hover:text-fg">
                   {d.code ? `${d.code} · ` : ""}
-                  {d.title.replace(/^[A-Z]\d{2}:\d{4}\s*[—-]\s*/, "")}
+                  {stripCodePrefix(d.title)}
                 </Link>
               );
             })}

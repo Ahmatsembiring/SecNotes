@@ -17,7 +17,7 @@ import { ResultItemBody } from "./result-item";
 import { TrackFilter } from "./track-filter";
 import { resultHref, useSearchEngine, useSearchResults } from "./use-search";
 
-const VALID: (TrackId | "all")[] = ["all", "web", "android", "general"];
+const VALID: (TrackId | "all")[] = ["all", "web", "android", "api", "http", "general"];
 
 export function SearchPageClient() {
   const params = useSearchParams();

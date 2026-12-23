@@ -9,6 +9,7 @@ import type { Heading, Code } from "mdast";
 import { toString } from "mdast-util-to-string";
 import { visit } from "unist-util-visit";
 import { getContentIndex } from "../src/lib/content/index";
+import { getReferenceData } from "../src/lib/content/reference";
 import { parseMarkdown } from "../src/lib/content/analyze";
 import { groupLabels, learningSections, tracks } from "../src/config/site";
 
@@ -18,9 +19,14 @@ const root = idx.root;
 const reportsDir = path.join(root, "reports");
 const today = new Date().toISOString().slice(0, 10);
 
-const errors = idx.issues.filter((i) => i.level === "error");
-console.log(`Dokumen: ${idx.docs.length} · issue: ${idx.issues.length} (error: ${errors.length})`);
-for (const i of idx.issues) console.log(`  [${i.level}] ${i.docId ?? ""} ${i.message}`);
+const ref = getReferenceData();
+const allIssues = [...idx.issues, ...ref.issues];
+const errors = allIssues.filter((i) => i.level === "error");
+console.log(`Dokumen: ${idx.docs.length} · issue: ${allIssues.length} (error: ${errors.length})`);
+console.log(
+  `Referensi HTTP: ${ref.statuses.length} status code (registry ${ref.registry.length}) · ${ref.headers.length} header · ${ref.glossary.length} istilah · ${ref.methods.length} method · ${ref.messages.length} contoh pesan · ${idx.docs.reduce((s, d) => s + d.stats.quizzes, 0)} soal kuis`,
+);
+for (const i of allIssues) console.log(`  [${i.level}] ${i.docId ?? ""} ${i.message}`);
 if (checkOnly) process.exit(errors.length ? 1 : 0);
 
 // ---------------------------------------------------------------------------
@@ -152,7 +158,7 @@ for (const t of idx.tracks) {
   inv.push("");
 }
 inv.push(
-  "Halaman lain: `/` (dashboard), `/web-security`, `/android-security`, `/general`, `/search`, `/bookmarks`, `/progress`, `/notes`, `/search-index.json` (indeks pencarian statis).",
+  "Halaman lain: `/` (dashboard), `/web-security`, `/android-security`, `/api-security`, `/http-reference`, `/general`, `/http-reference/status-codes`, `/http-reference/headers`, `/http-reference/explorer`, `/http-reference/glossary`, `/api-security/quiz`, `/search`, `/bookmarks`, `/progress`, `/notes`, `/search-index.json` (indeks pencarian statis).",
   "",
   "## 4. Statistik per dokumen",
   "",
@@ -183,7 +189,7 @@ inv.push(
   "",
   "### 6.1 Issue dari content engine",
   "",
-  idx.issues.length ? idx.issues.map((i) => `- **${i.level}** \`${i.docId ?? "-"}\`: ${i.message}`).join("\n") : "- Tidak ada: tidak ada tautan internal rusak, slug/ID duplikat, gambar hilang, atau file gagal diproses.",
+  allIssues.length ? allIssues.map((i) => `- **${i.level}** \`${i.docId ?? "-"}\`: ${i.message}`).join("\n") : "- Tidak ada: tidak ada tautan internal rusak, slug/ID duplikat, gambar hilang, atau file gagal diproses.",
   "",
   "### 6.2 Dokumen yang tidak dirujuk dokumen lain",
   "",

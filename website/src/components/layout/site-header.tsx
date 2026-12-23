@@ -11,7 +11,7 @@ import { useSearchDialog } from "@/components/search/search-provider";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { SearchTrigger } from "./search-trigger";
-import { learningNav, primaryNav } from "./nav-items";
+import { learningNav, primaryNav, toolsNav } from "./nav-items";
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(href + "/");
@@ -33,16 +33,17 @@ export function SiteHeader({ leading }: { leading?: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm transition-colors",
+                "whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition-colors xl:px-3",
                 isActive(pathname, item.href) ? "bg-surface-2 text-fg" : "text-muted hover:text-fg",
               )}
             >
-              {item.label}
+              <span className="xl:hidden">{item.short}</span>
+              <span className="hidden xl:inline">{item.label}</span>
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          <SearchTrigger className="mr-1 hidden w-56 md:flex xl:w-72" />
+          <SearchTrigger className="mr-1 hidden w-48 md:flex xl:w-64 2xl:w-72" />
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => open()} aria-label="Cari">
             <Search />
           </Button>
@@ -79,6 +80,18 @@ export function SiteHeader({ leading }: { leading?: React.ReactNode }) {
                       className={cn("flex items-center gap-2 rounded-md px-2 py-2 text-sm", pathname === item.href ? "bg-surface-2 text-fg" : "text-muted hover:text-fg")}
                     >
                       {item.icon && <item.icon className="size-4" />}
+                      {item.label}
+                    </Link>
+                  </SheetClose>
+                ))}
+                <p className="px-2 pb-1 pt-4 text-xs font-medium text-muted">Alat interaktif</p>
+                {toolsNav.map((item) => (
+                  <SheetClose asChild key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={cn("flex items-center gap-2 rounded-md px-2 py-2 text-sm", isActive(pathname, item.href) ? "bg-surface-2 text-fg" : "text-muted hover:text-fg")}
+                    >
+                      <item.icon className="size-4" />
                       {item.label}
                     </Link>
                   </SheetClose>

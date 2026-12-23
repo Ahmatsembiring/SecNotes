@@ -1,12 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
-import { groupLabels, groupOrder, rootFileAssignments, tracks, type DocGroup } from "@/config/site";
+import { groupLabels, groupOrder, isSitePageLink, moduleLabels, rootFileAssignments, tracks, type DocGroup } from "@/config/site";
 import type {
   ContentIssue,
   DocRecord,
   DocSummary,
   InternalLink,
+  NavGroup,
   SearchSection,
   TrackId,
   TrackNav,
@@ -28,6 +29,11 @@ export interface ContentIndex {
   searchSections: Map<string, SectionText[]>;
   /** backlinks: docId → docId yang menautkannya */
   backlinks: Map<string, Set<string>>;
+  /**
+   * Keterkaitan dari metadata frontmatter (`related`, `crossLinks`), dua arah.
+   * Dipakai untuk menautkan materi lama ke materi baru tanpa mengubah file lama.
+   */
+  metaRelations: Map<string, Set<string>>;
   /** aset gambar yang dirujuk & ada di disk: path relatif POSIX → path absolut */
   assets: Map<string, string>;
   /** referensi `file.md` dalam inline code yang tidak ada di repo */
@@ -35,11 +41,22 @@ export interface ContentIndex {
   generatedAt: string;
 }
 
-const VALID_TRACKS: TrackId[] = ["web", "android", "general"];
+const VALID_TRACKS: TrackId[] = ["web", "android", "api", "http", "general"];
 const VALID_GROUPS: DocGroup[] = ["intro", "roadmap", "module", "supporting"];
+/** Kode standar di awal judul: "A01:2021", "M05:2024", "API1:2023". */
+const CODE_PATTERN = /^((?:[A-Z]\d{2})|(?:API\d{1,2})):(\d{4})\b/;
 
 function str(v: unknown): string | undefined {
   return typeof v === "string" && v.trim() ? v.trim() : undefined;
+}
+
+/** "01-fundamentals" → "01 · Fundamentals" (cadangan bila modul tidak dikonfigurasi). */
+function humanizeFolder(moduleKey: string): string {
+  const name = moduleKey.split("/").pop() ?? moduleKey;
+  const m = name.match(/^(\d+)[-_](.*)$/);
+  const words = (m ? m[2]! : name).split(/[-_]+/).filter(Boolean);
+  const label = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  return m ? `${m[1]} · ${label}` : label;
 }
 
 // ---------------------------------------------------------------------------
@@ -89,13 +106,16 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
     const segments = relPath.split("/");
     const topFolder = segments.length > 1 ? segments[0]! : "";
 
-    // ----- Kategori (track) & grup -----
+    // ----- Kategori (track), grup & modul -----
     let track: TrackId = "general";
     let group: DocGroup = isIndexFile(relPath) ? "intro" : "supporting";
+    let moduleKey: string | undefined;
     const folderTrack = tracks.find((t) => t.folders.includes(topFolder));
     if (folderTrack) {
       track = folderTrack.id;
       group = isIndexFile(relPath) && segments.length === 2 ? "intro" : "module";
+      // sub-folder tingkat pertama di dalam folder jalur = satu modul
+      if (segments.length >= 3) moduleKey = segments.slice(0, 2).join("/");
     } else if (segments.length === 1 && rootFileAssignments[relPath]) {
       track = rootFileAssignments[relPath]!.track;
       group = rootFileAssignments[relPath]!.group;
@@ -107,12 +127,13 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
     }
     const fmGroup = str(fm.group) as DocGroup | undefined;
     if (fmGroup && VALID_GROUPS.includes(fmGroup)) group = fmGroup;
+    if (group !== "module") moduleKey = undefined;
 
     const title = str(fm.title) ?? analysis.title ?? relPath.split("/").pop()!.replace(/\.md$/i, "");
     if (!analysis.title && !str(fm.title)) {
       issues.push({ level: "warning", docId: relPath, message: "Tidak ada H1 di awal dokumen; judul diambil dari nama file." });
     }
-    const codeMatch = title.match(/^([A-Z]\d{2}):(\d{4})\b/);
+    const codeMatch = title.match(CODE_PATTERN);
 
     const id = str(fm.id) ?? relPath;
     const slug = Array.isArray(fm.slug)
@@ -134,9 +155,11 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
       order: typeof fm.order === "number" ? fm.order : Number.MAX_SAFE_INTEGER,
       code: codeMatch?.[1],
       edition: codeMatch?.[2],
+      module: moduleKey,
       stats: analysis.stats,
       sections: analysis.sections,
       parts: analysis.parts,
+      quizIds: analysis.quizIds.length ? analysis.quizIds : undefined,
       source: parsed.source,
       body: parsed.body,
       frontmatter: fm,
@@ -168,6 +191,18 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
   }
   const byRelLower = new Map(docs.map((d) => [d.relPath.toLowerCase(), d]));
 
+  // ----- ID soal kuis harus unik di seluruh konten -----
+  const quizOwner = new Map<string, string>();
+  for (const doc of docs) {
+    for (const q of doc.quizIds ?? []) {
+      if (quizOwner.has(q)) issues.push({ level: "error", docId: doc.relPath, message: `ID soal kuis duplikat "${q}" (juga di ${quizOwner.get(q)})` });
+      else quizOwner.set(q, doc.relPath);
+    }
+    if ((doc.quizIds?.length ?? 0) !== doc.stats.quizzes) {
+      issues.push({ level: "error", docId: doc.relPath, message: "Setiap blok ```quiz wajib memiliki baris `id:` yang unik." });
+    }
+  }
+
   // ----- Resolusi tautan internal & backlinks -----
   const backlinks = new Map<string, Set<string>>();
   const assets = new Map<string, string>();
@@ -177,7 +212,7 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
     const parsed = parseCache.get(doc.absPath)!;
     const links: InternalLink[] = [];
     for (const raw of parsed.analysis.rawLinks) {
-      if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("//") || raw.startsWith("#")) continue;
+      if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith("//") || raw.startsWith("#") || isSitePageLink(raw)) continue;
       const target = resolveDocLink(byRelLower, dir, raw);
       links.push({ raw, targetId: target?.doc.id, anchor: target?.anchor });
       if (target) {
@@ -215,15 +250,71 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
     }
   }
 
-  // ----- Urutan: ikuti urutan tautan di INDEX.md folder, lalu config, lalu abjad -----
-  // Hanya INDEX.md di dalam folder jalur yang menentukan urutan modul jalurnya.
+  // ----- Keterkaitan dari metadata (frontmatter related / crossLinks) -----
+  const metaRelations = new Map<string, Set<string>>();
+  const relate = (a: string, b: string) => {
+    if (a === b) return;
+    if (!metaRelations.has(a)) metaRelations.set(a, new Set());
+    if (!metaRelations.has(b)) metaRelations.set(b, new Set());
+    metaRelations.get(a)!.add(b);
+    metaRelations.get(b)!.add(a);
+  };
+  const resolveMetaTarget = (doc: DocRecord, value: string): DocRecord | undefined => {
+    const clean = splitHash(value.trim())[0];
+    const dir = path.posix.dirname(doc.relPath) === "." ? "" : path.posix.dirname(doc.relPath);
+    return byRelLower.get(clean.toLowerCase()) ?? byId.get(clean) ?? resolveDocLink(byRelLower, dir, clean)?.doc;
+  };
+  for (const doc of docs) {
+    const fm = doc.frontmatter;
+    const related = Array.isArray(fm.related) ? fm.related : fm.related === undefined ? [] : null;
+    if (related === null) issues.push({ level: "error", docId: doc.relPath, message: "Frontmatter `related` harus berupa daftar path dokumen." });
+    for (const r of related ?? []) {
+      // `related` di dokumen status code berisi angka (status terkait) — bukan path dokumen
+      if (typeof r !== "string") continue;
+      const target = resolveMetaTarget(doc, r);
+      if (target) relate(doc.id, target.id);
+      else issues.push({ level: "error", docId: doc.relPath, message: `Metadata related menunjuk dokumen yang tidak ada: "${r}"` });
+    }
+    const cross = fm.crossLinks;
+    if (cross !== undefined) {
+      if (!cross || typeof cross !== "object" || Array.isArray(cross)) {
+        issues.push({ level: "error", docId: doc.relPath, message: "Frontmatter `crossLinks` harus berupa peta path → daftar path." });
+        continue;
+      }
+      for (const [from, list] of Object.entries(cross as Record<string, unknown>)) {
+        const source = resolveMetaTarget(doc, from);
+        if (!source) {
+          issues.push({ level: "error", docId: doc.relPath, message: `crossLinks: dokumen sumber tidak ada: "${from}"` });
+          continue;
+        }
+        for (const to of Array.isArray(list) ? list : []) {
+          const target = typeof to === "string" ? resolveMetaTarget(doc, to) : undefined;
+          if (target) relate(source.id, target.id);
+          else issues.push({ level: "error", docId: doc.relPath, message: `crossLinks: dokumen tujuan tidak ada: "${String(to)}"` });
+        }
+      }
+    }
+  }
+
+  // ----- Urutan: telusuri tautan INDEX.md jalur secara mendalam (DFS) -----
+  // INDEX.md jalur menentukan urutan; bila tautannya menunjuk INDEX.md sub-folder,
+  // tautan di dalam INDEX tersebut ikut ditelusuri sehingga isi modul tetap berurutan.
   const indexOrder = new Map<string, number>();
+  let counter = 0;
+  const visitIndex = (indexDoc: DocRecord, seen: Set<string>) => {
+    for (const l of indexDoc.links) {
+      const target = l.targetId ? byId.get(l.targetId) : undefined;
+      if (!target || target.track !== indexDoc.track || target.id === indexDoc.id || indexOrder.has(target.id)) continue;
+      indexOrder.set(target.id, counter++);
+      if (isIndexFile(target.relPath) && !seen.has(target.id)) {
+        seen.add(target.id);
+        visitIndex(target, seen);
+      }
+    }
+  };
   for (const doc of docs) {
     if (doc.group !== "intro" || !doc.relPath.includes("/")) continue;
-    doc.links.forEach((l, i) => {
-      const target = l.targetId ? byId.get(l.targetId) : undefined;
-      if (target && target.track === doc.track && target.id !== doc.id && !indexOrder.has(target.id)) indexOrder.set(target.id, i);
-    });
+    visitIndex(doc, new Set([doc.id]));
   }
   const rootOrder = Object.keys(rootFileAssignments);
   for (const doc of docs) {
@@ -238,7 +329,7 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
 
   // Modul yang tidak tercantum di INDEX.md jalurnya
   for (const doc of docs) {
-    if (doc.group === "module" && !indexOrder.has(doc.id)) {
+    if (doc.group === "module" && !indexOrder.has(doc.id) && doc.order === Number.MAX_SAFE_INTEGER) {
       issues.push({ level: "warning", docId: doc.relPath, message: "Modul belum tercantum di INDEX.md jalurnya (diurutkan di akhir secara abjad)." });
     }
   }
@@ -246,9 +337,32 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
   // ----- Navigasi per jalur -----
   const trackNavs: TrackNav[] = tracks.map((t) => {
     const trackDocs = docs.filter((d) => d.track === t.id);
-    const groups = groupOrder
-      .map((g) => ({ group: g, label: groupLabels[g], docs: trackDocs.filter((d) => d.group === g).map(toSummary) }))
-      .filter((g) => g.docs.length > 0);
+    const groups: NavGroup[] = [];
+    for (const g of groupOrder) {
+      const inGroup = trackDocs.filter((d) => d.group === g);
+      if (!inGroup.length) continue;
+      if (g !== "module") {
+        groups.push({ key: g, group: g, label: groupLabels[g], docs: inGroup.map(toSummary) });
+        continue;
+      }
+      const loose = inGroup.filter((d) => !d.module);
+      if (loose.length) groups.push({ key: "module", group: g, label: groupLabels.module, docs: loose.map(toSummary) });
+      const moduleOrder: string[] = [];
+      for (const d of inGroup) if (d.module && !moduleOrder.includes(d.module)) moduleOrder.push(d.module);
+      for (const m of moduleOrder) {
+        const mdocs = inGroup.filter((d) => d.module === m);
+        const indexDoc = mdocs.find((d) => isIndexFile(d.relPath) && d.relPath.split("/").length === 3);
+        const cfg = moduleLabels[m];
+        groups.push({
+          key: "mod:" + m,
+          group: g,
+          label: cfg?.title ?? indexDoc?.title ?? humanizeFolder(m),
+          description: cfg?.description ?? indexDoc?.description,
+          docs: mdocs.map(toSummary),
+        });
+      }
+    }
+    const moduleKeys = new Set(trackDocs.map((d) => d.module).filter((m): m is string => !!m));
     return {
       id: t.id,
       slug: t.slug,
@@ -258,8 +372,9 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
       standard: t.standard,
       groups,
       docCount: trackDocs.length,
-      moduleCount: trackDocs.filter((d) => d.group === "module").length,
+      moduleCount: moduleKeys.size > 0 ? moduleKeys.size : trackDocs.filter((d) => d.group === "module").length,
       readingMinutes: trackDocs.reduce((s, d) => s + d.stats.readingMinutes, 0),
+      hasModules: moduleKeys.size > 0,
     };
   });
 
@@ -280,6 +395,7 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
     issues,
     searchSections,
     backlinks,
+    metaRelations,
     assets,
     unresolvedCodeRefs,
     generatedAt: new Date().toISOString(),
@@ -342,9 +458,11 @@ export function toSummary(doc: DocRecord): DocSummary {
     order: doc.order,
     code: doc.code,
     edition: doc.edition,
+    module: doc.module,
     stats: doc.stats,
     sections: doc.sections,
     parts: doc.parts,
+    quizIds: doc.quizIds,
   };
 }
 
@@ -366,13 +484,19 @@ export function getPrevNext(doc: DocRecord): { prev?: DocSummary; next?: DocSumm
   };
 }
 
-/** Dokumen terkait: tautan keluar + backlinks (data nyata dari isi dokumen). */
-export function getRelated(doc: DocRecord): { outgoing: DocSummary[]; incoming: DocSummary[] } {
+/**
+ * Dokumen terkait: tautan keluar + backlinks (data nyata dari isi dokumen)
+ * + keterkaitan lintas jalur dari metadata frontmatter.
+ */
+export function getRelated(doc: DocRecord): { outgoing: DocSummary[]; incoming: DocSummary[]; meta: DocSummary[] } {
   const idx = getContentIndex();
-  const outIds = [...new Set(doc.links.map((l) => l.targetId).filter((x): x is string => !!x && x !== doc.id))];
-  const inIds = [...(idx.backlinks.get(doc.id) ?? [])].filter((x) => !outIds.includes(x));
+  const metaIds = [...(idx.metaRelations.get(doc.id) ?? [])];
+  const outIds = [...new Set(doc.links.map((l) => l.targetId).filter((x): x is string => !!x && x !== doc.id))].filter((x) => !metaIds.includes(x));
+  const inIds = [...(idx.backlinks.get(doc.id) ?? [])].filter((x) => !outIds.includes(x) && !metaIds.includes(x));
   const pick = (ids: string[]) => ids.map((i) => idx.byId.get(i)).filter((d): d is DocRecord => !!d).map(toSummary);
-  return { outgoing: pick(outIds), incoming: pick(inIds) };
+  const trackRank = (d: DocSummary) => ["api", "http", "web", "android", "general"].indexOf(d.track);
+  const meta = pick(metaIds).sort((a, b) => trackRank(a) - trackRank(b) || a.order - b.order);
+  return { outgoing: pick(outIds), incoming: pick(inIds), meta };
 }
 
 export function buildSearchSections(): SearchSection[] {

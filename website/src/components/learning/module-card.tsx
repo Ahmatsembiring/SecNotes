@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Hash, Table2, Code2 } from "lucide-react";
+import { Clock, Hash, Table2, Code2, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { learningSections } from "@/config/site";
 import type { DocSummary } from "@/types/content";
-import { trackStyle } from "@/components/layout/track-style";
+import { stripCodePrefix, trackStyle } from "@/components/layout/track-style";
 import { useProgress } from "@/hooks/use-learning";
 import { useMounted } from "@/hooks/use-mounted";
 import { DocStatusIcon } from "@/components/documentation/doc-status-icon";
@@ -19,7 +19,7 @@ export function ModuleCard({ doc, step, outline }: { doc: DocSummary; step: numb
   const style = trackStyle[doc.track];
   const pct = entry?.status === "completed" ? 100 : Math.round((entry?.scrollRatio ?? 0) * 100);
   const statusLabel = entry?.status === "completed" ? "Selesai" : entry ? `Sedang dibaca · ${pct}%` : "Belum dibaca";
-  const title = doc.code ? doc.title.replace(/^[A-Z]\d{2}:\d{4}\s*[—-]\s*/, "") : doc.title;
+  const title = doc.code ? stripCodePrefix(doc.title) : doc.title;
 
   return (
     <li className="relative">
@@ -29,7 +29,7 @@ export function ModuleCard({ doc, step, outline }: { doc: DocSummary; step: numb
         data-testid="module-card"
       >
         <div className="flex flex-col items-center gap-2">
-          <span className={cn("flex size-9 items-center justify-center rounded-lg text-xs font-semibold tabular-nums", style.soft, style.text)}>
+          <span className={cn("flex h-9 min-w-9 items-center justify-center rounded-lg px-1.5 text-xs font-semibold tabular-nums", style.soft, style.text)}>
             {doc.code ?? step}
           </span>
         </div>
@@ -51,6 +51,11 @@ export function ModuleCard({ doc, step, outline }: { doc: DocSummary; step: numb
             {doc.stats.tables > 0 && (
               <li className="flex items-center gap-1">
                 <Table2 className="size-3" /> {doc.stats.tables} tabel
+              </li>
+            )}
+            {doc.stats.quizzes > 0 && (
+              <li className="flex items-center gap-1">
+                <ListChecks className="size-3" /> {doc.stats.quizzes} soal
               </li>
             )}
             {doc.stats.codeBlocks > 0 && (

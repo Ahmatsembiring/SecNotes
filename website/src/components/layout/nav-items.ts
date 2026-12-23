@@ -1,8 +1,12 @@
-import { Bookmark, LineChart, NotebookPen, Search, Globe, Smartphone, type LucideIcon } from "lucide-react";
+import { Bookmark, LineChart, NotebookPen, Search, Globe, Smartphone, Network, Library, type LucideIcon } from "lucide-react";
+import { interactiveTools } from "@/config/site";
+import { toolIcons } from "@/components/learning/tool-card";
 
-export const primaryNav: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/web-security", label: "Web Security", icon: Globe },
-  { href: "/android-security", label: "Android Security", icon: Smartphone },
+export const primaryNav: { href: string; label: string; short: string; icon: LucideIcon }[] = [
+  { href: "/web-security", label: "Web Security", short: "Web", icon: Globe },
+  { href: "/android-security", label: "Android Security", short: "Android", icon: Smartphone },
+  { href: "/api-security", label: "API Security", short: "API", icon: Network },
+  { href: "/http-reference", label: "HTTP Reference", short: "HTTP Ref", icon: Library },
 ];
 
 export const learningNav: { href: string; label: string; icon: LucideIcon }[] = [
@@ -11,3 +15,9 @@ export const learningNav: { href: string; label: string; icon: LucideIcon }[] = 
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/notes", label: "Catatan", icon: NotebookPen },
 ];
+
+export const toolsNav: { href: string; label: string; icon: LucideIcon }[] = interactiveTools.map((t) => ({
+  href: t.href,
+  label: t.title,
+  icon: toolIcons[t.icon],
+}));

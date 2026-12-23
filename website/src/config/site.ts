@@ -9,7 +9,7 @@ export const siteConfig = {
   name: "SecNotes",
   fullName: "SecNotes — Personal Cybersecurity Knowledge Base",
   description:
-    "Platform baca pribadi untuk catatan belajar OWASP Top 10 (Web) dan OWASP Mobile Top 10, diambil langsung dari file Markdown lokal.",
+    "Platform baca pribadi untuk catatan belajar keamanan aplikasi Web, Android, dan API beserta pusat referensi HTTP, diambil langsung dari file Markdown lokal.",
   /** Kata per menit untuk estimasi waktu baca materi teknis berbahasa Indonesia. */
   wordsPerMinute: 200,
 } as const;
@@ -25,6 +25,8 @@ export interface TrackConfig {
   standard?: string;
   /** Folder sumber (relatif root konten) yang otomatis masuk jalur ini. */
   folders: string[];
+  /** true = bukan learning path berurutan, melainkan pusat referensi. */
+  reference?: boolean;
 }
 
 export const tracks: TrackConfig[] = [
@@ -49,11 +51,32 @@ export const tracks: TrackConfig[] = [
     folders: ["owasp-mobile-top10"],
   },
   {
+    id: "api",
+    slug: "api-security",
+    title: "API Security",
+    shortTitle: "API Security",
+    description:
+      "Dari cara kerja API, anatomi HTTP request/response, autentikasi & otorisasi, hingga OWASP API Security Top 10 — dengan desain aman, mitigasi, studi kasus fiktif, dan kuis per modul.",
+    standard: "OWASP API Security Top 10 (2023)",
+    folders: ["api-security"],
+  },
+  {
+    id: "http",
+    slug: "http-reference",
+    title: "HTTP Reference Center",
+    shortTitle: "HTTP Reference",
+    description:
+      "Pusat referensi bersama untuk semua jalur: method, status code, request/response header, security header, CORS, caching, media type, dan glosarium — lengkap dengan kamus interaktif.",
+    standard: "RFC 9110 · RFC 9111 · IANA Registry",
+    folders: ["http-reference"],
+    reference: true,
+  },
+  {
     id: "general",
     slug: "general",
     title: "Dokumentasi Umum",
     shortTitle: "Umum",
-    description: "Pengantar repositori, status pembahasan, dan panduan setup environment.",
+    description: "Pengantar repositori, status pembahasan, catatan progres implementasi, dan panduan setup environment.",
     folders: [],
   },
 ];
@@ -69,6 +92,79 @@ export const rootFileAssignments: Record<string, { track: TrackId; group: DocGro
   "FITUR-API-WAJIB-DIUJI-MOBILE-BANKING.md": { track: "android", group: "supporting" },
   "celah-kritis-dan-sinyal-arsitektur.md": { track: "web", group: "supporting" },
   "peta-fitur-wajib-diuji.md": { track: "web", group: "supporting" },
+  "IMPLEMENTATION-PROGRESS.md": { track: "general", group: "supporting" },
+};
+
+/**
+ * Label & deskripsi modul untuk jalur bertingkat (sub-folder = modul).
+ * Bila sub-folder memiliki INDEX.md, judul INDEX.md dipakai sebagai label
+ * dan nilai di sini hanya melengkapi deskripsi. Sub-folder yang tidak
+ * terdaftar tetap tampil dengan label dari nama folder.
+ */
+export const moduleLabels: Record<string, { title: string; description?: string }> = {
+  "api-security/01-fundamentals": {
+    title: "Modul 01 — API Fundamentals",
+    description: "API, client–server, DNS, IP, port, TLS, komponen infrastruktur, siklus request–response, state, dan serialization.",
+  },
+  "api-security/02-api-architecture": {
+    title: "Modul 02 — API Architecture",
+    description: "REST, GraphQL, SOAP, gRPC, WebSocket, Webhook, SSE, monolith vs microservices, jenis API, dan versioning.",
+  },
+  "api-security/03-http-request": {
+    title: "Modul 03 — HTTP Request",
+    description: "Anatomi request baris demi baris, method dan sifatnya, parameter, body, serta content negotiation.",
+  },
+  "api-security/04-http-response": {
+    title: "Modul 04 — HTTP Response",
+    description: "Anatomi response, status code, redirect, caching, pagination, dan standard error response (RFC 9457).",
+  },
+  "api-security/05-authentication": {
+    title: "Modul 05 — Authentication",
+    description: "Identifikasi, autentikasi, sesi, cookie, API key, Basic, Bearer, JWT, OAuth 2.0, OpenID Connect, siklus token, dan MFA.",
+  },
+  "api-security/06-authorization": {
+    title: "Modul 06 — Authorization",
+    description: "RBAC, ABAC, least privilege, dan otorisasi sisi server di tingkat object, property, dan function.",
+  },
+  "api-security/07-owasp-api-security": {
+    title: "Modul 07 — OWASP API Security Top 10 (2023)",
+    description: "Sepuluh kategori risiko API edisi 2023, masing-masing dengan akar masalah, studi kasus fiktif, desain aman, dan mitigasi.",
+  },
+  "api-security/08-secure-api-design": {
+    title: "Modul 08 — Secure API Design",
+    description: "Prinsip desain API yang aman sejak awal dan cara membaca dokumentasi API (OpenAPI) secara profesional.",
+  },
+  "api-security/09-web-android-integration": {
+    title: "Modul 09 — Web, Android & API Integration",
+    description: "Cross-Platform Security Concepts: browser, Android native, WebView, dan backend API — serta peta keterkaitan dengan materi Web & Android.",
+  },
+  "api-security/10-error-handling": {
+    title: "Modul 10 — Error Handling",
+    description: "Merancang error yang konsisten, aman, dan dapat ditangani client web maupun Android.",
+  },
+  "api-security/11-logging-monitoring": {
+    title: "Modul 11 — Logging & Monitoring",
+    description: "Apa yang dicatat, apa yang tidak boleh dicatat, korelasi request, dan sinyal pemantauan defensif.",
+  },
+  "api-security/12-case-studies": {
+    title: "Modul 12 — Case Studies",
+    description: "Studi kasus konseptual fiktif: meninjau desain API dari arsitektur hingga mitigasi.",
+  },
+  "api-security/13-learning-evaluation": {
+    title: "Modul 13 — Learning Evaluation",
+    description: "Kuis interaktif per modul dengan pembahasan; progres tersimpan di browser.",
+  },
+  "http-reference/http-messages": { title: "Pesan HTTP", description: "Anatomi request & response serta galeri contoh pesan statis untuk HTTP Message Explorer." },
+  "http-reference/http-methods": { title: "HTTP Methods", description: "GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS beserta sifat safe, idempotent, dan cacheable." },
+  "http-reference/status-codes": { title: "Status Codes", description: "Ensiklopedia status code berdasarkan IANA registry dan RFC 9110." },
+  "http-reference/request-headers": { title: "Request Headers", description: "Header yang dikirim client: identitas host, negosiasi konten, cookie, origin, range, dan Fetch Metadata." },
+  "http-reference/response-headers": { title: "Response Headers", description: "Header yang dikirim server: lokasi, cookie, retry, method yang diizinkan, tanggal, dan identitas server." },
+  "http-reference/content-types": { title: "Content Types & Representation", description: "Media type, Content-Type, Content-Length, dan Content-Encoding." },
+  "http-reference/caching-headers": { title: "Caching Headers", description: "Freshness, validation, dan cache key: Cache-Control, Expires, ETag, Last-Modified, conditional request, Vary." },
+  "http-reference/authentication-headers": { title: "Authentication Headers", description: "Kerangka challenge–response HTTP: Authorization dan WWW-Authenticate." },
+  "http-reference/security-headers": { title: "Security Headers", description: "CSP, HSTS, nosniff, framing, referrer, permissions, dan cross-origin isolation." },
+  "http-reference/cors-headers": { title: "CORS Headers", description: "Same-Origin Policy, CORS, preflight, dan perbedaan browser, Android native, serta WebView." },
+  "http-reference/glossary": { title: "Glosarium", description: "Istilah teknis API & HTTP beserta definisi, fungsi, dan cara kerjanya." },
 };
 
 export type DocGroup = "intro" | "roadmap" | "module" | "supporting";
@@ -115,6 +211,11 @@ export const calloutLabelMap: Record<string, CalloutType> = {
   definition: "definition",
   referensi: "reference",
   reference: "reference",
+  analogi: "tip",
+  "tujuan pembelajaran": "info",
+  prasyarat: "note",
+  "poin kunci": "important",
+  "batas cakupan": "warning",
 };
 
 /** Kata kunci heading → bagian pembelajaran (dipakai laporan coverage & chip modul). */
@@ -124,7 +225,60 @@ export const learningSections: { id: string; label: string; patterns: RegExp[] }
   { id: "mapping", label: "Pemetaan Target/Arsitektur", patterns: [/pemetaan/i, /arsitektur/i, /peta/i] },
   { id: "method", label: "Metodologi/Deteksi", patterns: [/metodologi/i, /deteksi/i, /pengujian/i, /teknik/i] },
   { id: "cases", label: "Studi Kasus/Skenario", patterns: [/studi kasus/i, /skenario/i, /poc/i] },
-  { id: "pitfalls", label: "Jebakan Umum", patterns: [/jebakan/i, /false.?positive/i] },
+  { id: "pitfalls", label: "Jebakan Umum", patterns: [/jebakan/i, /false.?positive/i, /kesalahan pemahaman/i, /miskonsepsi/i] },
   { id: "mitigation", label: "Mitigasi/Remediasi", patterns: [/mitigasi/i, /remediasi/i, /pencegahan/i, /kode aman/i] },
+  { id: "evaluation", label: "Evaluasi", patterns: [/pertanyaan evaluasi/i, /^kuis/i, /evaluasi diri/i] },
   { id: "references", label: "Referensi", patterns: [/referensi/i, /sumber belajar/i] },
 ];
+
+/** Halaman alat interaktif (dipakai dashboard, halaman jalur, dan navigasi). */
+export const interactiveTools: { href: string; title: string; description: string; track: TrackId; icon: "status" | "headers" | "explorer" | "glossary" | "quiz" }[] = [
+  {
+    href: "/http-reference/status-codes",
+    title: "HTTP Status Code Dictionary",
+    description: "Cari status code berdasarkan angka atau nama: definisi, analogi, contoh response, perbandingan, dan referensi resmi.",
+    track: "http",
+    icon: "status",
+  },
+  {
+    href: "/http-reference/headers",
+    title: "Header Dictionary",
+    description: "Kamus request, response, security, authentication, caching, dan CORS header dengan relevansi browser & Android.",
+    track: "http",
+    icon: "headers",
+  },
+  {
+    href: "/http-reference/explorer",
+    title: "HTTP Message Explorer",
+    description: "Klik bagian pesan HTTP statis (method, URL, status, header, body, content type) untuk melihat penjelasannya.",
+    track: "http",
+    icon: "explorer",
+  },
+  {
+    href: "/http-reference/glossary",
+    title: "Glosarium",
+    description: "Istilah teknis API & HTTP — klik untuk membuka definisi, fungsi, dan cara kerjanya.",
+    track: "http",
+    icon: "glossary",
+  },
+  {
+    href: "/api-security/quiz",
+    title: "Interactive Learning Quiz",
+    description: "Kuis per modul: pilihan ganda, benar/salah, mencocokkan konsep, interpretasi HTTP, dan studi kasus desain.",
+    track: "api",
+    icon: "quiz",
+  },
+];
+
+/**
+ * Rute halaman situs (bukan dokumen) yang boleh ditautkan langsung dari Markdown,
+ * mis. `[Status Code Dictionary](/http-reference/status-codes?code=403)`.
+ * Tautan seperti ini tidak dianggap tautan dokumen yang rusak.
+ */
+export const sitePageRoutes: string[] = ["/", "/search", "/bookmarks", "/progress", "/notes", ...tracks.map((t) => "/" + t.slug), ...interactiveTools.map((t) => t.href)];
+
+export function isSitePageLink(url: string): boolean {
+  if (!url.startsWith("/") || url.startsWith("//")) return false;
+  const pathOnly = url.split(/[?#]/)[0]!.replace(/\/+$/, "") || "/";
+  return sitePageRoutes.includes(pathOnly);
+}

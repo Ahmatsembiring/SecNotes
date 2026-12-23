@@ -14,10 +14,11 @@ export function getClientContent(): { docs: DocSummary[]; tracks: TrackMeta[] } 
       shortTitle: t.shortTitle,
       description: t.description,
       standard: t.standard,
-      groups: t.groups.map((g) => ({ group: g.group, label: g.label, docIds: g.docs.map((d) => d.id) })),
+      groups: t.groups.map((g) => ({ key: g.key, group: g.group, label: g.label, description: g.description, docIds: g.docs.map((d) => d.id) })),
       docCount: t.docCount,
       moduleCount: t.moduleCount,
       readingMinutes: t.readingMinutes,
+      hasModules: t.hasModules,
     })),
   };
 }

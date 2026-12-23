@@ -9,7 +9,7 @@ const STYLES: Record<CalloutType, { icon: LucideIcon; label: string; cls: string
   warning: { icon: AlertTriangle, label: "Peringatan", cls: "border-warning/50 bg-warning/[0.07]", iconCls: "text-warning" },
   caution: { icon: AlertOctagon, label: "Hati-hati", cls: "border-danger/50 bg-danger/[0.06]", iconCls: "text-danger" },
   tip: { icon: Lightbulb, label: "Tip", cls: "border-success/50 bg-success/[0.06]", iconCls: "text-success" },
-  definition: { icon: BookOpenText, label: "Definisi", cls: "border-track-general/45 bg-track-general-soft", iconCls: "text-track-general" },
+  definition: { icon: BookOpenText, label: "Definisi", cls: "border-secondary/45 bg-secondary/[0.07]", iconCls: "text-secondary" },
   reference: { icon: BookMarked, label: "Referensi", cls: "border-border-strong bg-surface", iconCls: "text-muted" },
 };
 

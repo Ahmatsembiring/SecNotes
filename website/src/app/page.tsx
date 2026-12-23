@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { BookOpen, Clock, Code2, Layers, Table2, Workflow } from "lucide-react";
+import { BookOpen, Clock, Code2, Layers, ListChecks, Table2, Workflow } from "lucide-react";
 import { getContentIndex } from "@/lib/content";
 import { getClientContent } from "@/lib/content/client-data";
-import { siteConfig } from "@/config/site";
+import { interactiveTools, siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { formatMinutes } from "@/lib/format";
 import { PageShell } from "@/components/layout/page-shell";
@@ -11,28 +11,35 @@ import { trackStyle } from "@/components/layout/track-style";
 import { PathCard } from "@/components/dashboard/path-card";
 import { BookmarkedArticles, ContinueReading, OverallProgress, RecentlyOpened } from "@/components/dashboard/activity";
 import { LearningRoadmap } from "@/components/dashboard/roadmap";
+import { ToolCard } from "@/components/learning/tool-card";
 
 export default function HomePage() {
   const idx = getContentIndex();
   const { tracks } = getClientContent();
   const learningTracks = tracks.filter((t) => t.id !== "general");
-  const general = tracks.find((t) => t.id === "general");
   const total = idx.docs.reduce(
     (a, d) => ({
       minutes: a.minutes + d.stats.readingMinutes,
       tables: a.tables + d.stats.tables,
       code: a.code + d.stats.codeBlocks,
       diagrams: a.diagrams + d.stats.diagrams,
+      quizzes: a.quizzes + d.stats.quizzes,
     }),
-    { minutes: 0, tables: 0, code: 0, diagrams: 0 },
+    { minutes: 0, tables: 0, code: 0, diagrams: 0, quizzes: 0 },
   );
   const stats = [
     { icon: BookOpen, label: "Dokumen", value: idx.docs.length },
-    { icon: Layers, label: "Modul OWASP", value: idx.docs.filter((d) => d.group === "module").length },
+    { icon: Layers, label: "Kategori OWASP", value: idx.docs.filter((d) => d.code).length },
     { icon: Clock, label: "Total waktu baca", value: formatMinutes(total.minutes) },
     { icon: Table2, label: "Tabel", value: total.tables },
     { icon: Code2, label: "Code block", value: total.code },
     { icon: Workflow, label: "Diagram", value: total.diagrams },
+    { icon: ListChecks, label: "Soal kuis", value: total.quizzes },
+  ];
+  const codedTracks = learningTracks.filter((t) => idx.docs.some((d) => d.track === t.id && d.code));
+  const supporting = [
+    ...idx.docs.filter((d) => d.group === "supporting" || d.group === "roadmap"),
+    ...idx.docs.filter((d) => d.track === "general" && d.group !== "supporting"),
   ];
 
   return (
@@ -47,15 +54,15 @@ export default function HomePage() {
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Personal Knowledge Base</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Selamat datang di {siteConfig.name}</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-muted sm:text-base">
-            Catatan belajar keamanan aplikasi Web dan Mobile — dibaca langsung dari file Markdown di repositori ini. Lanjutkan dari posisi terakhir,
-            cari materi apa pun, dan simpan catatan pribadi tanpa mengubah dokumen aslinya.
+            Catatan belajar keamanan aplikasi Web, Android, dan API — plus pusat referensi HTTP — dibaca langsung dari file Markdown di repositori ini.
+            Lanjutkan dari posisi terakhir, cari materi apa pun, kerjakan kuis, dan simpan catatan pribadi tanpa mengubah dokumen aslinya.
           </p>
           <SearchTrigger large className="mt-6 max-w-xl" />
         </div>
       </section>
 
       {/* Statistik */}
-      <section aria-label="Statistik dokumentasi" className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section aria-label="Statistik dokumentasi" className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
         {stats.map((s) => (
           <div key={s.label} className="rounded-xl border border-border bg-surface px-4 py-3.5">
             <p className="flex items-center gap-1.5 text-xs text-muted">
@@ -80,6 +87,19 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Alat interaktif */}
+      <section aria-labelledby="tools-heading" className="mb-10">
+        <h2 id="tools-heading" className="mb-1 text-lg font-semibold tracking-tight">
+          Alat belajar interaktif
+        </h2>
+        <p className="mb-4 text-sm text-muted">Kamus, explorer, glosarium, dan kuis memakai data statis dari Markdown — tidak ada request jaringan ke sistem nyata.</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+          {interactiveTools.map((t) => (
+            <ToolCard key={t.href} tool={t} />
+          ))}
+        </div>
+      </section>
+
       {/* Aktivitas */}
       <section aria-label="Aktivitas belajar" className="mb-10 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
         <ContinueReading />
@@ -93,7 +113,9 @@ export default function HomePage() {
         <h2 id="roadmap-heading" className="mb-1 text-lg font-semibold tracking-tight">
           Learning roadmap
         </h2>
-        <p className="mb-5 text-sm text-muted">Urutan mengikuti tabel di INDEX.md tiap jalur; roadmap mobile ditempatkan sebelum modul M01–M10.</p>
+        <p className="mb-5 text-sm text-muted">
+          Urutan mengikuti tabel di INDEX.md tiap jalur. Jalur API Security dan HTTP Reference ditampilkan per modul/bagian beserta progresnya.
+        </p>
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {learningTracks.map((t) => {
             const st = trackStyle[t.id];
@@ -114,13 +136,13 @@ export default function HomePage() {
         <h2 id="quick-heading" className="mb-4 text-lg font-semibold tracking-tight">
           Navigasi cepat
         </h2>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          {learningTracks.map((t) => {
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+          {codedTracks.map((t) => {
             const st = trackStyle[t.id];
-            const modules = idx.docs.filter((d) => d.track === t.id && d.group === "module");
+            const modules = idx.docs.filter((d) => d.track === t.id && d.code);
             return (
               <div key={t.id} className="rounded-2xl border border-border bg-surface p-5">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{t.shortTitle} — modul</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">{t.shortTitle} — kategori OWASP</p>
                 <div className="grid grid-cols-5 gap-1.5">
                   {modules.map((d) => (
                     <Link
@@ -139,7 +161,7 @@ export default function HomePage() {
           <div className="rounded-2xl border border-border bg-surface p-5">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Dokumentasi pendukung & umum</p>
             <ul className="space-y-1">
-              {[...idx.docs.filter((d) => d.group === "supporting" || d.group === "roadmap"), ...idx.docs.filter((d) => d.track === "general")].map((d) => {
+              {supporting.map((d) => {
                 const st = trackStyle[d.track];
                 return (
                   <li key={d.id}>
@@ -151,7 +173,7 @@ export default function HomePage() {
                 );
               })}
             </ul>
-            {general && <p className="mt-3 text-[11px] text-muted">Warna ikon: biru = Web, hijau = Android, ungu = umum.</p>}
+            <p className="mt-3 text-[11px] text-muted">Warna ikon: biru = Web, hijau = Android, oranye = API, violet = HTTP Reference, abu-abu = umum.</p>
           </div>
         </div>
       </section>
