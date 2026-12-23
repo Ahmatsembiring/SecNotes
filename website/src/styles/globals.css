@@ -1,0 +1,458 @@
+@import "tailwindcss";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   Design tokens
+   Dark = default. Light dirancang ulang agar kontras teks ≥ 4.5:1 (WCAG AA).
+   ========================================================================== */
+:root {
+  --bg: #ffffff;
+  --bg-2: #f6f8fa;
+  --surface: #ffffff;
+  --surface-2: #f3f4f6;
+  --border: #d8dee4;
+  --border-strong: #c3cad2;
+  --fg: #1f2328;
+  --muted: #57606a;
+  --primary: #2563eb;
+  --primary-fg: #ffffff;
+  --secondary: #7c3aed;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+  --link: #1d4ed8;
+  --ring: #2563eb;
+  --code-bg: #f6f8fa;
+  --inline-code-bg: rgba(175, 184, 193, 0.22);
+  --row-alt: #f6f8fa;
+  --overlay: rgba(15, 23, 42, 0.45);
+
+  /* identitas jalur */
+  --track-web: #2563eb;
+  --track-web-soft: rgba(37, 99, 235, 0.1);
+  --track-android: #047857;
+  --track-android-soft: rgba(4, 120, 87, 0.1);
+  --track-general: #7c3aed;
+  --track-general-soft: rgba(124, 58, 237, 0.1);
+
+  --article-font-size: 17px;
+  --header-h: 3.5rem;
+}
+
+.dark {
+  --bg: #0b0f14;
+  --bg-2: #111827;
+  --surface: #161b22;
+  --surface-2: #1c2330;
+  --border: #293241;
+  --border-strong: #3a4556;
+  --fg: #e6edf3;
+  --muted: #9ca3af;
+  --primary: #3b82f6;
+  --primary-fg: #ffffff;
+  --secondary: #8b5cf6;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --link: #60a5fa;
+  --ring: #3b82f6;
+  --code-bg: #0f141b;
+  --inline-code-bg: rgba(110, 118, 129, 0.28);
+  --row-alt: rgba(255, 255, 255, 0.025);
+  --overlay: rgba(0, 0, 0, 0.6);
+
+  --track-web: #60a5fa;
+  --track-web-soft: rgba(59, 130, 246, 0.14);
+  --track-android: #34d399;
+  --track-android-soft: rgba(16, 185, 129, 0.14);
+  --track-general: #a78bfa;
+  --track-general-soft: rgba(139, 92, 246, 0.14);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-secondary: var(--secondary);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+  --color-track-web: var(--track-web);
+  --color-track-web-soft: var(--track-web-soft);
+  --color-track-android: var(--track-android);
+  --color-track-android-soft: var(--track-android-soft);
+  --color-track-general: var(--track-general);
+  --color-track-general-soft: var(--track-general-soft);
+
+  --font-sans: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    scroll-padding-top: calc(var(--header-h) + 1.25rem);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* scrollbar halus */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+/* ==========================================================================
+   Artikel (prose dokumentasi)
+   ========================================================================== */
+.doc-prose {
+  font-size: var(--article-font-size);
+  line-height: 1.8;
+  color: var(--fg);
+  overflow-wrap: break-word;
+}
+.doc-prose :where(p, ul, ol, pre, table, blockquote, figure) {
+  margin: 0;
+}
+.doc-prose > * + * {
+  margin-top: 1.15em;
+}
+.doc-prose :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  position: relative;
+}
+.doc-prose h1 {
+  font-size: 1.6em;
+  margin-top: 2.6em;
+  padding-top: 1.2em;
+  border-top: 1px solid var(--border);
+}
+.doc-prose h2 {
+  font-size: 1.4em;
+  margin-top: 2.2em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid var(--border);
+}
+.doc-prose h3 {
+  font-size: 1.17em;
+  margin-top: 1.9em;
+}
+.doc-prose h4 {
+  font-size: 1.03em;
+  margin-top: 1.6em;
+}
+.doc-prose h5,
+.doc-prose h6 {
+  font-size: 0.95em;
+  margin-top: 1.4em;
+  color: var(--muted);
+}
+.doc-prose > :first-child {
+  margin-top: 0 !important;
+}
+.doc-prose a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+.doc-prose a:hover {
+  text-decoration-color: var(--link);
+}
+.doc-prose strong {
+  font-weight: 650;
+  color: var(--fg);
+}
+.doc-prose :where(ul, ol) {
+  padding-left: 1.5em;
+}
+.doc-prose ul {
+  list-style: disc;
+}
+.doc-prose ol {
+  list-style: decimal;
+}
+.doc-prose li + li,
+.doc-prose li > :where(ul, ol) {
+  margin-top: 0.35em;
+}
+.doc-prose li::marker {
+  color: var(--muted);
+}
+.doc-prose ul.contains-task-list {
+  list-style: none;
+  padding-left: 0.25em;
+}
+.doc-prose .task-list-item input {
+  margin-right: 0.5em;
+  accent-color: var(--primary);
+  translate: 0 1px;
+}
+.doc-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 2.2em;
+}
+.doc-prose blockquote:not([data-callout]) {
+  border-left: 3px solid var(--border-strong);
+  padding: 0.15em 0 0.15em 1.1em;
+  color: color-mix(in srgb, var(--fg) 82%, var(--muted));
+}
+.doc-prose blockquote > * + * {
+  margin-top: 0.75em;
+}
+.doc-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  background: var(--inline-code-bg);
+  padding: 0.14em 0.38em;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+.doc-prose a > code {
+  color: var(--link);
+}
+.doc-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.doc-prose del {
+  color: var(--muted);
+}
+
+/* ---------- Tabel ---------- */
+.doc-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.doc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+.doc-table th,
+.doc-table td {
+  padding: 0.6em 0.9em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+  min-width: 9rem;
+  max-width: 34rem;
+}
+.doc-table th + th,
+.doc-table td + td {
+  border-left: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+.doc-table th:first-child,
+.doc-table td:first-child {
+  min-width: 8rem;
+}
+.doc-table thead th {
+  background: var(--bg-2);
+  font-weight: 600;
+  font-size: 0.95em;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+}
+.doc-table tbody tr:nth-child(even) td {
+  background: var(--row-alt);
+}
+.doc-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.doc-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.doc-table code {
+  white-space: normal;
+}
+.doc-table-fullscreen .doc-table th,
+.doc-table-fullscreen .doc-table td {
+  max-width: none;
+}
+
+/* ---------- Code block (Shiki dual theme) ---------- */
+.code-block pre {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  line-height: 1.7;
+  overflow-x: auto;
+  padding: 0.95rem 1.1rem;
+  margin: 0;
+  tab-size: 2;
+}
+.code-block code.shiki-code {
+  display: block;
+  min-width: max-content;
+  counter-reset: line;
+}
+.code-block[data-wrap="true"] code.shiki-code {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.code-block .line {
+  display: inline-block;
+  min-height: 1lh;
+}
+.code-block[data-wrap="true"] .line {
+  display: inline;
+}
+.code-block[data-line-numbers="true"] .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 1.1em;
+  text-align: right;
+  color: var(--muted);
+  opacity: 0.55;
+  user-select: none;
+}
+.code-block span[style*="--shiki-light"] {
+  color: var(--shiki-light);
+}
+.dark .code-block span[style*="--shiki-dark"] {
+  color: var(--shiki-dark);
+}
+
+/* ---------- Mermaid ---------- */
+.mermaid-diagram {
+  font-size: 14px;
+  line-height: 1.4;
+}
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+/* ==========================================================================
+   Highlight hasil pencarian
+   ========================================================================== */
+mark.search-hit {
+  background: color-mix(in srgb, var(--warning) 32%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.heading-flash {
+  animation: heading-flash 1.6s ease-out;
+}
+@keyframes heading-flash {
+  0% {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+/* ==========================================================================
+   Print / Export PDF
+   ========================================================================== */
+@media print {
+  :root,
+  .dark {
+    --bg: #fff;
+    --bg-2: #f5f5f5;
+    --surface: #fff;
+    --fg: #000;
+    --muted: #444;
+    --border: #ccc;
+    --link: #1d4ed8;
+    --code-bg: #f6f8fa;
+    --row-alt: #fafafa;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print,
+  header,
+  nav,
+  aside {
+    display: none !important;
+  }
+  .print-full {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .doc-prose {
+    font-size: 11pt;
+  }
+  .doc-table-scroll {
+    overflow: visible;
+  }
+  .doc-table th,
+  .doc-table td {
+    max-width: none;
+  }
+  .code-block pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .code-block code.shiki-code {
+    min-width: 0;
+  }
+  .code-block span[style*="--shiki-light"] {
+    color: var(--shiki-light) !important;
+  }
+  .doc-prose :where(h1, h2, h3) {
+    break-after: avoid;
+  }
+  .doc-prose :where(pre, table, blockquote, figure) {
+    break-inside: avoid;
+  }
+}
