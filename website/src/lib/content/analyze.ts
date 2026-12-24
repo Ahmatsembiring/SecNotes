@@ -47,6 +47,7 @@ const BLOCK_JOIN = new Set(["root", "blockquote", "list", "listItem", "table", "
 /** Teks polos dengan pemisah spasi antar blok — untuk indeks pencarian & hitung kata. */
 export function plainText(node: unknown): string {
   const n = node as { type: string; value?: string; children?: unknown[] };
+  if (n.type === "html") return ""; // HTML mentah (mis. <details>) tidak dirender & tidak diindeks
   if (typeof n.value === "string") return n.value;
   if (!n.children) return "";
   return n.children.map(plainText).join(BLOCK_JOIN.has(n.type) ? " " : "");
@@ -155,13 +156,24 @@ export function analyzeMarkdown(body: string): Analysis {
     if (current.text || current.anchor) searchSections.push(current);
     buf.length = 0;
   };
+  let insideDetails = false;
+  /** Kunci kuis dan isi blok <details> tidak boleh bocor lewat cuplikan pencarian. */
+  const isAnswerNode = (node: RootContent): boolean => {
+    if (node.type === "code" && node.lang?.toLowerCase() === "quiz") return true;
+    if (node.type === "html") {
+      if (/^<details>/i.test(node.value.trim())) insideDetails = true;
+      else if (/^<\/details>/i.test(node.value.trim())) insideDetails = false;
+      return true;
+    }
+    return insideDetails;
+  };
   for (const node of tree.children as RootContent[]) {
     if (node.type === "heading") {
       if (node === first) continue;
       flush();
       current = { heading: collapse(toString(node)), anchor: getHeadingId(node) ?? "", level: node.depth, text: "" };
     } else {
-      buf.push(plainText(node));
+      buf.push(isAnswerNode(node) ? "" : plainText(node));
     }
   }
   flush();

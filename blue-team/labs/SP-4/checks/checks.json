@@ -1,0 +1,47 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": [
+        "Z1026",
+        "Z1027",
+        "Z1045"
+      ],
+      "t2": 4,
+      "t3": [
+        "krs-ekspor",
+        "uji-lama"
+      ],
+      "t4": [
+        "arsip-tugas",
+        "uji-lama"
+      ],
+      "t5": 2
+    },
+    "varian": {
+      "t1": [
+        "Z2022",
+        "Z2023"
+      ],
+      "t2": 0,
+      "t3": [
+        "db-perpus"
+      ],
+      "t4": [
+        "cadangan-db"
+      ],
+      "t5": 1
+    },
+    "contoh": {
+      "t1": [
+        "Z3004"
+      ],
+      "t2": 1,
+      "t3": [
+        "laporan"
+      ],
+      "t4": [],
+      "t5": 0
+    }
+  }
+}

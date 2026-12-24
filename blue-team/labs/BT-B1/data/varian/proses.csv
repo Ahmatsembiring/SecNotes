@@ -1,0 +1,11 @@
+record_id,time_utc,host,provider,event_id,pid,image,parent_pid,parent_image,user,command_line
+P201,2026-05-20T02:46:00Z,WS-LAB-12,Microsoft-Windows-Sysmon,1,4120,C:\Windows\explorer.exe,3980,C:\Windows\System32\userinit.exe,mhs.praktik,C:\Windows\explorer.exe
+P202,2026-05-20T02:53:00Z,WS-LAB-12,Microsoft-Windows-Security-Auditing,4688,5012,C:\Program Files\Arunika\Editor\editor.exe,4120,C:\Windows\explorer.exe,mhs.praktik,
+P203,2026-05-20T03:00:12Z,WS-LAB-12,Microsoft-Windows-Sysmon,1,6100,C:\Windows\System32\svchost.exe,812,C:\Windows\System32\services.exe,SYSTEM,svchost.exe -k netsvcs -s Schedule
+P204,2026-05-20T03:00:31Z,WS-LAB-12,Microsoft-Windows-Sysmon,1,6244,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,6100,C:\Windows\System32\svchost.exe,SYSTEM,powershell.exe -File C:\Arunika\Ops\inventaris-aplikasi.ps1
+P205,2026-05-20T03:00:31Z,WS-LAB-12,Microsoft-Windows-Security-Auditing,4688,6244,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,6100,C:\Windows\System32\svchost.exe,SYSTEM,
+P206,2026-05-20T03:00:38Z,WS-LAB-12,Microsoft-Windows-Sysmon,1,6310,C:\Windows\System32\msinfo32.exe,6244,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,SYSTEM,msinfo32.exe /report C:\Arunika\Ops\laporan.txt
+P207,2026-05-20T03:00:44Z,WS-LAB-12,Microsoft-Windows-Sysmon,1,6388,C:\Arunika\Ops\pindai-inventaris.exe,6244,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,SYSTEM,pindai-inventaris.exe --semua-berkas
+P208,2026-05-20T03:05:00Z,WS-LAB-12,Microsoft-Windows-Security-Auditing,4688,6702,C:\Program Files\Arunika\Editor\editor.exe,4120,C:\Windows\explorer.exe,mhs.praktik,
+P209,2026-05-20T03:05:40Z,WS-LAB-12,Microsoft-Windows-Sysmon,1,6750,C:\Arunika\Ops\pindai-inventaris.exe,6244,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,SYSTEM,pindai-inventaris.exe --ulang
+P210,2026-05-20T03:16:00Z,WS-LAB-12,Microsoft-Windows-Security-Auditing,4688,6901,C:\Windows\System32\notepad.exe,4120,C:\Windows\explorer.exe,mhs.praktik,

@@ -1,0 +1,278 @@
+{
+  "id": "BT-D1",
+  "kind": "lab",
+  "module": "D1",
+  "level": "D",
+  "order": 13,
+  "title": "Aturan baru yang melupakan kasus lama",
+  "question": "Apakah versi 2 lebih baik daripada versi 1, atau hanya lebih sunyi?",
+  "readMinutes": 15,
+  "practiceMinutes": 90,
+  "tools": [
+    "Tabel di browser",
+    "SQLite",
+    "sigma-cli (opsional)"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "opsional",
+  "prerequisites": [],
+  "article": "blue-team/04-deteksi/d1-rekayasa-deteksi.md",
+  "files": [
+    {
+      "name": "fixture.csv",
+      "title": "Fixture berlabel",
+      "description": "Kejadian uji dengan label harapan. Kolom kasus menjelaskan alasan tiap baris dibuat.",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "event_id": "ID kejadian uji.",
+        "time_utc": "Waktu kejadian, UTC.",
+        "action": "Tindakan pada direktori atau host.",
+        "actor": "Akun pelaku.",
+        "member": "Akun yang ditambahkan atau dikeluarkan.",
+        "group_name": "Grup sasaran.",
+        "change_id": "Nomor perubahan yang ditulis pelaku. Kosong bila tidak ada.",
+        "label": "perlu ditinjau atau wajar, ditetapkan sebelum aturan dijalankan.",
+        "kasus": "Alasan baris ini ada di fixture."
+      }
+    },
+    {
+      "name": "aturan-v1.yml",
+      "title": "Aturan versi 1",
+      "description": "Aturan Sigma yang sekarang berjalan.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "aturan-v2.yml",
+      "title": "Aturan versi 2 (usulan)",
+      "description": "Usulan untuk mengurangi alert.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Kejadian mana yang ditandai aturan versi 1?",
+      "type": "set",
+      "calc": {
+        "file": "fixture.csv",
+        "where": [
+          [
+            "action",
+            "eq",
+            "group_add"
+          ],
+          [
+            "group_name",
+            "in",
+            [
+              "Domain Admins",
+              "Administrators",
+              "sudo"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Kejadian mana yang ditandai aturan versi 2?",
+      "type": "set",
+      "calc": {
+        "file": "fixture.csv",
+        "where": [
+          [
+            "action",
+            "eq",
+            "group_add"
+          ],
+          [
+            "group_name",
+            "in",
+            [
+              "Domain Admins",
+              "Administrators",
+              "sudo"
+            ]
+          ],
+          [
+            "change_id",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Regresi: kejadian berlabel perlu ditinjau mana yang ditangkap v1 tetapi dilewatkan v2?",
+      "type": "set",
+      "calc": {
+        "file": "fixture.csv",
+        "where": [
+          [
+            "action",
+            "eq",
+            "group_add"
+          ],
+          [
+            "group_name",
+            "in",
+            [
+              "Domain Admins",
+              "Administrators",
+              "sudo"
+            ]
+          ],
+          [
+            "change_id",
+            "filled"
+          ],
+          [
+            "label",
+            "eq",
+            "perlu ditinjau"
+          ]
+        ],
+        "agg": "list",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa precision aturan versi 1?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "fixture.csv",
+        "agg": "precision",
+        "pred": [
+          [
+            "action",
+            "eq",
+            "group_add"
+          ],
+          [
+            "group_name",
+            "in",
+            [
+              "Domain Admins",
+              "Administrators",
+              "sudo"
+            ]
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "perlu ditinjau"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa precision aturan versi 2?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "fixture.csv",
+        "agg": "precision",
+        "pred": [
+          [
+            "action",
+            "eq",
+            "group_add"
+          ],
+          [
+            "group_name",
+            "in",
+            [
+              "Domain Admins",
+              "Administrators",
+              "sudo"
+            ]
+          ],
+          [
+            "change_id",
+            "empty"
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "perlu ditinjau"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa recall aturan versi 2?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "fixture.csv",
+        "agg": "recall",
+        "pred": [
+          [
+            "action",
+            "eq",
+            "group_add"
+          ],
+          [
+            "group_name",
+            "in",
+            [
+              "Domain Admins",
+              "Administrators",
+              "sudo"
+            ]
+          ],
+          [
+            "change_id",
+            "empty"
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "perlu ditinjau"
+          ]
+        ]
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Spesifikasi deteksi",
+      "help": "Hipotesis, sumber data, field wajib, logika, positif palsu yang diperkirakan, tindakan analis, pemilik."
+    },
+    {
+      "id": "p2",
+      "label": "Keputusan rilis v2",
+      "help": "Rilis, tolak, atau perbaiki dulu? Sebutkan kasus regresi yang menjadi alasan."
+    },
+    {
+      "id": "p3",
+      "label": "Rencana pengembalian versi",
+      "help": "Tanda apa yang memicu rollback, siapa yang memutuskan, dan bagaimana caranya?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Kedua aturan dikonversi dengan sigma-cli 4.2.0 (backend sqlite 2.3.0), lalu kuerinya dijalankan pada fixture.csv dengan SQLite 3.53.4."
+}

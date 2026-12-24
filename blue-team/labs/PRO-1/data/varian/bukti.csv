@@ -1,0 +1,7 @@
+bukti_id,ticket_id,waktu_utc,sumber,asset_id,isi
+BK-601,TK-61,2026-06-15T05:26:00Z,audit cloud,AST-06,svc-sinkron mengganti nama 214 objek
+BK-602,TK-61,2026-06-15T05:27:00Z,audit cloud,AST-06,isi objek tidak berubah menurut hash
+BK-603,TK-62,2026-06-15T05:08:00Z,gateway,AST-02,6% permintaan 502
+BK-603,TK-62,2026-06-15T05:08:00Z,gateway,AST-02,6% permintaan 502
+BK-604,TK-63,2026-06-15T05:44:00Z,direktori,AST-05,svc-sinkron masuk dari server sinkronisasi
+BK-605,,2026-06-15T05:20:00Z,kalender,AST-06,versi baru svc-sinkron dipasang

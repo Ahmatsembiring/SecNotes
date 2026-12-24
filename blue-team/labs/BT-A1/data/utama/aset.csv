@@ -1,0 +1,10 @@
+asset_id,nama,pemilik,kerahasiaan,integritas,ketersediaan,pengguna_harian,rto_jam
+AST-01,Portal Mahasiswa,Bagian Akademik,3,4,5,8200,2
+AST-02,API Akademik,Unit TI Aplikasi,4,5,5,9100,2
+AST-03,Aplikasi Android Arunika,Unit TI Aplikasi,3,3,4,6400,8
+AST-04,Email Kampus,Unit TI Infrastruktur,4,4,4,5200,8
+AST-05,Direktori Pengguna,,5,5,5,9800,1
+AST-06,Penyimpanan Cloud,Perpustakaan,4,4,3,2100,24
+AST-07,Basis Data Akademik,Bagian Akademik,5,5,5,9100,2
+AST-08,Server Log,,3,4,3,6,24
+AST-09,Situs Berita Kampus,Humas,1,3,2,1500,48

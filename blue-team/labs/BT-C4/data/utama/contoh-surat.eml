@@ -1,0 +1,20 @@
+Return-Path: <kirim@kirim-massal.example>
+Authentication-Results: mx.arunika.example;
+ spf=pass smtp.mailfrom=kirim-massal.example;
+ dkim=none;
+ dmarc=fail header.from=arunika.example
+Received: from mail.kirim-massal.example (203.0.113.55)
+ by mx.arunika.example with ESMTPS id M102;
+ Fri, 22 May 2026 07:10:40 +0700
+From: "Layanan Kampus" <info@arunika.example>
+Reply-To: <balas@arunika-bantuan.example>
+To: <penerima@arunika.example>
+Subject: Verifikasi akun Anda hari ini
+Date: Fri, 22 May 2026 07:10:36 +0700
+Message-ID: <M102@kirim-massal.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+[Isi sintetis untuk latihan. Tautan asli diganti teks: TAUTAN-DIHAPUS]
+Pesan ini meminta penerima bertindak segera. Jangan menyalin gaya ini untuk
+dikirim ke orang lain; berkas ini hanya untuk membaca header.

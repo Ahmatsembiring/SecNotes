@@ -1,0 +1,5 @@
+path,sha256,change_id
+/srv/api/server.jar,81f9ea50faf60defd371e64bb7f539e077c2bd6f54ee2cc3b0b83bba57986fa4,CHG-0633
+/srv/api/versi.txt,e025d7249d6da2f1f8fd8e5435f4e994b1b1bd3f1da48888576052f78432378e,CHG-0633
+/srv/api/aturan.yml,050c34fd37ed73969eb2ab9863fa4e4824f6d1c21f6d17f0e2d8ff3e894238f2,CHG-0633
+/srv/api/lib/util.jar,b0d4d2f42a47861f6a33774f6d3e0fe6a98c5d9049a338e7ba3a174eee5b818a,CHG-0633

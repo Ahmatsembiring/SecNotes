@@ -1,0 +1,10 @@
+no,waktu_utc,waktu_wib,sumber,bukti_id,fakta,koreksi_jam_detik,keterangan
+1,2026-06-03T03:04:56Z,2026-06-03 10:04:56,backend,r3-007,koneksi_db tercatat 44; sebelumnya 8,0,Kenaikan terlihat sebelum galat
+2,2026-06-03T03:05:40Z,2026-06-03 10:05:40,android,r3-008,Aplikasi mencatat timeout,-20,Tidak ada pasangan di gateway
+3,2026-06-03T03:07:00Z,2026-06-03 10:07:00,perubahan,CHG-0750,Pembuatan indeks basis data dimulai,0,Waktu dari catatan perubahan
+4,2026-06-03T03:09:29Z,2026-06-03 10:09:29,gateway,GW3013,503 pertama; upstream 5032 ms,0,r3-014
+5,2026-06-03T03:09:34Z,2026-06-03 10:09:34,backend,r3-014,DB_POOL_HABIS; koneksi_db 50,0,Masuk ke penyimpanan pukul 10:14:44 WIB
+6,2026-06-03T03:10:22Z,2026-06-03 10:10:22,gateway,GW3014,503,0,r3-015
+7,2026-06-03T03:12:17Z,2026-06-03 10:12:17,gateway,GW3017,503,0,r3-018
+8,2026-06-03T03:14:00Z,2026-06-03 10:14:00,gateway,GW3020,503 terakhir pada data,0,r3-021
+9,2026-06-03T03:15:23Z,2026-06-03 10:15:23,backend,r3-023,koneksi_db turun menjadi 14,0,Belum diketahui apa yang menurunkannya

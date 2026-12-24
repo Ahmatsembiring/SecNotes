@@ -1,0 +1,34 @@
+2026-05-21 20:00:20 INFO permintaan selesai status=200 durasi_ms=110
+2026-05-21 20:01:33 INFO permintaan selesai status=200 durasi_ms=99
+2026-05-21 20:02:44 INFO permintaan selesai status=200 durasi_ms=113
+2026-05-21 20:04:10 INFO permintaan selesai status=200 durasi_ms=140
+2026-05-21 20:05:00 ERROR koneksi basis data ditolak: batas koneksi tercapai
+2026-05-21 20:05:18 ERROR koneksi basis data ditolak: batas koneksi tercapai
+2026-05-21 20:05:20 INFO permintaan selesai status=200 durasi_ms=110
+2026-05-21 20:06:43 INFO permintaan selesai status=200 durasi_ms=93
+2026-05-21 20:07:53 INFO permintaan selesai status=200 durasi_ms=122
+2026-05-21 20:09:03 INFO permintaan selesai status=200 durasi_ms=86
+2026-05-21 20:10:30 INFO permintaan selesai status=200 durasi_ms=94
+2026-05-21 20:11:46 INFO permintaan selesai status=200 durasi_ms=137
+2026-05-21 20:12:47 INFO permintaan selesai status=200 durasi_ms=114
+2026-05-21 20:13:53 INFO permintaan selesai status=200 durasi_ms=118
+2026-05-21 20:25:28 INFO permintaan selesai status=200 durasi_ms=102
+2026-05-21 20:26:53 INFO permintaan selesai status=200 durasi_ms=144
+2026-05-21 20:28:16 INFO permintaan selesai status=200 durasi_ms=124
+2026-05-21 20:29:19 INFO permintaan selesai status=200 durasi_ms=112
+2026-05-21 20:30:20 INFO permintaan selesai status=200 durasi_ms=87
+2026-05-21 20:31:41 INFO permintaan selesai status=200 durasi_ms=107
+2026-05-21 20:33:04 INFO permintaan selesai status=200 durasi_ms=99
+2026-05-21 20:34:10 INFO permintaan selesai status=200 durasi_ms=126
+2026-05-21 20:35:35 INFO permintaan selesai status=200 durasi_ms=82
+2026-05-21 20:36:35 INFO permintaan selesai status=200 durasi_ms=88
+2026-05-21 20:37:41 INFO permintaan selesai status=200 durasi_ms=122
+2026-05-21 20:39:03 INFO permintaan selesai status=200 durasi_ms=99
+2026-05-21 20:40:32 INFO permintaan selesai status=200 durasi_ms=95
+2026-05-21 20:41:59 INFO permintaan selesai status=200 durasi_ms=147
+2026-05-21 20:43:06 INFO permintaan selesai status=200 durasi_ms=97
+2026-05-21 20:44:06 INFO permintaan selesai status=200 durasi_ms=86
+2026-05-21 20:45:28 INFO permintaan selesai status=200 durasi_ms=137
+2026-05-21 20:46:49 INFO permintaan selesai status=200 durasi_ms=108
+2026-05-21 20:47:58 INFO permintaan selesai status=200 durasi_ms=95
+2026-05-21 20:49:12 INFO permintaan selesai status=200 durasi_ms=135

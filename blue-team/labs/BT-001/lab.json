@@ -1,0 +1,222 @@
+{
+  "id": "BT-001",
+  "kind": "lab",
+  "module": "A4",
+  "level": "A",
+  "order": 4,
+  "title": "Portal tidak dapat dibuka pukul 09.00",
+  "question": "Mahasiswa melaporkan portal tidak dapat dibuka pada 09.00 WIB. Apakah semua layanan terdampak?",
+  "readMinutes": 10,
+  "practiceMinutes": 45,
+  "tools": [
+    "Tabel di browser",
+    "Python atau PowerShell"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/01-fondasi/a4-event-log-alert-incident.md",
+  "files": [
+    {
+      "name": "events.csv",
+      "title": "Pengiriman log portal dan API",
+      "description": "Satu baris mewakili satu pengiriman log. Kejadian yang sama bisa terkirim lebih dari sekali.",
+      "timeFields": [
+        "timestamp_utc"
+      ],
+      "fields": {
+        "event_id": "ID kejadian. ID sama berarti pengiriman ulang kejadian yang sama.",
+        "timestamp_utc": "Waktu kejadian menurut layanan, ISO 8601, zona UTC (akhiran Z).",
+        "service": "Layanan asal: portal atau api.",
+        "status": "Status code HTTP. Kosong berarti tidak tercatat, bukan berarti sukses atau gagal.",
+        "request_id": "ID permintaan pada layanan.",
+        "duration_ms": "Lama pemrosesan, milidetik."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa baris data di events.csv (tanpa baris judul)?",
+      "type": "number",
+      "unit": "baris",
+      "calc": {
+        "file": "events.csv",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa kejadian unik?",
+      "type": "number",
+      "unit": "kejadian",
+      "calc": {
+        "file": "events.csv",
+        "agg": "distinct",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "event_id mana yang terkirim lebih dari sekali?",
+      "type": "set",
+      "calc": {
+        "file": "events.csv",
+        "agg": "groupsover",
+        "field": "event_id",
+        "min": 2
+      }
+    },
+    {
+      "id": "t4",
+      "label": "event_id mana yang statusnya tidak tercatat?",
+      "type": "set",
+      "calc": {
+        "file": "events.csv",
+        "dedupe": "event_id",
+        "where": [
+          [
+            "status",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Pukul berapa WIB respons 503 pertama dari portal?",
+      "help": "Format jam:menit:detik, misalnya 14:05:09.",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "events.csv",
+        "dedupe": "event_id",
+        "derive": {
+          "wib": {
+            "op": "wib",
+            "a": "timestamp_utc"
+          }
+        },
+        "where": [
+          [
+            "service",
+            "eq",
+            "portal"
+          ],
+          [
+            "status",
+            "eq",
+            "503"
+          ]
+        ],
+        "sort": [
+          [
+            "timestamp_utc",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "wib"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Urutkan event_id portal yang unik dari yang paling awal.",
+      "type": "order",
+      "calc": {
+        "file": "events.csv",
+        "dedupe": "event_id",
+        "where": [
+          [
+            "service",
+            "eq",
+            "portal"
+          ]
+        ],
+        "sort": [
+          [
+            "timestamp_utc",
+            "asc"
+          ]
+        ],
+        "agg": "order",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t7",
+      "label": "Berapa persen kejadian portal unik yang berstatus 503?",
+      "help": "Status kosong tetap masuk penyebut karena kejadiannya ada. Bulatkan dua desimal.",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "events.csv",
+        "dedupe": "event_id",
+        "where": [
+          [
+            "service",
+            "eq",
+            "portal"
+          ]
+        ],
+        "agg": "ratio",
+        "num": [
+          [
+            "status",
+            "eq",
+            "503"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t8",
+      "label": "Berapa kejadian API unik yang tercatat berstatus 200?",
+      "type": "number",
+      "unit": "kejadian",
+      "calc": {
+        "file": "events.csv",
+        "dedupe": "event_id",
+        "where": [
+          [
+            "service",
+            "eq",
+            "api"
+          ],
+          [
+            "status",
+            "eq",
+            "200"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Fakta yang belum diketahui",
+      "help": "Tulis minimal tiga hal yang tidak dapat dijawab oleh berkas ini."
+    },
+    {
+      "id": "p2",
+      "label": "Gangguan layanan atau insiden keamanan?",
+      "help": "Jelaskan mengapa data ini cukup atau tidak cukup untuk salah satunya."
+    },
+    {
+      "id": "p3",
+      "label": "Catatan eskalasi ke pemilik portal",
+      "help": "Cantumkan waktu WIB, ID bukti, dampak yang terlihat, dan data yang Anda minta.",
+      "maxWords": 100
+    }
+  ],
+  "tested": "tabel web, periksa.py, serta cuplikan Python dan PowerShell pada walkthrough dijalankan di Windows 11 pada 24 Desember 2026."
+}

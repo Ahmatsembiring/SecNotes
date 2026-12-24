@@ -1,0 +1,205 @@
+{
+  "id": "BT-A2",
+  "kind": "lab",
+  "module": "A2",
+  "level": "A",
+  "order": 2,
+  "title": "Perjalanan satu permintaan portal",
+  "question": "Saat mahasiswa membuka nilai, fakta apa yang terlihat di jaringan, apa yang hanya diketahui server, dan apa yang tidak tercatat di mana pun?",
+  "readMinutes": 12,
+  "practiceMinutes": 50,
+  "tools": [
+    "Tabel di browser"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/01-fondasi/a2-perjalanan-permintaan.md",
+  "files": [
+    {
+      "name": "tahap.csv",
+      "title": "Tahap koneksi",
+      "description": "Urutan tahap satu permintaan beserta waktu mulai dan selesai relatif terhadap awal.",
+      "timeFields": [],
+      "fields": {
+        "langkah": "Urutan tahap.",
+        "lapisan": "DNS, TCP, TLS, atau HTTP.",
+        "kegiatan": "Apa yang terjadi.",
+        "mulai_ms": "Waktu mulai relatif, milidetik.",
+        "selesai_ms": "Waktu selesai relatif, milidetik.",
+        "alamat_tujuan": "IP dan port tujuan (rentang dokumentasi atau privat)."
+      }
+    },
+    {
+      "name": "fakta.csv",
+      "title": "Fakta dan titik pengamatan",
+      "description": "Potongan informasi tentang permintaan yang sama dan siapa yang dapat melihatnya.",
+      "timeFields": [],
+      "fields": {
+        "fakta_id": "ID fakta.",
+        "lapisan": "Lapisan asal informasi.",
+        "fakta": "Jenis informasi.",
+        "nilai": "Contoh nilai fiktif.",
+        "terlihat_di_jaringan": "ya bila pengamat pasif di jaringan kampus dapat membacanya.",
+        "tercatat_di_server": "ya bila log server aplikasi menyimpannya."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Tahap (lapisan) mana yang paling lama?",
+      "type": "choice",
+      "options": [
+        "DNS",
+        "TCP",
+        "TLS",
+        "HTTP"
+      ],
+      "calc": {
+        "file": "tahap.csv",
+        "derive": {
+          "durasi": {
+            "op": "diffsec",
+            "a": "selesai_ms",
+            "b": "mulai_ms"
+          }
+        },
+        "sort": [
+          [
+            "durasi",
+            "desc"
+          ]
+        ],
+        "agg": "first",
+        "field": "lapisan"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa lama tahap TLS?",
+      "type": "number",
+      "unit": "ms",
+      "calc": {
+        "file": "tahap.csv",
+        "derive": {
+          "durasi": {
+            "op": "diffsec",
+            "a": "selesai_ms",
+            "b": "mulai_ms"
+          }
+        },
+        "where": [
+          [
+            "lapisan",
+            "eq",
+            "TLS"
+          ]
+        ],
+        "agg": "sum",
+        "field": "durasi"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa total waktu dari awal sampai respons selesai?",
+      "type": "number",
+      "unit": "ms",
+      "calc": {
+        "file": "tahap.csv",
+        "agg": "max",
+        "field": "selesai_ms"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Fakta mana yang terlihat di jaringan tetapi tidak tercatat di server?",
+      "type": "set",
+      "calc": {
+        "file": "fakta.csv",
+        "where": [
+          [
+            "terlihat_di_jaringan",
+            "eq",
+            "ya"
+          ],
+          [
+            "tercatat_di_server",
+            "eq",
+            "tidak"
+          ]
+        ],
+        "agg": "list",
+        "field": "fakta_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Fakta mana yang hanya dapat diketahui dari log server?",
+      "type": "set",
+      "calc": {
+        "file": "fakta.csv",
+        "where": [
+          [
+            "terlihat_di_jaringan",
+            "eq",
+            "tidak"
+          ],
+          [
+            "tercatat_di_server",
+            "eq",
+            "ya"
+          ]
+        ],
+        "agg": "list",
+        "field": "fakta_id"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Fakta mana yang tidak tersedia dari kedua sumber?",
+      "type": "set",
+      "calc": {
+        "file": "fakta.csv",
+        "where": [
+          [
+            "terlihat_di_jaringan",
+            "eq",
+            "tidak"
+          ],
+          [
+            "tercatat_di_server",
+            "eq",
+            "tidak"
+          ]
+        ],
+        "agg": "list",
+        "field": "fakta_id"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Diagram perjalanan permintaan",
+      "help": "Tulis urutan DNS → TCP → TLS → HTTP beserta waktu dan pihak yang terlibat."
+    },
+    {
+      "id": "p2",
+      "label": "Tabel fakta tersedia dan tidak tersedia",
+      "help": "Kelompokkan: jaringan saja, server saja, keduanya, tidak ada."
+    },
+    {
+      "id": "p3",
+      "label": "Jawaban untuk dosen",
+      "help": "Dosen bertanya apakah tim jaringan bisa membaca nilai mahasiswa dari lalu lintas HTTPS. Jawab dengan batasannya.",
+      "maxWords": 90
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

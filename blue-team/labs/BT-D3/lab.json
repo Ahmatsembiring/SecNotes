@@ -1,0 +1,210 @@
+{
+  "id": "BT-D3",
+  "kind": "lab",
+  "module": "D3",
+  "level": "D",
+  "order": 15,
+  "title": "Berburu dengan indikator yang bisa kedaluwarsa",
+  "question": "Host mana yang benar-benar perlu ditinjau, dan indikator mana yang sudah tidak layak dipakai?",
+  "readMinutes": 15,
+  "practiceMinutes": 80,
+  "tools": [
+    "Tabel di browser",
+    "SQLite"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/04-deteksi/d3-threat-hunting-dan-intelijen.md",
+  "files": [
+    {
+      "name": "riwayat.csv",
+      "title": "Riwayat DNS historis",
+      "description": "Pertanyaan DNS dari host kampus selama beberapa hari. Domain fiktif.",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "record_id": "ID catatan.",
+        "time_utc": "Waktu pertanyaan, UTC.",
+        "host": "Host penanya.",
+        "domain": "Nama yang ditanyakan.",
+        "proses": "Proses menurut sensor endpoint. Kosong bila host tidak bersensor."
+      }
+    },
+    {
+      "name": "indikator.csv",
+      "title": "Daftar indikator",
+      "description": "Indikator dari komunitas berbagi informasi fiktif.",
+      "timeFields": [
+        "valid_from",
+        "valid_until"
+      ],
+      "fields": {
+        "indikator_id": "ID indikator.",
+        "domain": "Domain yang dicurigai.",
+        "valid_from": "Awal masa berlaku, UTC.",
+        "valid_until": "Akhir masa berlaku, UTC.",
+        "keyakinan": "rendah, sedang, atau tinggi menurut pengirim.",
+        "catatan": "Konteks dari pengirim."
+      }
+    },
+    {
+      "name": "host.csv",
+      "title": "Konteks host",
+      "description": "Pemilik dan fungsi host.",
+      "timeFields": [],
+      "fields": {
+        "host": "Nama host.",
+        "fungsi": "Fungsi host.",
+        "pemilik": "Unit pemilik."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa catatan riwayat yang cocok dengan indikator mana pun, tanpa melihat masa berlaku?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "riwayat.csv",
+        "where": [
+          [
+            "domain",
+            "infile",
+            [
+              "indikator.csv",
+              "domain"
+            ]
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa catatan yang cocok selama indikatornya masih berlaku?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "riwayat.csv",
+        "join": {
+          "file": "indikator.csv",
+          "on": [
+            "domain",
+            "domain"
+          ],
+          "prefix": "i_"
+        },
+        "where": [
+          [
+            "time_utc",
+            "gtfield",
+            "i_valid_from"
+          ],
+          [
+            "time_utc",
+            "ltfield",
+            "i_valid_until"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Host mana yang cocok selama indikator masih berlaku?",
+      "type": "set",
+      "calc": {
+        "file": "riwayat.csv",
+        "join": {
+          "file": "indikator.csv",
+          "on": [
+            "domain",
+            "domain"
+          ],
+          "prefix": "i_"
+        },
+        "where": [
+          [
+            "time_utc",
+            "gtfield",
+            "i_valid_from"
+          ],
+          [
+            "time_utc",
+            "ltfield",
+            "i_valid_until"
+          ]
+        ],
+        "agg": "list",
+        "field": "host"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Host mana yang cocok dengan indikator setelah masa berlakunya berakhir?",
+      "type": "set",
+      "calc": {
+        "file": "riwayat.csv",
+        "join": {
+          "file": "indikator.csv",
+          "on": [
+            "domain",
+            "domain"
+          ],
+          "prefix": "i_"
+        },
+        "where": [
+          [
+            "time_utc",
+            "gtfield",
+            "i_valid_until"
+          ]
+        ],
+        "agg": "list",
+        "field": "host"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa catatan yang nama prosesnya kosong?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "riwayat.csv",
+        "where": [
+          [
+            "proses",
+            "empty"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Hipotesis hunting",
+      "help": "Tulis kalimat yang bisa disangkal, bukan \"mencari hal mencurigakan\"."
+    },
+    {
+      "id": "p2",
+      "label": "Bukti pendukung dan penyangkal per host",
+      "help": "Buat dua kolom untuk setiap host pada t3."
+    },
+    {
+      "id": "p3",
+      "label": "Keputusan dan tingkat keyakinan",
+      "help": "Lanjutkan, tutup, atau minta data? Tulis juga nasib tiap indikator."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { quizAnswersSchema } from "@/lib/quiz/schema";
+import { labsProgressSchema } from "@/lib/blue/schema";
 
 const iso = z.string().min(1).max(64);
 const docId = z.string().min(1).max(512);
@@ -51,6 +52,9 @@ export type Prefs = z.infer<typeof prefsSchema>;
 
 export const DEFAULT_PREFS: Prefs = { fontSize: 17, codeWrap: false, lineNumbers: false, sidebarCollapsed: false, focusMode: false };
 
+export const simProgressSchema = z.record(z.string().max(40), z.string().max(64));
+export type SimProgress = z.infer<typeof simProgressSchema>;
+
 /** Format file ekspor/impor progres. */
 export const exportSchema = z.object({
   app: z.literal("secnotes"),
@@ -62,5 +66,9 @@ export const exportSchema = z.object({
   notes: notesSchema.default([]),
   /** Jawaban kuis (ditambahkan setelah versi awal; file ekspor lama tetap valid). */
   quiz: quizAnswersSchema.default({}),
+  /** Lembar kerja & status lab Blue Team (opsional agar ekspor lama tetap valid). */
+  labs: labsProgressSchema.default({}),
+  /** Latihan simulator terminal OS Security yang sudah selesai: id tugas → waktu. */
+  sim: simProgressSchema.default({}),
 });
 export type ExportData = z.infer<typeof exportSchema>;

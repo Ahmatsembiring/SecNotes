@@ -18,7 +18,7 @@ import {
 } from "shiki";
 import type { DocRecord } from "@/types/content";
 import { getContentIndex, resolveCodeRef, resolveDocLink } from "./index";
-import { assignHeadingIds, markCallouts, markMermaid, markQuiz, rewriteLinks, stripLeadingTitle, type LinkResolver } from "./remark-plugins";
+import { assignHeadingIds, markCallouts, markDetails, markMermaid, markQuiz, rewriteLinks, stripLeadingTitle, type LinkResolver } from "./remark-plugins";
 import { resolveRelative } from "./paths";
 
 // ---------------------------------------------------------------------------
@@ -148,6 +148,7 @@ export async function renderDocToHast(doc: DocRecord): Promise<RenderedDoc> {
     .use(() => (tree: MdastRoot) => {
       assignHeadingIds(tree); // harus sama persis dengan analyze.ts
       stripLeadingTitle(tree);
+      markDetails(tree);
       markCallouts(tree);
       markMermaid(tree);
       markQuiz(tree);

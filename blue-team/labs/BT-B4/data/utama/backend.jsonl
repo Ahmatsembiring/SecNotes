@@ -1,0 +1,7 @@
+{"ts":"2026-05-18T03:20:17.450Z","request_id":"req-a01","operasi":"ambil_nilai","hasil":"ok","kode_error":null,"user_ref":"u_3ab0df"}
+{"ts":"2026-05-18T03:20:34.450Z","request_id":"req-a02","operasi":"ambil_krs","hasil":"ok","kode_error":null,"user_ref":"u_3acfce"}
+{"ts":"2026-05-18T03:21:08.450Z","request_id":"req-a04","operasi":"ambil_krs","hasil":"error","kode_error":"DB_TIMEOUT","user_ref":"u_3b0dac"}
+{"ts":"2026-05-18T03:21:25.450Z","request_id":"req-a05","operasi":"ambil_nilai","hasil":"ok","kode_error":null,"user_ref":"u_3b2c9b"}
+{"ts":"2026-05-18T03:21:59.450Z","request_id":"req-a07","operasi":"ambil_nilai","hasil":"ok","kode_error":null,"user_ref":"u_3b6a79"}
+{"ts":"2026-05-18T03:22:16.450Z","request_id":"req-a08","operasi":"ambil_krs","hasil":"error","kode_error":"DB_TIMEOUT","user_ref":"u_3b8968"}
+{"ts":"2026-05-18T03:22:33.450Z","request_id":"req-a09","operasi":"ambil_nilai","hasil":"ok","kode_error":null,"user_ref":"u_3ba857"}

@@ -1,0 +1,198 @@
+{
+  "id": "BT-B1",
+  "kind": "lab",
+  "module": "B1",
+  "level": "B",
+  "order": 5,
+  "title": "Laboratorium komputer melambat pukul 14.00",
+  "question": "Proses apa yang berjalan pada jam keluhan, siapa induknya, dan apakah perubahan terjadwal menjelaskannya?",
+  "readMinutes": 15,
+  "practiceMinutes": 60,
+  "tools": [
+    "Tabel di browser",
+    "PowerShell"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/02-telemetri/b1-windows-event-dan-sysmon.md",
+  "files": [
+    {
+      "name": "proses.csv",
+      "title": "Ekspor pembuatan proses",
+      "description": "Gabungan event 4688 (audit Windows) dan Sysmon Event ID 1 dari komputer laboratorium.",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "record_id": "ID catatan dalam ekspor.",
+        "time_utc": "Waktu kejadian, UTC.",
+        "host": "Nama komputer.",
+        "provider": "Penyedia event.",
+        "event_id": "4688 untuk audit Windows, 1 untuk Sysmon.",
+        "pid": "ID proses baru (sudah diubah ke desimal). Dapat dipakai ulang oleh Windows.",
+        "image": "Berkas program.",
+        "parent_pid": "ID proses induk.",
+        "parent_image": "Program induk.",
+        "user": "Akun yang menjalankan.",
+        "command_line": "Baris perintah. Kosong pada 4688 bila kebijakan pencatatannya tidak aktif."
+      }
+    },
+    {
+      "name": "perubahan.csv",
+      "title": "Kalender perubahan",
+      "description": "Perubahan yang disetujui pada minggu yang sama.",
+      "timeFields": [
+        "mulai_utc",
+        "selesai_utc"
+      ],
+      "fields": {
+        "change_id": "Nomor perubahan.",
+        "mulai_utc": "Awal jendela, UTC.",
+        "selesai_utc": "Akhir jendela, UTC.",
+        "target": "Host atau kelompok host.",
+        "ringkasan": "Isi perubahan.",
+        "status": "disetujui atau ditolak."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa catatan pada proses.csv?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "proses.csv",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Catatan mana yang command_line-nya kosong?",
+      "type": "set",
+      "calc": {
+        "file": "proses.csv",
+        "where": [
+          [
+            "command_line",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "record_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Dua record_id mana yang menggambarkan pembuatan powershell.exe yang sama?",
+      "help": "Host, pid, dan waktunya sama, tetapi penyedianya berbeda.",
+      "type": "set",
+      "calc": {
+        "file": "proses.csv",
+        "where": [
+          [
+            "image",
+            "contains",
+            "powershell.exe"
+          ]
+        ],
+        "agg": "list",
+        "field": "record_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "record_id mana saja yang merupakan anak langsung dari powershell.exe?",
+      "type": "set",
+      "calc": {
+        "file": "proses.csv",
+        "where": [
+          [
+            "parent_image",
+            "contains",
+            "powershell.exe"
+          ]
+        ],
+        "agg": "list",
+        "field": "record_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Pukul berapa WIB powershell.exe pertama kali dibuat?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "proses.csv",
+        "derive": {
+          "w": {
+            "op": "wib",
+            "a": "time_utc"
+          }
+        },
+        "where": [
+          [
+            "image",
+            "contains",
+            "powershell.exe"
+          ]
+        ],
+        "sort": [
+          [
+            "time_utc",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa program unik (kolom image) yang dijalankan akun SYSTEM?",
+      "type": "number",
+      "unit": "program",
+      "calc": {
+        "file": "proses.csv",
+        "where": [
+          [
+            "user",
+            "eq",
+            "SYSTEM"
+          ]
+        ],
+        "agg": "distinct",
+        "field": "image"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Timeline dan pohon proses",
+      "help": "Urutkan dalam WIB. Tulis relasi induk → anak beserta record_id."
+    },
+    {
+      "id": "p2",
+      "label": "Apakah kalender perubahan menjelaskannya?",
+      "help": "Bandingkan waktu, target, dan isi perubahan. Sebutkan yang tidak cocok."
+    },
+    {
+      "id": "p3",
+      "label": "Keterbatasan audit",
+      "help": "Apa yang tidak dapat dijawab karena command_line kosong atau penyedia berbeda?"
+    },
+    {
+      "id": "p4",
+      "label": "Balasan kepada asisten laboratorium",
+      "maxWords": 90
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Data berupa CSV, bukan EVTX; pembacaan EVTX dilatih di panduan Event Viewer."
+}

@@ -1,0 +1,10 @@
+Aturan v1 (berjalan)
+  Kalimat : alert bila satu akun gagal login 5 kali atau lebih dalam 10 menit.
+  SQL     : SELECT * FROM jendela WHERE CAST(gagal AS INTEGER) >= 5;
+
+Usulan rekan (v2, belum diuji)
+  Kalimat : seperti v1, tetapi harus berasal dari 3 alamat berbeda atau lebih.
+  SQL     : SELECT * FROM jendela WHERE CAST(gagal AS INTEGER) >= 5
+            AND CAST(ip_berbeda AS INTEGER) >= 3;
+
+Tugas Anda: menulis v3. Jangan membuka uji.csv sebelum v3 dibekukan.

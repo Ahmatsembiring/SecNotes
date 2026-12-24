@@ -1,0 +1,268 @@
+{
+  "id": "PRO-2",
+  "kind": "proyek",
+  "level": "Akhir",
+  "order": 102,
+  "title": "Deteksi yang terlalu sering berbunyi",
+  "question": "Dapatkah aturan diperbaiki tanpa melewatkan kasus, dan apakah perbaikannya bertahan pada data yang belum pernah dilihat?",
+  "readMinutes": 20,
+  "practiceMinutes": 210,
+  "tools": [
+    "Python 3",
+    "SQLite",
+    "Editor Markdown"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "A4",
+    "C1",
+    "C2",
+    "D1",
+    "D2"
+  ],
+  "article": "blue-team/10-proyek-akhir/pro-2-deteksi-yang-terlalu-sering.md",
+  "files": [
+    {
+      "name": "latih.csv",
+      "title": "Data latih",
+      "description": "Jendela 10 menit per akun. Dipakai untuk memahami dan memperbaiki aturan.",
+      "timeFields": [
+        "mulai_utc"
+      ],
+      "fields": {
+        "window_id": "ID jendela.",
+        "mulai_utc": "Awal jendela, UTC.",
+        "akun": "Akun tersamar.",
+        "jenis_akun": "mahasiswa, staf, admin, atau layanan.",
+        "gagal": "Jumlah login gagal.",
+        "ip_berbeda": "Jumlah alamat berbeda.",
+        "berhasil_sesudah": "ya bila ada login berhasil dalam 10 menit berikutnya.",
+        "menit_triase": "Perkiraan menit analis bila menjadi alert.",
+        "label": "positif bila perlu tindakan, negatif bila tidak."
+      }
+    },
+    {
+      "name": "uji.csv",
+      "title": "Data uji terpisah",
+      "description": "Minggu berikutnya. Buka hanya setelah aturan Anda beku.",
+      "timeFields": [
+        "mulai_utc"
+      ],
+      "fields": {
+        "window_id": "ID jendela.",
+        "mulai_utc": "Awal jendela, UTC.",
+        "akun": "Akun tersamar.",
+        "jenis_akun": "mahasiswa, staf, admin, atau layanan.",
+        "gagal": "Jumlah login gagal.",
+        "ip_berbeda": "Jumlah alamat berbeda.",
+        "berhasil_sesudah": "ya atau tidak.",
+        "menit_triase": "Perkiraan menit analis.",
+        "label": "positif atau negatif."
+      }
+    },
+    {
+      "name": "aturan-sekarang.txt",
+      "title": "Aturan yang berjalan dan usulan rekan",
+      "description": "Dua aturan dalam kalimat dan SQL.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa precision v1 pada data latih?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "latih.csv",
+        "agg": "precision",
+        "pred": [
+          [
+            "gagal",
+            "gte",
+            5
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa recall v2 pada data latih?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "latih.csv",
+        "agg": "recall",
+        "pred": [
+          [
+            "gagal",
+            "gte",
+            5
+          ],
+          [
+            "ip_berbeda",
+            "gte",
+            3
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Kasus positif mana pada data latih yang ditangkap v1 tetapi dilewatkan v2?",
+      "type": "set",
+      "calc": {
+        "file": "latih.csv",
+        "where": [
+          [
+            "gagal",
+            "gte",
+            5
+          ],
+          [
+            "ip_berbeda",
+            "lt",
+            3
+          ],
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ],
+        "agg": "list",
+        "field": "window_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa precision v2 pada data uji?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "uji.csv",
+        "agg": "precision",
+        "pred": [
+          [
+            "gagal",
+            "gte",
+            5
+          ],
+          [
+            "ip_berbeda",
+            "gte",
+            3
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa recall v2 pada data uji?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "uji.csv",
+        "agg": "recall",
+        "pred": [
+          [
+            "gagal",
+            "gte",
+            5
+          ],
+          [
+            "ip_berbeda",
+            "gte",
+            3
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa menit analis yang habis untuk positif palsu v1 pada data uji?",
+      "type": "number",
+      "unit": "menit",
+      "calc": {
+        "file": "uji.csv",
+        "where": [
+          [
+            "gagal",
+            "gte",
+            5
+          ],
+          [
+            "label",
+            "eq",
+            "negatif"
+          ]
+        ],
+        "agg": "sum",
+        "field": "menit_triase"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Analisis kekeliruan v1",
+      "help": "Kelompokkan positif palsu menurut jenis akun dan polanya."
+    },
+    {
+      "id": "p2",
+      "label": "Aturan v3 Anda",
+      "help": "Kalimat, SQL, alasan tiap syarat, dan jenis akun yang diperlakukan khusus."
+    },
+    {
+      "id": "p3",
+      "label": "Hasil v3 pada latih dan uji",
+      "help": "TP, FP, FN, TN, precision, recall, menit triase. Sebutkan kapan aturan dibekukan."
+    },
+    {
+      "id": "p4",
+      "label": "Spesifikasi, regresi, dan rollback",
+      "help": "Pakai templat spesifikasi aturan deteksi."
+    },
+    {
+      "id": "p5",
+      "label": "Penjelasan dampak kepada kepala SOC",
+      "maxWords": 120
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

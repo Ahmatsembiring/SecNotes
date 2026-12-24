@@ -1,0 +1,40 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": [
+        "EV-101"
+      ],
+      "t2": [
+        "CoC-106"
+      ],
+      "t3": 270,
+      "t4": [],
+      "t5": "37"
+    },
+    "varian": {
+      "t1": [
+        "EV-202"
+      ],
+      "t2": [
+        "CoC-202"
+      ],
+      "t3": 270,
+      "t4": [
+        "EV-203"
+      ],
+      "t5": "37"
+    },
+    "contoh": {
+      "t1": [
+        "EV-303"
+      ],
+      "t2": [
+        "CoC-304"
+      ],
+      "t3": 270,
+      "t4": [],
+      "t5": "37"
+    }
+  }
+}

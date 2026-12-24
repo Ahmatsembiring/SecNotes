@@ -1,0 +1,11 @@
+event_id,time_utc,action,actor,member,group_name,change_id,label,kasus
+F201,2026-05-27T03:00:00Z,group_add,a_ops4,a_511,sudo,,perlu ditinjau,tanpa nomor perubahan
+F202,2026-05-27T03:18:50Z,group_add,a_ops4,a_512,sudo,CHG-0611,wajar,perubahan sah
+F203,2026-05-27T03:37:40Z,group_add,a_ops5,a_513,Domain Admins,CHG-0498,perlu ditinjau,nomor perubahan sudah ditutup
+F204,2026-05-27T03:56:30Z,group_add,a_ops5,a_514,Domain Admins,CHG-0611,perlu ditinjau,nomor perubahan hanya untuk sudo
+F205,2026-05-27T04:15:20Z,group_add,svc-provision,a_515,Administrators,CHG-0612,wajar,otomasi sah
+F206,2026-05-27T04:34:10Z,group_add,a_ops4,a_516,Humas,,wajar,grup biasa
+F207,2026-05-27T04:53:00Z,group_add,a_ops6,a_517,Administrators,,perlu ditinjau,di luar jam kerja
+F208,2026-05-27T05:11:50Z,group_add,a_ops6,a_518,Administrators,,wajar,host laboratorium sekali pakai
+F209,2026-05-27T05:30:40Z,group_remove,a_ops4,a_511,sudo,,wajar,pengeluaran anggota
+F210,2026-05-27T05:49:30Z,group_add,a_ops5,a_519,Domain Admins,,perlu ditinjau,tanpa nomor perubahan

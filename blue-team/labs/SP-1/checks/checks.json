@@ -1,0 +1,35 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": [
+        "SRV-API-02",
+        "a_612"
+      ],
+      "t2": 7,
+      "t3": 11,
+      "t4": 10.98,
+      "t5": 18,
+      "t6": 10
+    },
+    "varian": {
+      "t1": [
+        "SRV-WEB-01",
+        "svc-arsip"
+      ],
+      "t2": 6,
+      "t3": 13,
+      "t4": 12.72,
+      "t5": 12,
+      "t6": 6
+    },
+    "contoh": {
+      "t1": [],
+      "t2": 4,
+      "t3": 3,
+      "t4": 9.78,
+      "t5": 6,
+      "t6": 2
+    }
+  }
+}

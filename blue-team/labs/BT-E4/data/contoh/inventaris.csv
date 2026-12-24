@@ -1,0 +1,5 @@
+item_id,host,produk,build,terpapar_internet,kekritisan,pemilik
+P301,SRV-WEB-09,GerbangWeb,4100,ya,3,Unit TI Infrastruktur
+P302,SRV-UJI-01,MesinAPI,305,tidak,2,Unit TI Aplikasi
+P303,SRV-DB-09,BasisData,920,tidak,4,Bagian Akademik
+P304,KIOSK-01,PenyuntingLab,15,tidak,1,

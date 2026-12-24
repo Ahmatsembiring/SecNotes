@@ -1,0 +1,7 @@
+message_id,diterima_utc,from_domain,return_path_domain,dkim_domain,reply_to_domain,spf,dkim,dmarc,subjek
+M101,2026-05-22T00:00:00Z,arunika.example,arunika.example,arunika.example,,pass,pass,pass,Pengumuman jadwal ujian
+M102,2026-05-22T00:10:40Z,arunika.example,kirim-massal.example,,arunika-bantuan.example,pass,none,fail,Verifikasi akun Anda hari ini
+M103,2026-05-22T00:21:20Z,mitra.example,milis.arunika.example,mitra.example,,fail,pass,pass,Undangan seminar (lewat milis)
+M104,2026-05-22T00:32:00Z,arunika.example,arunika.example,arunika.example,,pass,pass,pass,Tagihan UKT
+M105,2026-05-22T00:42:40Z,arunika-portal.example,arunika-portal.example,arunika-portal.example,arunika-portal.example,pass,pass,pass,Kotak surat hampir penuh
+M106,2026-05-22T00:53:20Z,vendor.example,vendor.example,,,softfail,none,fail,Faktur Mei

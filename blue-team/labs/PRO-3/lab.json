@@ -1,0 +1,269 @@
+{
+  "id": "PRO-3",
+  "kind": "proyek",
+  "level": "Akhir",
+  "order": 103,
+  "title": "Gangguan lintas web, API, dan Android",
+  "question": "Apa yang terjadi, di mana mulainya, dan apa yang harus disetujui pemilik layanan sebelum pemulihan?",
+  "readMinutes": 25,
+  "practiceMinutes": 240,
+  "tools": [
+    "Python 3",
+    "Tabel di browser",
+    "Editor Markdown"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "A2",
+    "A4",
+    "B2",
+    "B4",
+    "C1",
+    "E1",
+    "E3"
+  ],
+  "article": "blue-team/10-proyek-akhir/pro-3-gangguan-lintas-layanan.md",
+  "files": [
+    {
+      "name": "android.csv",
+      "title": "Diagnosis aplikasi Android",
+      "description": "Waktu lokal perangkat.",
+      "timeFields": [
+        "waktu_perangkat"
+      ],
+      "fields": {
+        "waktu_perangkat": "Waktu ponsel, +07:00. Jam ponsel dapat meleset.",
+        "request_id": "ID permintaan.",
+        "versi_aplikasi": "Versi aplikasi.",
+        "hasil": "sukses, gagal, atau timeout."
+      }
+    },
+    {
+      "name": "web.csv",
+      "title": "Log portal web",
+      "description": "Permintaan portal ke API, waktu WIB.",
+      "timeFields": [
+        "waktu_wib"
+      ],
+      "fields": {
+        "waktu_wib": "Waktu server portal, +07:00.",
+        "request_id": "ID permintaan.",
+        "halaman": "Halaman yang dibuka.",
+        "status": "Status dari API."
+      }
+    },
+    {
+      "name": "gateway.jsonl",
+      "title": "Log API gateway",
+      "description": "Pengiriman dapat berulang dengan log_id sama.",
+      "timeFields": [
+        "time"
+      ],
+      "fields": {
+        "log_id": "ID catatan. Pengiriman ganda memakai ID sama.",
+        "time": "Waktu gateway, UTC.",
+        "request_id": "ID permintaan.",
+        "klien": "web atau android.",
+        "status": "Status ke klien.",
+        "upstream_ms": "Lama menunggu backend, milidetik."
+      }
+    },
+    {
+      "name": "backend.csv",
+      "title": "Log backend",
+      "description": "Sumber ini terlambat masuk.",
+      "timeFields": [
+        "event_utc",
+        "ingest_utc"
+      ],
+      "fields": {
+        "event_utc": "Waktu kejadian, UTC.",
+        "ingest_utc": "Waktu masuk SIEM, UTC.",
+        "request_id": "ID permintaan.",
+        "hasil": "ok atau error.",
+        "kode": "Kode internal.",
+        "koneksi_db": "Koneksi basis data yang terpakai saat itu (batas 50)."
+      }
+    },
+    {
+      "name": "perubahan.csv",
+      "title": "Kalender perubahan",
+      "description": "Perubahan pada hari itu.",
+      "timeFields": [
+        "mulai_utc"
+      ],
+      "fields": {
+        "change_id": "Nomor.",
+        "mulai_utc": "Waktu mulai, UTC.",
+        "aset": "Aset.",
+        "ringkasan": "Isi.",
+        "rollback": "Cara kembali."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa catatan gateway unik?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "gateway.jsonl",
+        "agg": "distinct",
+        "field": "log_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa persen permintaan unik di gateway yang berstatus 503?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "gateway.jsonl",
+        "dedupe": "log_id",
+        "agg": "ratio",
+        "num": [
+          [
+            "status",
+            "eq",
+            "503"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Pukul berapa WIB 503 pertama tercatat di gateway?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "gateway.jsonl",
+        "derive": {
+          "w": {
+            "op": "wib",
+            "a": "time"
+          }
+        },
+        "where": [
+          [
+            "status",
+            "eq",
+            "503"
+          ]
+        ],
+        "sort": [
+          [
+            "time",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Pukul berapa WIB 503 terakhir tercatat di gateway?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "gateway.jsonl",
+        "derive": {
+          "w": {
+            "op": "wib",
+            "a": "time"
+          }
+        },
+        "where": [
+          [
+            "status",
+            "eq",
+            "503"
+          ]
+        ],
+        "sort": [
+          [
+            "time",
+            "asc"
+          ]
+        ],
+        "agg": "last",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "request_id Android mana yang tidak pernah sampai ke gateway?",
+      "type": "set",
+      "calc": {
+        "file": "android.csv",
+        "where": [
+          [
+            "request_id",
+            "notinfile",
+            [
+              "gateway.jsonl",
+              "request_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "request_id"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa menit median keterlambatan log backend?",
+      "type": "number",
+      "unit": "menit",
+      "tolerance": 0.1,
+      "calc": {
+        "file": "backend.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "ingest_utc",
+            "b": "event_utc"
+          }
+        },
+        "agg": "median",
+        "field": "d",
+        "scale": 0.016666666666666666
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Timeline gabungan",
+      "help": "Satu zona waktu, sumber tiap baris, dan koreksi jam ponsel yang Anda pakai."
+    },
+    {
+      "id": "p2",
+      "label": "Dua hipotesis",
+      "help": "Bukti pendukung, penyangkal, dan data yang akan memutuskan."
+    },
+    {
+      "id": "p3",
+      "label": "Rekomendasi pemulihan",
+      "help": "Pilihan, risiko, uji, rollback, dan siapa yang harus menyetujui."
+    },
+    {
+      "id": "p4",
+      "label": "Laporan insiden teknis",
+      "help": "Pakai templat laporan insiden teknis."
+    },
+    {
+      "id": "p5",
+      "label": "Ringkasan eksekutif",
+      "maxWords": 180
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

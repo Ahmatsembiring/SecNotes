@@ -1,0 +1,8 @@
+{"time":"2026-05-18T03:20:17.400Z","request_id":"req-a01","method":"GET","path":"/v1/nilai","status":200,"upstream_ms":127}
+{"time":"2026-05-18T03:20:34.400Z","request_id":"req-a02","method":"GET","path":"/v1/krs","status":200,"upstream_ms":134}
+{"time":"2026-05-18T03:21:08.400Z","request_id":"req-a04","method":"GET","path":"/v1/krs","status":500,"upstream_ms":2904}
+{"time":"2026-05-18T03:21:25.400Z","request_id":"req-a05","method":"GET","path":"/v1/nilai","status":200,"upstream_ms":155}
+{"time":"2026-05-18T03:21:42.400Z","request_id":"req-a06","method":"GET","path":"/v1/krs","status":429,"upstream_ms":null}
+{"time":"2026-05-18T03:21:59.400Z","request_id":"req-a07","method":"GET","path":"/v1/nilai","status":200,"upstream_ms":169}
+{"time":"2026-05-18T03:22:16.400Z","request_id":"req-a08","method":"GET","path":"/v1/krs","status":500,"upstream_ms":2908}
+{"time":"2026-05-18T03:22:33.400Z","request_id":"req-a09","method":"GET","path":"/v1/nilai","status":200,"upstream_ms":183}

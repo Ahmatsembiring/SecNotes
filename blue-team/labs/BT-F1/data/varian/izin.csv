@@ -1,0 +1,6 @@
+izin,sumber_daya,alasan
+s3:GetObject,arunika-arsip/*,baca arsip
+s3:PutObject,*,tulis cadangan
+s3:PutBucketAcl,*,tidak dicatat
+kms:Decrypt,*,buka enkripsi
+logs:DeleteLogGroup,*,pembersihan log

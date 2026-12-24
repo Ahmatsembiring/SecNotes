@@ -1,0 +1,4 @@
+aturan_id,nama,sumber,teknik,alert_90h,benar_90h,menit_per_alert,uji_terakhir_utc,tinjau_utc,pemilik
+R301,Login gagal beruntun,direktori,T1110,300,10,6,2026-05-21T00:00:00Z,2026-06-20T00:00:00Z,tim-deteksi
+R302,Unggahan berkas aneh,web,T1505,12,2,20,,2026-06-20T00:00:00Z,
+R303,Backup dihapus,cadangan,T1490,0,0,30,2026-03-12T00:00:00Z,2026-06-20T00:00:00Z,tim-infra

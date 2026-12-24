@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal
+  namespace: arunika
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: portal}
+  template:
+    metadata:
+      labels: {app: portal}
+    spec:
+      containers:
+        - name: portal
+          image: registry.arunika.example/portal:terbaru
+          securityContext:
+            runAsNonRoot: true
+          resources:
+            limits: {cpu: 500m, memory: 512Mi}
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: portal-db, key: password}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-akademik
+  namespace: arunika
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: api-akademik}
+  template:
+    metadata:
+      labels: {app: api-akademik}
+    spec:
+      containers:
+        - name: api-akademik
+          image: registry.arunika.example/api-akademik@sha256:9434e9e0ad23bd589a43588d1ea6184a927aecba97685d28fd82beca3b2fd6e6
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            limits: {cpu: 500m, memory: 512Mi}
+          env:
+            - name: DB_PASSWORD
+              value: "DIHAPUS-SAAT-SANITASI"

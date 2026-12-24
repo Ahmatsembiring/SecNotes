@@ -1,0 +1,6 @@
+cek_id,workload,kontrol,nilai,harapan,hasil
+K301,berita,runAsNonRoot,,true,belum
+K302,berita,image,tag,digest,belum
+K303,berita,limits,ada,ada,terpenuhi
+K304,berita,secret,secretRef,secretRef,terpenuhi
+K305,berita,allowPrivilegeEscalation,false,false,terpenuhi

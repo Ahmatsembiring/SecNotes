@@ -1,0 +1,13 @@
+event_id,time_utc,action,actor,member,group_name,change_id,label,kasus
+F101,2026-05-20T01:00:00Z,group_add,a_ops1,a_411,Domain Admins,CHG-0601,wajar,perubahan sah
+F102,2026-05-20T01:18:50Z,group_add,a_ops2,a_417,Domain Admins,,perlu ditinjau,tanpa nomor perubahan
+F103,2026-05-20T01:37:40Z,group_add,a_ops1,a_420,Perpustakaan,,wajar,grup biasa
+F104,2026-05-20T01:56:30Z,group_remove,a_ops1,a_411,Domain Admins,CHG-0601,wajar,pengeluaran anggota
+F105,2026-05-20T02:15:20Z,group_add,svc-provision,svc-cadang,Administrators,CHG-0602,wajar,otomasi sah
+F106,2026-05-20T02:34:10Z,group_add,a_ops3,a_430,sudo,,perlu ditinjau,tanpa nomor perubahan di Linux
+F107,2026-05-20T02:53:00Z,group_add,a_ops2,a_431,Domain Admins,CHG-0555,perlu ditinjau,nomor perubahan milik aset lain
+F108,2026-05-20T03:11:50Z,group_add,a_ops1,a_433,Administrators,CHG-0603,wajar,perubahan sah
+F109,2026-05-20T03:30:40Z,login,a_417,,,,wajar,kejadian lain
+F110,2026-05-20T03:49:30Z,group_add,a_ops1,a_434,sudo,,wajar,"akun darurat disetujui lisan, dicatat terlambat"
+F111,2026-05-20T04:08:20Z,group_add,a_ops2,a_436,Backup Operators,,perlu ditinjau,grup istimewa yang tidak ada di daftar
+F112,2026-05-20T04:27:10Z,group_add,svc-provision,a_437,Administrators,CHG-0604,wajar,otomasi sah

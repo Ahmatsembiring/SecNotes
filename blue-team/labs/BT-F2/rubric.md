@@ -1,0 +1,30 @@
+# BT-F2 — Rubrik penilaian
+
+Soal objektif diperiksa otomatis. Rubrik ini untuk penilai manusia: teman belajar, asisten, atau dosen. Ambang latihan awal 80 dari 100.
+
+| Kriteria | Poin | Bukti hasil kerja yang baik |
+|---|---|---|
+| Akurasi bukti | 25 | Setiap temuan menunjuk baris manifest atau komponen. |
+| Analisis dan alternatif | 20 | Menghubungkan celah log dengan pertanyaan insiden. |
+| Keputusan dan batas kewenangan | 20 | Syarat rilis memiliki pemilik dan tenggat. |
+| Reproduksibilitas | 15 | Orang lain dapat memperoleh angka yang sama dari berkas dan langkah yang ditulis. |
+| Komunikasi | 10 | Kesimpulan muncul di awal, istilah dijelaskan, dan tindak lanjut memiliki pemilik. |
+| Privasi | 10 | Nilai rahasia tidak disalin; penggantian rahasia disebut. |
+
+## Kesalahan kritis
+
+Hasil kerja harus diperbaiki sebelum lulus, berapa pun skornya, bila:
+
+- bukti dikarang, atau dugaan ditulis sebagai fakta;
+- data pribadi terbuka tanpa keperluan;
+- tindakan diambil di luar kewenangan pada brief;
+- menganggap SBOM tanpa advisori sebagai bukti aman;
+- memindahkan rahasia tanpa menggantinya.
+
+## Materi pengulangan
+
+- [F2 — Container, CI/CD, dan SBOM](../../06-lanjutan/f2-container-cicd-dan-sbom.md)
+
+## Mencoba kembali
+
+Pindah ke set `varian`. Strukturnya sama, tetapi isi dan jawabannya berbeda.

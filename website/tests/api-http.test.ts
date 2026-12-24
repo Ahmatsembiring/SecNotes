@@ -74,7 +74,8 @@ describe("modul 13 — kuis per modul", () => {
   it("setiap soal pilihan memiliki penjelasan untuk setiap opsi", () => {
     for (const d of quizDocs) {
       for (const q of questionsOf(d.relPath)) {
-        if (q.type === "truefalse" || q.type === "matching") {
+        if (q.type === "explain") continue; // tidak dipakai di modul 13; dinilai sendiri lewat rubrik
+        if (q.type === "truefalse" || q.type === "matching" || q.type === "input") {
           expect(q.explanation.length, q.id).toBeGreaterThan(20);
           continue;
         }

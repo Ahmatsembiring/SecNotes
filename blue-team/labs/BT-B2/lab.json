@@ -1,0 +1,188 @@
+{
+  "id": "BT-B2",
+  "kind": "lab",
+  "module": "B2",
+  "level": "B",
+  "order": 6,
+  "title": "Portal terputus dan log menghilang",
+  "question": "Apa yang terjadi pada layanan portal, dan bagian waktu mana yang tidak dapat kita ceritakan?",
+  "readMinutes": 15,
+  "practiceMinutes": 60,
+  "tools": [
+    "Tabel di browser",
+    "jq",
+    "journalctl"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/02-telemetri/b2-linux-journal-dan-syslog.md",
+  "files": [
+    {
+      "name": "journal.jsonl",
+      "title": "Ekspor journal",
+      "description": "Format mengikuti journalctl -o json dengan field terpilih. Isinya sintetis.",
+      "timeFields": [
+        "__REALTIME_TIMESTAMP"
+      ],
+      "fields": {
+        "__REALTIME_TIMESTAMP": "Waktu journal menerima catatan, mikrodetik sejak epoch (UTC).",
+        "_HOSTNAME": "Nama host.",
+        "_SYSTEMD_UNIT": "Unit systemd asal catatan.",
+        "SYSLOG_IDENTIFIER": "Nama program menurut catatan.",
+        "PRIORITY": "0 (emerg) sampai 7 (debug). Angka kecil lebih parah.",
+        "_PID": "ID proses pengirim.",
+        "MESSAGE": "Isi pesan."
+      }
+    },
+    {
+      "name": "layanan.log",
+      "title": "Log teks layanan",
+      "description": "Varian teks biasa berwaktu lokal WIB tanpa penanda zona. Rotasi berkas terjadi di tengah kejadian.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa catatan dalam journal.jsonl?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "journal.jsonl",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa catatan dengan tingkat error atau lebih parah (PRIORITY 0–3)?",
+      "type": "number",
+      "unit": "catatan",
+      "calc": {
+        "file": "journal.jsonl",
+        "where": [
+          [
+            "PRIORITY",
+            "lte",
+            3
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa kali systemd memulai kembali portal.service?",
+      "help": "Cari pesan yang diawali Started portal.service.",
+      "type": "number",
+      "unit": "kali",
+      "calc": {
+        "file": "journal.jsonl",
+        "where": [
+          [
+            "MESSAGE",
+            "startswith",
+            "Started portal.service"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa lama jeda terpanjang antar catatan?",
+      "type": "number",
+      "unit": "detik",
+      "tolerance": 1,
+      "calc": {
+        "file": "journal.jsonl",
+        "derive": {
+          "d": {
+            "op": "mul",
+            "a": "__REALTIME_TIMESTAMP",
+            "b": "0.000001"
+          }
+        },
+        "agg": "maxgap",
+        "field": "d"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Pukul berapa WIB kesalahan basis data pertama tercatat?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "journal.jsonl",
+        "derive": {
+          "d": {
+            "op": "mul",
+            "a": "__REALTIME_TIMESTAMP",
+            "b": "0.000001"
+          },
+          "w": {
+            "op": "wib",
+            "a": "d"
+          }
+        },
+        "where": [
+          [
+            "PRIORITY",
+            "eq",
+            "3"
+          ]
+        ],
+        "sort": [
+          [
+            "d",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Unit mana yang mencatat pesan pengiriman log tertunda (suspended)?",
+      "type": "text",
+      "calc": {
+        "file": "journal.jsonl",
+        "where": [
+          [
+            "MESSAGE",
+            "contains",
+            "suspended"
+          ]
+        ],
+        "agg": "first",
+        "field": "_SYSTEMD_UNIT"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Rekonstruksi gangguan",
+      "help": "Susun timeline WIB. Beri tanda jelas pada periode tanpa data."
+    },
+    {
+      "id": "p2",
+      "label": "Arti periode yang hilang",
+      "help": "Apa saja yang mungkin terjadi di dalamnya, dan bukti lain apa yang dapat mengisinya?"
+    },
+    {
+      "id": "p3",
+      "label": "Permintaan kepada administrator",
+      "help": "Sebutkan rentang waktu, host, dan berkas yang dibutuhkan.",
+      "maxWords": 80
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Perintah jq pada walkthrough dijalankan dengan jq 1.8.2."
+}

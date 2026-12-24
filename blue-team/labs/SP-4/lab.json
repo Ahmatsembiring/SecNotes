@@ -1,0 +1,193 @@
+{
+  "id": "SP-4",
+  "kind": "pendalaman",
+  "level": "Spesialisasi",
+  "order": 204,
+  "title": "Cloud security analyst: tiga akun, satu jejak",
+  "question": "Peristiwa mana yang mengurangi kemampuan melihat, dan konfigurasi mana yang membuka data?",
+  "readMinutes": 25,
+  "practiceMinutes": 210,
+  "tools": [
+    "jq",
+    "Python 3",
+    "Editor Markdown"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "B4",
+    "C4",
+    "E4",
+    "F1",
+    "F2",
+    "F3"
+  ],
+  "article": "blue-team/09-pendalaman/sp-4-cloud-security-analyst.md",
+  "files": [
+    {
+      "name": "peristiwa.jsonl",
+      "title": "Peristiwa dari beberapa akun",
+      "description": "Jejak audit gabungan. Nomor akun dan ARN fiktif.",
+      "timeFields": [
+        "eventTime"
+      ],
+      "fields": {
+        "eventID": "ID peristiwa.",
+        "eventTime": "Waktu, UTC.",
+        "recipientAccountId": "Akun penerima peristiwa.",
+        "eventSource": "Layanan.",
+        "eventName": "Operasi.",
+        "awsRegion": "Region.",
+        "sourceIPAddress": "Alamat asal.",
+        "userIdentity.type": "Jenis identitas.",
+        "userIdentity.arn": "Identitas.",
+        "readOnly": "true bila hanya membaca.",
+        "errorCode": "Kosong bila berhasil.",
+        "change_id": "Nomor perubahan dari tag sesi (tambahan latihan). Kosong bila tidak ada."
+      }
+    },
+    {
+      "name": "konfigurasi.csv",
+      "title": "Hasil tinjauan konfigurasi",
+      "description": "Keadaan sumber daya pada saat tinjauan.",
+      "timeFields": [],
+      "fields": {
+        "sumber_daya": "Nama sumber daya.",
+        "akun": "Nomor akun.",
+        "jenis": "bucket, database, kunci, atau jejak audit.",
+        "publik": "ya atau tidak.",
+        "terenkripsi": "ya atau tidak.",
+        "klasifikasi": "publik, internal, atau rahasia.",
+        "pemilik": "Unit pemilik. Kosong bila tidak ada tag."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "eventID mana yang mengubah sesuatu tanpa nomor perubahan?",
+      "type": "set",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "where": [
+          [
+            "readOnly",
+            "eq",
+            "false"
+          ],
+          [
+            "change_id",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "eventID"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa peristiwa yang berasal dari luar jaringan kampus (di luar 10.20.x.x)?",
+      "type": "number",
+      "unit": "peristiwa",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "any": [
+          [
+            "sourceIPAddress",
+            "startswith",
+            "198."
+          ],
+          [
+            "sourceIPAddress",
+            "startswith",
+            "203."
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Sumber daya publik mana yang klasifikasinya bukan publik?",
+      "type": "set",
+      "calc": {
+        "file": "konfigurasi.csv",
+        "where": [
+          [
+            "publik",
+            "eq",
+            "ya"
+          ],
+          [
+            "klasifikasi",
+            "ne",
+            "publik"
+          ]
+        ],
+        "agg": "list",
+        "field": "sumber_daya"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Sumber daya mana yang tidak memiliki pemilik?",
+      "type": "set",
+      "calc": {
+        "file": "konfigurasi.csv",
+        "where": [
+          [
+            "pemilik",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "sumber_daya"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa jumlah peristiwa yang ditolak (AccessDenied)?",
+      "type": "number",
+      "unit": "peristiwa",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "where": [
+          [
+            "errorCode",
+            "eq",
+            "AccessDenied"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Rekonstruksi peristiwa penting",
+      "help": "Urutkan dalam WIB. Tandai periode ketika jejak audit tidak lengkap."
+    },
+    {
+      "id": "p2",
+      "label": "Rencana perbaikan konfigurasi",
+      "help": "Pemilik, urutan, dampak, uji, rollback, dan pencegahan otomatis."
+    },
+    {
+      "id": "p3",
+      "label": "Pembagian tanggung jawab",
+      "help": "Untuk tiap temuan: apa tanggung jawab penyedia, apa tanggung jawab kampus?"
+    },
+    {
+      "id": "p4",
+      "label": "Usulan pemantauan dan biayanya",
+      "help": "Peristiwa apa yang harus selalu menjadi alert? Apa yang tidak perlu disimpan penuh?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia. Data meniru nama field CloudTrail; tidak ada akun cloud yang dipakai."
+}

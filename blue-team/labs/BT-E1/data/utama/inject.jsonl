@@ -1,0 +1,8 @@
+{"inject_id":"I101","waktu_utc":"2026-05-25T01:00:00Z","dari":"Pusat bantuan","jenis":"laporan","status":"belum diverifikasi","layanan":"portal","isi":"Tiga dosen melihat nilai yang bukan milik mata kuliahnya."}
+{"inject_id":"I102","waktu_utc":"2026-05-25T01:09:00Z","dari":"Analis SOC","jenis":"bukti","status":"terverifikasi","layanan":"portal","isi":"Log portal: akun a_517 membuka 212 halaman nilai dalam 11 menit."}
+{"inject_id":"I103","waktu_utc":"2026-05-25T01:16:00Z","dari":"Unit TI Aplikasi","jenis":"bukti","status":"terverifikasi","layanan":"api","isi":"Pemeriksaan hak akses pada API nilai tidak berjalan sejak rilis CHG-0650."}
+{"inject_id":"I104","waktu_utc":"2026-05-25T01:21:00Z","dari":"Koordinator insiden","jenis":"keputusan","status":"terverifikasi","layanan":"","isi":"Insiden dinyatakan, tingkat tinggi. Alasan: data nilai terbuka lintas akun."}
+{"inject_id":"I105","waktu_utc":"2026-05-25T01:30:00Z","dari":"Media sosial","jenis":"laporan","status":"belum diverifikasi","layanan":"email","isi":"Unggahan menyebut email kampus juga bocor."}
+{"inject_id":"I106","waktu_utc":"2026-05-25T01:38:00Z","dari":"Pemilik layanan","jenis":"keputusan","status":"terverifikasi","layanan":"api","isi":"Fitur nilai dimatikan sementara. Jadwal dan KRS tetap berjalan."}
+{"inject_id":"I107","waktu_utc":"2026-05-25T01:55:00Z","dari":"Bagian hukum","jenis":"permintaan","status":"terverifikasi","layanan":"","isi":"Meminta jumlah orang terdampak dan jenis datanya."}
+{"inject_id":"I108","waktu_utc":"2026-05-25T02:14:00Z","dari":"Unit TI Aplikasi","jenis":"bukti","status":"terverifikasi","layanan":"api","isi":"Rilis dikembalikan. Uji hak akses lulus di lingkungan uji."}

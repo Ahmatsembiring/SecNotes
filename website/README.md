@@ -50,6 +50,15 @@ Untuk memakai port lain: `npm run dev -- -p 4000` atau
 `npm run test:e2e` memakai Edge secara default. Untuk memakai Chrome:
 `$env:E2E_BROWSER="chrome"; npm run test:e2e`.
 
+Agar lebih cepat, jalankan server sekali lalu bagi skenarionya. Tiap bagian membuka
+satu browser, jadi sesuaikan jumlahnya dengan memori yang tersedia.
+
+```powershell
+npm run start -- -p 3311
+# di terminal lain, satu bagian per terminal: 1/3, 2/3, 3/3
+$env:E2E_BASE_URL="http://localhost:3311"; $env:E2E_SHARD="1/3"; npm run test:e2e
+```
+
 ---
 
 ## 2. Fitur
@@ -184,6 +193,7 @@ ditampilkan sebagai peringatan di halaman dan dilaporkan oleh `npm run content:c
 | Label callout | `src/config/site.ts` → `calloutLabelMap` |
 | Pola "bagian pembelajaran" (chip modul & laporan coverage) | `src/config/site.ts` → `learningSections` |
 | Warna/tipografi | `src/styles/globals.css` (token CSS `:root` = light, `.dark` = dark) |
+| Paket praktik & templat Blue Team (bukan artikel) | `src/config/site.ts` → `contentExcludedPaths`; dibaca oleh `src/lib/blue/data.ts` |
 | Lokasi folder dokumentasi | env `KB_CONTENT_ROOT` (default `..`) |
 | Sub-path (mis. disajikan di `/kb`) | env `NEXT_PUBLIC_BASE_PATH=/kb` (set **sebelum** `npm run build`) |
 
@@ -228,6 +238,36 @@ website/
 │   │   └── search/           # mesin pencarian (eksak + Fuse.js)
 │   ├── hooks/ types/ config/ styles/
 ```
+
+### Jalur OS Security
+
+| Halaman | Isi |
+|---|---|
+| `/operating-system-security` | Dashboard jalur: modul, alat, dan ringkasan progres |
+| `/operating-system-security/jalur/<nama>` | Jalur `linux`, `linux-server`, `windows`, `windows-server` |
+| `/operating-system-security/command`, `/perbandingan`, `/cheat-sheet` | Ensiklopedia 165 command, padanan antar-shell, lembar cetak |
+| `/operating-system-security/terminal` | Simulator Bash, CMD, dan PowerShell |
+| `/lab`, `/uji`, `/studi-kasus`, `/troubleshooting`, `/glosarium`, `/wawancara` | Halaman daftar untuk materi terkait |
+
+- Markdown di `../operating-system-security/` adalah sumber kebenaran. `src/lib/os/data.ts` hanya membaca frontmatter dan tabelnya.
+- Command baru: salin halaman command yang ada, isi frontmatter-nya, lalu jalankan `npm run content:check`. Tulis `verified: tested` hanya bila contohnya benar-benar dijalankan.
+- Simulator (`src/lib/os/sim/`) memakai filesystem di memori dan daftar command yang diizinkan. Kode di folder itu tidak boleh memakai `eval`, proses, jaringan, atau filesystem host; `tests/os-security.test.ts` memeriksanya.
+- Jalankan sebagian uji browser: `E2E_ONLY="OS Security" npm run test:e2e`.
+
+### Jalur Blue Team
+
+| Halaman | Isi |
+|---|---|
+| `/blue-team` | Tiga pintu masuk dan peta enam tingkat |
+| `/blue-team/lab` dan `/blue-team/lab/<id>` | Peta praktik; tiap lab punya Brief, Data, Langkah, Lembar Kerja, Pembahasan |
+| `/blue-team/kuis`, `/kamus`, `/templat`, `/kompetensi`, `/penampil-log` | Kuis, kamus, 12 templat, status belajar, penampil CSV/JSONL lokal |
+
+- Paket lab ada di `../blue-team/labs/<ID>/`: `lab.json`, lima berkas Markdown, `worksheet.md`,
+  `data/{contoh,utama,varian}/`, dan `checks/checks.json`.
+- Kunci jawaban tidak ditulis di kode. `src/lib/blue/engine.ts` menghitungnya dari berkas yang sama dengan unduhan peserta.
+- `python blue-team/labs/_alat/periksa.py --semua` (dari root repositori) menghitung ulang kunci dengan mesin Python yang terpisah.
+- `npm run content:check` juga memeriksa paket lab, pemetaan modul, dan tautannya.
+- Pembahasan dan petunjuk tidak masuk indeks pencarian.
 
 Alur konten:
 

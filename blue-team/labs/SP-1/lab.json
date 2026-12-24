@@ -1,0 +1,211 @@
+{
+  "id": "SP-1",
+  "kind": "pendalaman",
+  "level": "Spesialisasi",
+  "order": 201,
+  "title": "Analis SOC: satu hari alert menjadi kasus",
+  "question": "Dari puluhan alert, berapa kasus yang sebenarnya ada, dan alert mana yang ditutup tanpa dasar?",
+  "readMinutes": 20,
+  "practiceMinutes": 180,
+  "tools": [
+    "Python 3",
+    "SQLite",
+    "Editor Markdown"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "D2",
+    "PRO-1"
+  ],
+  "article": "blue-team/09-pendalaman/sp-1-analis-soc.md",
+  "files": [
+    {
+      "name": "alert.csv",
+      "title": "Alert satu hari",
+      "description": "Seluruh alert beserta penanganannya.",
+      "timeFields": [
+        "dibuat_utc",
+        "ditanggapi_utc"
+      ],
+      "fields": {
+        "alert_id": "ID alert.",
+        "dibuat_utc": "Waktu dibuat, UTC.",
+        "ditanggapi_utc": "Waktu mulai dikerjakan, UTC. Kosong bila belum.",
+        "aturan": "Aturan.",
+        "entitas": "Host atau akun utama.",
+        "severity": "1–4.",
+        "status": "terbuka, ditutup, atau eskalasi.",
+        "alasan_tutup": "Alasan penutupan. Kosong bila tidak ditulis.",
+        "sla_menit": "Batas tanggapan, menit."
+      }
+    },
+    {
+      "name": "kasus-lama.csv",
+      "title": "Kasus yang masih berjalan",
+      "description": "Kasus dari hari sebelumnya.",
+      "timeFields": [],
+      "fields": {
+        "kasus_id": "ID kasus.",
+        "entitas": "Entitas.",
+        "status": "berjalan atau selesai.",
+        "catatan": "Ringkasan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Entitas mana yang memiliki delapan alert atau lebih?",
+      "type": "set",
+      "calc": {
+        "file": "alert.csv",
+        "agg": "groupsover",
+        "field": "entitas",
+        "min": 8
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa alert yang ditutup tanpa alasan?",
+      "type": "number",
+      "unit": "alert",
+      "calc": {
+        "file": "alert.csv",
+        "where": [
+          [
+            "status",
+            "eq",
+            "ditutup"
+          ],
+          [
+            "alasan_tutup",
+            "empty"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa alert yang ditanggapi melewati SLA?",
+      "type": "number",
+      "unit": "alert",
+      "calc": {
+        "file": "alert.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "ditanggapi_utc",
+            "b": "dibuat_utc"
+          },
+          "m": {
+            "op": "div",
+            "a": "d",
+            "b": "60"
+          }
+        },
+        "where": [
+          [
+            "m",
+            "gtfield",
+            "sla_menit"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa menit median waktu tanggapan untuk severity 4?",
+      "type": "number",
+      "unit": "menit",
+      "tolerance": 0.1,
+      "calc": {
+        "file": "alert.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "ditanggapi_utc",
+            "b": "dibuat_utc"
+          }
+        },
+        "where": [
+          [
+            "severity",
+            "eq",
+            "4"
+          ]
+        ],
+        "agg": "median",
+        "field": "d",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa alert yang entitasnya sudah menjadi kasus berjalan?",
+      "type": "number",
+      "unit": "alert",
+      "calc": {
+        "file": "alert.csv",
+        "where": [
+          [
+            "entitas",
+            "infile",
+            [
+              "kasus-lama.csv",
+              "entitas",
+              "status",
+              "berjalan"
+            ]
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa alert terbuka yang belum ditanggapi?",
+      "type": "number",
+      "unit": "alert",
+      "calc": {
+        "file": "alert.csv",
+        "where": [
+          [
+            "ditanggapi_utc",
+            "empty"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Daftar kasus",
+      "help": "Kelompokkan alert menjadi kasus. Tulis dasar pengelompokan dan alert yang sengaja tidak digabung."
+    },
+    {
+      "id": "p2",
+      "label": "Tinjauan mutu penutupan",
+      "help": "Pilih tiga penutupan tanpa alasan. Apa yang harus dibuka ulang?"
+    },
+    {
+      "id": "p3",
+      "label": "Laporan shift senior",
+      "help": "Tren, beban, kasus terpenting, dan satu usulan perbaikan proses."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

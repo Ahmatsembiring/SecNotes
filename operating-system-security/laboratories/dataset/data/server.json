@@ -1,0 +1,9 @@
+{
+  "diperbarui": "2026-12-20",
+  "server": [
+    {"nama": "web-01", "os": "Ubuntu 24.04", "peran": "web", "cpu": 2, "ram_gb": 4, "disk_persen": 41, "aktif": true},
+    {"nama": "web-02", "os": "Ubuntu 24.04", "peran": "web", "cpu": 2, "ram_gb": 4, "disk_persen": 91, "aktif": true},
+    {"nama": "db-01", "os": "Debian 13", "peran": "database", "cpu": 4, "ram_gb": 16, "disk_persen": 78, "aktif": true},
+    {"nama": "cadangan-01", "os": "Debian 13", "peran": "backup", "cpu": 2, "ram_gb": 4, "disk_persen": 63, "aktif": false}
+  ]
+}

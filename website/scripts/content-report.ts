@@ -12,6 +12,7 @@ import { getContentIndex } from "../src/lib/content/index";
 import { getReferenceData } from "../src/lib/content/reference";
 import { parseMarkdown } from "../src/lib/content/analyze";
 import { groupLabels, learningSections, tracks } from "../src/config/site";
+import { checkBlueTeam } from "../src/lib/blue/check";
 
 const checkOnly = process.argv.includes("--check");
 const idx = getContentIndex();
@@ -20,12 +21,14 @@ const reportsDir = path.join(root, "reports");
 const today = new Date().toISOString().slice(0, 10);
 
 const ref = getReferenceData();
-const allIssues = [...idx.issues, ...ref.issues];
+const blue = checkBlueTeam();
+const allIssues = [...idx.issues, ...ref.issues, ...blue.issues];
 const errors = allIssues.filter((i) => i.level === "error");
 console.log(`Dokumen: ${idx.docs.length} · issue: ${allIssues.length} (error: ${errors.length})`);
 console.log(
   `Referensi HTTP: ${ref.statuses.length} status code (registry ${ref.registry.length}) · ${ref.headers.length} header · ${ref.glossary.length} istilah · ${ref.methods.length} method · ${ref.messages.length} contoh pesan · ${idx.docs.reduce((s, d) => s + d.stats.quizzes, 0)} soal kuis`,
 );
+console.log(`Blue Team: ${blue.counts.labs} paket praktik · ${blue.counts.tasks} soal objektif × 3 set · ${blue.counts.templates} templat · ${blue.counts.links} tautan lab diperiksa`);
 for (const i of allIssues) console.log(`  [${i.level}] ${i.docId ?? ""} ${i.message}`);
 if (checkOnly) process.exit(errors.length ? 1 : 0);
 

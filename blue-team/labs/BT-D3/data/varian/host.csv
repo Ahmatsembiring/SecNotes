@@ -1,0 +1,11 @@
+host,fungsi,pemilik
+LAB-01,Komputer laboratorium,Laboratorium
+LAB-02,Komputer laboratorium,Laboratorium
+LAB-03,Komputer laboratorium,Laboratorium
+LAB-04,Komputer laboratorium,Laboratorium
+LAB-05,Komputer laboratorium,Laboratorium
+LAB-07,Komputer laboratorium,Laboratorium
+PC-HUMAS-2,Komputer staf,Humas
+PC-PERPUS-1,Komputer staf,Perpustakaan
+PC-TU-3,Komputer staf,Tata Usaha
+SRV-WEB-01,Server portal,Unit TI Aplikasi

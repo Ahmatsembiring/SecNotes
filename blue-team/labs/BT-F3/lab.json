@@ -1,0 +1,189 @@
+{
+  "id": "BT-F3",
+  "kind": "lab",
+  "module": "F3",
+  "level": "F",
+  "order": 23,
+  "title": "Pipeline yang berhenti sebelum mengirim",
+  "question": "Bagaimana mengubah antrean kejadian menjadi draf tiket tanpa menyembunyikan data rusak dan tanpa bertindak sendiri?",
+  "readMinutes": 15,
+  "practiceMinutes": 90,
+  "tools": [
+    "Python 3",
+    "Tabel di browser"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/06-lanjutan/f3-otomasi-soc.md",
+  "files": [
+    {
+      "name": "antrean.jsonl",
+      "title": "Antrean kejadian",
+      "description": "JSON Lines dari beberapa sensor. Sengaja memuat baris rusak dan duplikat.",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "event_id": "ID kejadian. Pengiriman ulang memakai ID sama.",
+        "time_utc": "Waktu kejadian, UTC.",
+        "asset_id": "Aset terkait.",
+        "rule": "Aturan yang berbunyi.",
+        "severity": "rendah, sedang, tinggi, atau kritis. Bisa kosong atau tidak sah.",
+        "summary": "Ringkasan."
+      }
+    },
+    {
+      "name": "aset.csv",
+      "title": "Inventaris untuk pengayaan",
+      "description": "Data lokal, tidak ada pencarian ke layanan luar.",
+      "timeFields": [],
+      "fields": {
+        "asset_id": "ID aset.",
+        "nama": "Nama layanan.",
+        "pemilik": "Unit pemilik.",
+        "kekritisan": "1–5."
+      }
+    },
+    {
+      "name": "pipeline.py",
+      "title": "Pipeline offline",
+      "description": "Validasi, deduplikasi, pengayaan, dan draf tiket. Tidak memiliki kode jaringan.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa baris yang berisi objek JSON sah?",
+      "type": "number",
+      "unit": "baris",
+      "calc": {
+        "file": "antrean.jsonl",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa kejadian unik di antara baris JSON yang sah?",
+      "type": "number",
+      "unit": "kejadian",
+      "calc": {
+        "file": "antrean.jsonl",
+        "agg": "distinct",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "event_id mana yang severity-nya kosong atau tidak dikenal?",
+      "type": "set",
+      "calc": {
+        "file": "antrean.jsonl",
+        "where": [
+          [
+            "severity",
+            "notin",
+            [
+              "rendah",
+              "sedang",
+              "tinggi",
+              "kritis"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "event_id mana yang asetnya tidak ada di inventaris?",
+      "type": "set",
+      "calc": {
+        "file": "antrean.jsonl",
+        "where": [
+          [
+            "asset_id",
+            "notinfile",
+            [
+              "aset.csv",
+              "asset_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "event_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa draf tiket yang dihasilkan?",
+      "help": "Kejadian unik dengan severity sah. Aset yang tidak dikenal tetap menjadi draf.",
+      "type": "number",
+      "unit": "draf",
+      "calc": {
+        "file": "antrean.jsonl",
+        "dedupe": "event_id",
+        "where": [
+          [
+            "severity",
+            "in",
+            [
+              "rendah",
+              "sedang",
+              "tinggi",
+              "kritis"
+            ]
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa draf yang severity-nya tinggi atau kritis?",
+      "type": "number",
+      "unit": "draf",
+      "calc": {
+        "file": "antrean.jsonl",
+        "dedupe": "event_id",
+        "where": [
+          [
+            "severity",
+            "in",
+            [
+              "tinggi",
+              "kritis"
+            ]
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Titik persetujuan manusia",
+      "help": "Tindakan apa yang tidak boleh otomatis, siapa penyetujunya, dan informasi apa yang ia lihat?"
+    },
+    {
+      "id": "p2",
+      "label": "Kegagalan yang aman",
+      "help": "Apa yang terjadi bila aset.csv hilang, antrean kosong, atau 80% baris ditolak?"
+    },
+    {
+      "id": "p3",
+      "label": "Satu uji tambahan",
+      "help": "Tulis masukan, hasil yang diharapkan, dan alasan uji itu penting."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. pipeline.py dan uji bawaannya dijalankan dengan Python 3.14.7 di Windows 11 dan Python 3.14.4 di WSL2."
+}

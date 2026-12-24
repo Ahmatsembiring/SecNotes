@@ -1,0 +1,8 @@
+izin,sumber_daya,alasan
+s3:GetObject,arunika-krs/*,baca data untuk cadangan
+s3:ListBucket,arunika-krs,daftar objek
+s3:PutObject,arunika-cadangan/*,tulis cadangan
+s3:DeleteObject,*,pembersihan cadangan lama
+iam:PassRole,*,dulu dipakai pemasangan
+ec2:DescribeInstances,*,tidak dicatat
+kms:Decrypt,kunci-krs,buka enkripsi

@@ -1,0 +1,7 @@
+event_id,time_utc,action,actor,member,group_name,change_id,label,kasus
+F301,2026-05-06T02:00:00Z,group_add,a_ops1,a_311,Domain Admins,,perlu ditinjau,tanpa nomor perubahan
+F302,2026-05-06T02:18:50Z,group_add,a_ops1,a_312,Domain Admins,CHG-0520,wajar,perubahan sah
+F303,2026-05-06T02:37:40Z,group_add,a_ops2,a_313,sudo,CHG-0311,perlu ditinjau,nomor perubahan tahun lalu
+F304,2026-05-06T02:56:30Z,group_add,a_ops2,a_314,Humas,,wajar,grup biasa
+F305,2026-05-06T03:15:20Z,group_add,a_ops2,a_315,sudo,,wajar,host latihan
+F306,2026-05-06T03:34:10Z,group_add,a_ops1,a_316,Administrators,CHG-0521,wajar,perubahan sah

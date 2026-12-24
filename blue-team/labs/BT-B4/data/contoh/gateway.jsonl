@@ -1,0 +1,4 @@
+{"time":"2026-05-04T02:00:17.400Z","request_id":"req-c01","method":"GET","path":"/v1/nilai","status":200,"upstream_ms":127}
+{"time":"2026-05-04T02:00:51.400Z","request_id":"req-c03","method":"GET","path":"/v1/nilai","status":200,"upstream_ms":141}
+{"time":"2026-05-04T02:01:08.400Z","request_id":"req-c04","method":"GET","path":"/v1/krs","status":429,"upstream_ms":null}
+{"time":"2026-05-04T02:01:25.400Z","request_id":"req-c05","method":"GET","path":"/v1/nilai","status":500,"upstream_ms":2905}

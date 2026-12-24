@@ -1,0 +1,4 @@
+evidence_id,nama_berkas,sha256_awal,ukuran_byte,dikumpulkan_utc,petugas,selisih_jam_detik
+EV-201,bukti-portal.log,17dad2da49c4f3a360931b106c215004e2aa0979816e7d7535c794131db83605,426,2026-05-29T07:00:00Z,p_31,37
+EV-202,bukti-akun.txt,efd4677c2871b8166ccd75d002c3728d7b45715643db7c3d8ac81a0270a86b8d,91,2026-05-29T07:07:00Z,p_31,0
+EV-203,bukti-catatan.txt,c02abdc103d799183c4a77a7e8a8989bbe11f451a907441c1b6ff5518d622f85,110,2026-05-29T07:14:00Z,p_31,0

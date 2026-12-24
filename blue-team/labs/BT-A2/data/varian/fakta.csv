@@ -1,0 +1,12 @@
+fakta_id,lapisan,fakta,nilai,terlihat_di_jaringan,tercatat_di_server
+F01,DNS,Nama yang ditanyakan (DNS biasa),api.arunika.example,ya,tidak
+F02,TCP,IP dan port klien,10.20.14.87:51544,ya,ya
+F03,TCP,IP dan port server,203.0.113.21:443,ya,ya
+F04,TCP,Jumlah byte dan durasi,18.442 byte,ya,ya
+F05,TLS,Nama server pada SNI (tanpa ECH),api.arunika.example,tidak,tidak
+F06,HTTP,Path yang diminta,/v1/jadwal,tidak,ya
+F07,HTTP,Status code,200,tidak,ya
+F08,HTTP,Cookie sesi,"(rahasia, tidak boleh dicatat)",tidak,tidak
+F09,HTTP,ID permintaan,req-7f21,tidak,ya
+F10,Pengguna,Alasan membuka halaman,tidak diketahui,tidak,tidak
+F11,HTTP,User-Agent,ArunikaMobile/4.2,tidak,ya

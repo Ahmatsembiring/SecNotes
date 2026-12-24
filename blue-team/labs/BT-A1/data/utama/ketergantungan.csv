@@ -1,0 +1,13 @@
+asset_id,bergantung_pada,dampak_bila_putus
+AST-01,AST-02,berhenti
+AST-01,AST-05,berhenti
+AST-02,AST-07,berhenti
+AST-02,AST-05,berhenti
+AST-03,AST-02,berhenti
+AST-03,AST-05,berhenti
+AST-04,AST-05,berhenti
+AST-06,AST-05,berhenti
+AST-01,AST-06,menurun
+AST-01,AST-08,menurun
+AST-02,AST-08,menurun
+AST-04,AST-08,menurun

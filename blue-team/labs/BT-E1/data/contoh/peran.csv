@@ -1,0 +1,6 @@
+peran,orang,wewenang
+Koordinator insiden,p_21,Menyatakan insiden
+Pemilik layanan,p_22,Mengubah akses
+Penyelidik teknis,p_23,Mengumpulkan bukti
+Komunikasi,,Menyetujui pesan
+Pencatat,p_21,Log keputusan

@@ -1,0 +1,6 @@
+ticket_id,dibuat_utc,asset_id,ringkasan,severity,confidence,sla_menit,status
+T-281,2026-05-06T00:30:00Z,AST-09,Situs berita tidak dapat dibuka,3,tinggi,240,terbuka
+T-282,2026-05-06T00:48:00Z,AST-07,Kueri basis data lambat,3,sedang,60,terbuka
+T-283,2026-05-06T00:15:00Z,AST-06,Izin folder arsip berubah,2,sedang,120,terbuka
+T-284,2026-05-06T00:52:00Z,AST-04,Kotak masuk penuh,1,tinggi,480,terbuka
+T-285,2026-05-06T00:00:00Z,AST-03,Laporan galat Android menurun drastis,2,rendah,240,terbuka

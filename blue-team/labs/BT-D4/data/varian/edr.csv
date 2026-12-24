@@ -1,0 +1,3 @@
+alert_id,time_utc,host,judul,proses,tingkat
+EDR201,2026-05-28T12:01:35Z,SRV-API-02,Layanan dihentikan dan dimulai,systemd,rendah
+EDR202,2026-05-28T12:12:15Z,PC-TU-3,Berkas dikarantina,unduhan.exe,tinggi

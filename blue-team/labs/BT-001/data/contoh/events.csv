@@ -1,0 +1,7 @@
+event_id,timestamp_utc,service,status,request_id,duration_ms
+E21,2026-05-05T03:14:50Z,portal,200,R21,118
+E22,2026-05-05T03:15:04Z,portal,503,R22,902
+E22,2026-05-05T03:15:04Z,portal,503,R22,902
+E23,2026-05-05T03:15:20Z,api,200,R23,90
+E24,2026-05-05T03:16:02Z,portal,200,R24,133
+E25,2026-05-05T03:16:40Z,portal,,R25,127

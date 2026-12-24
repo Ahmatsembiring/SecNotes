@@ -1,0 +1,53 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": 825,
+      "t2": 195,
+      "t3": [
+        "K404",
+        "K401",
+        "K405"
+      ],
+      "t4": [
+        "K403",
+        "K407"
+      ],
+      "t5": 1900,
+      "t6": [
+        "DNS",
+        "Portal"
+      ]
+    },
+    "varian": {
+      "t1": 275,
+      "t2": 65,
+      "t3": [
+        "K501",
+        "K504",
+        "K502"
+      ],
+      "t4": [
+        "K504"
+      ],
+      "t5": 875,
+      "t6": [
+        "Direktori"
+      ]
+    },
+    "contoh": {
+      "t1": 95,
+      "t2": 35,
+      "t3": [
+        "K601",
+        "K604",
+        "K603"
+      ],
+      "t4": [],
+      "t5": 180,
+      "t6": [
+        "Portal"
+      ]
+    }
+  }
+}

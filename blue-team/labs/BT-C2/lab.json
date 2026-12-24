@@ -1,0 +1,189 @@
+{
+  "id": "BT-C2",
+  "kind": "lab",
+  "module": "C2",
+  "level": "C",
+  "order": 10,
+  "title": "Dashboard sepi pukul 09.00",
+  "question": "Apakah layanan sehat dan memang sepi, atau ada sumber log yang berhenti mengirim?",
+  "readMinutes": 15,
+  "practiceMinutes": 80,
+  "tools": [
+    "Tabel di browser",
+    "Python 3",
+    "SQLite"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/03-operasi-soc/c2-siem-baseline-dan-dashboard.md",
+  "files": [
+    {
+      "name": "ingest.csv",
+      "title": "Kejadian dari empat sumber",
+      "description": "Kejadian dua jam terakhir yang sudah dinormalkan.",
+      "timeFields": [
+        "event_time_utc",
+        "ingest_time_utc"
+      ],
+      "fields": {
+        "event_id": "ID kejadian.",
+        "event_time_utc": "Waktu kejadian, UTC.",
+        "ingest_time_utc": "Waktu masuk SIEM, UTC.",
+        "source": "Sumber log.",
+        "status": "Status code atau hasil login (0 berhasil, 1 gagal) untuk direktori.",
+        "severity": "info, warning, atau error."
+      }
+    },
+    {
+      "name": "sumber.csv",
+      "title": "Harapan tiap sumber",
+      "description": "Kesepakatan dengan pemilik sumber.",
+      "timeFields": [],
+      "fields": {
+        "source": "Sumber log.",
+        "pemilik": "Unit pemilik.",
+        "jeda_wajar_menit": "Jeda terpanjang yang masih wajar pada jam kerja, menit.",
+        "volume_wajar_per_jam": "Rentang volume wajar per jam menurut pengamatan empat minggu (asumsi latihan)."
+      }
+    },
+    {
+      "name": "dasbor.py",
+      "title": "Pembuat dashboard lokal",
+      "description": "Membaca ingest.csv dan sumber.csv lalu menulis dasbor.html tanpa koneksi internet.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa kejadian dalam ingest.csv?",
+      "type": "number",
+      "unit": "kejadian",
+      "calc": {
+        "file": "ingest.csv",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Sumber mana yang berhenti mengirim lebih dulu?",
+      "type": "choice",
+      "options": [
+        "portal",
+        "api",
+        "email",
+        "direktori"
+      ],
+      "calc": {
+        "file": "ingest.csv",
+        "agg": "stalest",
+        "field": "source",
+        "by": "event_time_utc"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Pukul berapa WIB kejadian terakhir dari sumber itu?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "ingest.csv",
+        "agg": "stalesttime",
+        "field": "source",
+        "by": "event_time_utc"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa persen kejadian portal yang berstatus 503?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "ingest.csv",
+        "where": [
+          [
+            "source",
+            "eq",
+            "portal"
+          ]
+        ],
+        "agg": "ratio",
+        "num": [
+          [
+            "status",
+            "eq",
+            "503"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa persentil ke-95 keterlambatan ingest sumber email?",
+      "help": "Metode nearest-rank: urutkan naik, ambil urutan ke-⌈0,95 × n⌉.",
+      "type": "number",
+      "unit": "detik",
+      "calc": {
+        "file": "ingest.csv",
+        "derive": {
+          "lag": {
+            "op": "diffsec",
+            "a": "ingest_time_utc",
+            "b": "event_time_utc"
+          }
+        },
+        "where": [
+          [
+            "source",
+            "eq",
+            "email"
+          ]
+        ],
+        "agg": "p95",
+        "field": "lag"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa kejadian berseverity error?",
+      "type": "number",
+      "unit": "kejadian",
+      "calc": {
+        "file": "ingest.csv",
+        "where": [
+          [
+            "severity",
+            "eq",
+            "error"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Rancangan empat panel dashboard",
+      "help": "Volume, keterlambatan, distribusi status, dan kesehatan sumber. Tulis pertanyaan yang dijawab tiap panel."
+    },
+    {
+      "id": "p2",
+      "label": "Baseline yang Anda pakai",
+      "help": "Jelaskan jam, hari, dan sumber pembandingnya. Apa yang membuat baseline ini keliru?"
+    },
+    {
+      "id": "p3",
+      "label": "Alert kesehatan sumber",
+      "help": "Tentukan ambang per sumber dan siapa yang dihubungi."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. dasbor.py dan kueri SQL dijalankan dengan Python 3.14.7 dan SQLite 3.53.4."
+}

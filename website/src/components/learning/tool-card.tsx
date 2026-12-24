@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookA, Hash, ListChecks, ScanSearch, Tags, type LucideIcon } from "lucide-react";
+import { ArrowRight, BookA, Hash, ListChecks, ScanSearch, Tags, FlaskConical, Rows3, FileStack, BadgeCheck, BookMarked, Columns3, SquareTerminal, ScrollText, LifeBuoy, Briefcase, MessagesSquare, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { interactiveTools } from "@/config/site";
 import { trackStyle } from "@/components/layout/track-style";
@@ -12,6 +12,17 @@ export const toolIcons: Record<Tool["icon"], LucideIcon> = {
   explorer: ScanSearch,
   glossary: BookA,
   quiz: ListChecks,
+  lab: FlaskConical,
+  logs: Rows3,
+  template: FileStack,
+  competency: BadgeCheck,
+  command: BookMarked,
+  compare: Columns3,
+  terminal: SquareTerminal,
+  cheat: ScrollText,
+  trouble: LifeBuoy,
+  case: Briefcase,
+  interview: MessagesSquare,
 };
 
 /** Kartu tautan ke halaman alat interaktif (kamus, explorer, glosarium, kuis). */

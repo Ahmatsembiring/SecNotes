@@ -16,6 +16,7 @@ import { analyzeMarkdown, type SectionText } from "./analyze";
 import { discoverMarkdownFiles, getContentRoot, IMAGE_EXTENSIONS, isInside, resolveRelative } from "./paths";
 import { isIndexFile, slugFromRelPath, slugifySegment } from "./slug";
 import { splitHash } from "./remark-plugins";
+import { labSearchSections } from "@/lib/blue/data";
 
 export interface ContentIndex {
   root: string;
@@ -41,7 +42,7 @@ export interface ContentIndex {
   generatedAt: string;
 }
 
-const VALID_TRACKS: TrackId[] = ["web", "android", "api", "http", "general"];
+const VALID_TRACKS: TrackId[] = ["web", "android", "api", "http", "os", "blue", "general"];
 const VALID_GROUPS: DocGroup[] = ["intro", "roadmap", "module", "supporting"];
 /** Kode standar di awal judul: "A01:2021", "M05:2024", "API1:2023". */
 const CODE_PATTERN = /^((?:[A-Z]\d{2})|(?:API\d{1,2})):(\d{4})\b/;
@@ -114,8 +115,8 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
     if (folderTrack) {
       track = folderTrack.id;
       group = isIndexFile(relPath) && segments.length === 2 ? "intro" : "module";
-      // sub-folder tingkat pertama di dalam folder jalur = satu modul
-      if (segments.length >= 3) moduleKey = segments.slice(0, 2).join("/");
+      // sub-folder di dalam folder jalur = satu modul (kedalaman per jalur: moduleDepth, default 2)
+      if (segments.length >= 3) moduleKey = segments.slice(0, Math.min(folderTrack.moduleDepth ?? 2, segments.length - 1)).join("/");
     } else if (segments.length === 1 && rootFileAssignments[relPath]) {
       track = rootFileAssignments[relPath]!.track;
       group = rootFileAssignments[relPath]!.group;
@@ -351,7 +352,7 @@ function buildIndex(root: string, files: ReturnType<typeof discoverMarkdownFiles
       for (const d of inGroup) if (d.module && !moduleOrder.includes(d.module)) moduleOrder.push(d.module);
       for (const m of moduleOrder) {
         const mdocs = inGroup.filter((d) => d.module === m);
-        const indexDoc = mdocs.find((d) => isIndexFile(d.relPath) && d.relPath.split("/").length === 3);
+        const indexDoc = mdocs.find((d) => isIndexFile(d.relPath) && d.relPath.split("/").length === m.split("/").length + 1);
         const cfg = moduleLabels[m];
         groups.push({
           key: "mod:" + m,
@@ -494,7 +495,7 @@ export function getRelated(doc: DocRecord): { outgoing: DocSummary[]; incoming: 
   const outIds = [...new Set(doc.links.map((l) => l.targetId).filter((x): x is string => !!x && x !== doc.id))].filter((x) => !metaIds.includes(x));
   const inIds = [...(idx.backlinks.get(doc.id) ?? [])].filter((x) => !outIds.includes(x) && !metaIds.includes(x));
   const pick = (ids: string[]) => ids.map((i) => idx.byId.get(i)).filter((d): d is DocRecord => !!d).map(toSummary);
-  const trackRank = (d: DocSummary) => ["api", "http", "web", "android", "general"].indexOf(d.track);
+  const trackRank = (d: DocSummary) => ["os", "blue", "api", "http", "web", "android", "general"].indexOf(d.track);
   const meta = pick(metaIds).sort((a, b) => trackRank(a) - trackRank(b) || a.order - b.order);
   return { outgoing: pick(outIds), incoming: pick(inIds), meta };
 }
@@ -517,6 +518,8 @@ export function buildSearchSections(): SearchSection[] {
       });
     }
   }
+  // Paket praktik Blue Team: hanya brief yang diindeks; petunjuk, solusi, dan rubrik tidak pernah masuk.
+  for (const s of labSearchSections(idx.root)) out.push({ i: i++, ...s });
   return out;
 }
 

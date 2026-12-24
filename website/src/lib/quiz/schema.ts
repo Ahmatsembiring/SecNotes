@@ -5,6 +5,9 @@ import { z } from "zod";
  *
  *   type: single | http | case   → pilihan ganda (http = interpretasi pesan HTTP statis,
  *                                   case = studi kasus desain keamanan)
+ *   type: output                 → interpretasi output terminal (wajib `code`)
+ *   type: input                  → soal praktik: isian singkat yang dicek objektif (`accept`)
+ *   type: explain                → menjelaskan kembali; dinilai sendiri dengan contoh jawaban & rubrik
  *   type: truefalse              → benar/salah
  *   type: matching               → mencocokkan konsep
  *
@@ -15,7 +18,9 @@ const quizId = z
   .string()
   .regex(/^[\w.-]+$/, "id hanya boleh huruf, angka, titik, garis bawah, dan tanda hubung")
   .max(80);
-const level = z.enum(["dasar", "menengah", "lanjut"]).optional();
+const level = z.enum(["dasar", "menengah", "lanjut", "beginner", "fundamental", "intermediate", "advanced", "expert"]).optional();
+/** Referensi materi & rekomendasi pengulangan (wajib untuk jalur OS Security, opsional untuk jalur lama). */
+const followUp = { ref: z.string().trim().max(400).optional(), review: z.string().trim().max(600).optional() };
 
 export const quizOptionSchema = z.object({
   text,
@@ -26,8 +31,9 @@ export const quizOptionSchema = z.object({
 export const choiceQuestionSchema = z
   .object({
     id: quizId,
-    type: z.enum(["single", "http", "case"]),
+    type: z.enum(["single", "http", "case", "output"]),
     level,
+    ...followUp,
     question: text,
     scenario: z.string().trim().max(4000).optional(),
     code: z.string().max(4000).optional(),
@@ -37,12 +43,14 @@ export const choiceQuestionSchema = z
   })
   .refine((q) => q.options.filter((o) => o.correct).length === 1, { message: "Tepat satu opsi harus bertanda correct: true" })
   .refine((q) => q.type !== "http" || !!q.code, { message: "Soal type http wajib memiliki `code` (pesan HTTP statis)" })
+  .refine((q) => q.type !== "output" || !!q.code, { message: "Soal type output wajib memiliki `code` (output terminal)" })
   .refine((q) => q.type !== "case" || !!q.scenario, { message: "Soal type case wajib memiliki `scenario`" });
 
 export const trueFalseQuestionSchema = z.object({
   id: quizId,
   type: z.literal("truefalse"),
   level,
+  ...followUp,
   statement: text,
   code: z.string().max(4000).optional(),
   lang: z.string().max(20).optional(),
@@ -55,6 +63,7 @@ export const matchingQuestionSchema = z
     id: quizId,
     type: z.literal("matching"),
     level,
+    ...followUp,
     question: text,
     pairs: z
       .array(z.object({ left: z.string().trim().min(1).max(300), right: z.string().trim().min(1).max(500) }))
@@ -64,12 +73,50 @@ export const matchingQuestionSchema = z
   })
   .refine((q) => new Set(q.pairs.map((p) => p.right)).size === q.pairs.length, { message: "Setiap pasangan kanan harus unik" });
 
-export const quizQuestionSchema = z.union([choiceQuestionSchema, trueFalseQuestionSchema, matchingQuestionSchema]);
+/** Soal praktik: peserta mengerjakan dataset lalu mengisi hasilnya. `accept` = daftar jawaban yang diterima. */
+export const inputQuestionSchema = z.object({
+  id: quizId,
+  type: z.literal("input"),
+  level,
+  ...followUp,
+  question: text,
+  scenario: z.string().trim().max(4000).optional(),
+  code: z.string().max(4000).optional(),
+  lang: z.string().max(20).optional(),
+  accept: z.array(z.coerce.string().trim().min(1).max(300)).min(1).max(12),
+  hint: z.string().trim().max(600).optional(),
+  explanation: text,
+});
+
+/** Soal menjelaskan kembali: tidak ada penilaian otomatis; peserta membandingkan dengan contoh jawaban & rubrik. */
+export const explainQuestionSchema = z.object({
+  id: quizId,
+  type: z.literal("explain"),
+  level,
+  ...followUp,
+  question: text,
+  model: text,
+  rubric: z.array(text).min(2).max(8),
+});
+
+export const quizQuestionSchema = z.union([choiceQuestionSchema, trueFalseQuestionSchema, matchingQuestionSchema, inputQuestionSchema, explainQuestionSchema]);
+
+/** Normalisasi jawaban isian: spasi berlebih & huruf besar/kecil tidak memengaruhi hasil. */
+export function normalizeInput(s: string): string {
+  return s.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function isInputCorrect(accept: readonly string[], value: string): boolean {
+  const v = normalizeInput(value);
+  return v.length > 0 && accept.some((a) => normalizeInput(a) === v);
+}
 
 export type QuizQuestion = z.infer<typeof quizQuestionSchema>;
 export type ChoiceQuestion = z.infer<typeof choiceQuestionSchema>;
 export type TrueFalseQuestion = z.infer<typeof trueFalseQuestionSchema>;
 export type MatchingQuestion = z.infer<typeof matchingQuestionSchema>;
+export type InputQuestion = z.infer<typeof inputQuestionSchema>;
+export type ExplainQuestion = z.infer<typeof explainQuestionSchema>;
 
 export const QUIZ_TYPE_LABEL: Record<QuizQuestion["type"], string> = {
   single: "Pilihan ganda",
@@ -77,11 +124,14 @@ export const QUIZ_TYPE_LABEL: Record<QuizQuestion["type"], string> = {
   case: "Studi kasus desain",
   truefalse: "Benar / Salah",
   matching: "Mencocokkan konsep",
+  output: "Interpretasi output",
+  input: "Praktik (isian)",
+  explain: "Jelaskan kembali",
 };
 
-/** Jawaban yang disimpan: indeks opsi (pilihan ganda), boolean (benar/salah), atau daftar jawaban kanan (matching). */
+/** Jawaban yang disimpan: indeks opsi (pilihan ganda), boolean (benar/salah), daftar jawaban kanan (matching), atau teks (isian & penjelasan). */
 export const quizAnswerSchema = z.object({
-  answer: z.union([z.number().int().min(0).max(10), z.boolean(), z.array(z.string().max(500)).max(10)]),
+  answer: z.union([z.number().int().min(0).max(10), z.boolean(), z.array(z.string().max(500)).max(10), z.string().max(4000)]),
   correct: z.boolean(),
   answeredAt: z.string().min(1).max(64),
 });

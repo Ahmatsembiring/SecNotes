@@ -1,0 +1,225 @@
+{
+  "id": "BT-E3",
+  "kind": "lab",
+  "module": "E3",
+  "level": "E",
+  "order": 19,
+  "title": "Backup berhasil, data belum tentu kembali",
+  "question": "Apakah hasil pemulihan lengkap dan memenuhi target waktu yang disepakati?",
+  "readMinutes": 15,
+  "practiceMinutes": 80,
+  "tools": [
+    "Python 3",
+    "Tabel di browser"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/05-respons/e3-pemulihan-dan-backup.md",
+  "files": [
+    {
+      "name": "sumber.csv",
+      "title": "Keadaan terakhir sebelum gangguan",
+      "description": "Direkonstruksi dari log transaksi untuk latihan.",
+      "timeFields": [
+        "diubah_utc"
+      ],
+      "fields": {
+        "krs_id": "ID data KRS fiktif.",
+        "mahasiswa_ref": "Referensi tersamar.",
+        "jumlah_sks": "Jumlah SKS.",
+        "status": "draf atau disetujui.",
+        "diubah_utc": "Perubahan terakhir, UTC."
+      }
+    },
+    {
+      "name": "cadangan.csv",
+      "title": "Isi backup terakhir",
+      "description": "Data yang benar-benar ada pada backup.",
+      "timeFields": [
+        "diubah_utc"
+      ],
+      "fields": {
+        "krs_id": "ID data KRS fiktif.",
+        "mahasiswa_ref": "Referensi tersamar.",
+        "jumlah_sks": "Jumlah SKS.",
+        "status": "draf atau disetujui.",
+        "diubah_utc": "Perubahan terakhir, UTC."
+      }
+    },
+    {
+      "name": "linimasa.csv",
+      "title": "Waktu penting pemulihan",
+      "description": "Satu baris berisi target dan kejadian.",
+      "timeFields": [
+        "backup_terakhir_utc",
+        "gangguan_utc",
+        "layanan_menyala_utc",
+        "tervalidasi_utc"
+      ],
+      "fields": {
+        "backup_terakhir_utc": "Titik data backup terakhir yang berhasil, UTC.",
+        "gangguan_utc": "Awal gangguan, UTC.",
+        "layanan_menyala_utc": "Layanan mulai menjawab, UTC.",
+        "tervalidasi_utc": "Pemilik menyatakan layanan sesuai, UTC.",
+        "target_rpo_menit": "Target kehilangan data maksimal, menit.",
+        "target_rto_menit": "Target waktu pulih maksimal, menit."
+      }
+    },
+    {
+      "name": "pulihkan.py",
+      "title": "Skrip pemulihan latihan",
+      "description": "Memulihkan cadangan.csv ke folder baru lalu membandingkannya dengan sumber.csv.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "krs_id mana yang ada di sumber tetapi tidak ada di cadangan?",
+      "type": "set",
+      "calc": {
+        "file": "sumber.csv",
+        "where": [
+          [
+            "krs_id",
+            "notinfile",
+            [
+              "cadangan.csv",
+              "krs_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "krs_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "krs_id mana yang ada di keduanya tetapi jumlah SKS-nya berbeda?",
+      "type": "set",
+      "calc": {
+        "file": "sumber.csv",
+        "join": {
+          "file": "cadangan.csv",
+          "on": [
+            "krs_id",
+            "krs_id"
+          ],
+          "prefix": "c_"
+        },
+        "where": [
+          [
+            "jumlah_sks",
+            "nefield",
+            "c_jumlah_sks"
+          ]
+        ],
+        "agg": "list",
+        "field": "krs_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa menit data yang berisiko hilang (RPO aktual)?",
+      "help": "Gangguan dikurangi titik backup terakhir.",
+      "type": "number",
+      "unit": "menit",
+      "calc": {
+        "file": "linimasa.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "gangguan_utc",
+            "b": "backup_terakhir_utc"
+          }
+        },
+        "agg": "sum",
+        "field": "d",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa menit sampai layanan tervalidasi (RTO aktual)?",
+      "type": "number",
+      "unit": "menit",
+      "calc": {
+        "file": "linimasa.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "tervalidasi_utc",
+            "b": "gangguan_utc"
+          }
+        },
+        "agg": "sum",
+        "field": "d",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa menit antara layanan menyala dan layanan tervalidasi?",
+      "type": "number",
+      "unit": "menit",
+      "calc": {
+        "file": "linimasa.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "tervalidasi_utc",
+            "b": "layanan_menyala_utc"
+          }
+        },
+        "agg": "sum",
+        "field": "d",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa persen data sumber yang tersedia di cadangan, berdasarkan ID?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "sumber.csv",
+        "agg": "ratio",
+        "num": [
+          [
+            "krs_id",
+            "infile",
+            [
+              "cadangan.csv",
+              "krs_id"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Hasil terhadap target",
+      "help": "RPO dan RTO: tercapai atau tidak, beserta angkanya."
+    },
+    {
+      "id": "p2",
+      "label": "Rencana data yang hilang",
+      "help": "Dari mana data dapat dilengkapi, siapa yang menyetujui, dan apa yang disampaikan kepada mahasiswa?"
+    },
+    {
+      "id": "p3",
+      "label": "Pemantauan setelah pemulihan",
+      "help": "Apa yang dipantau, berapa lama, dan kapan dianggap stabil?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. pulihkan.py dijalankan dengan Python 3.14.7 di Windows 11; hanya menulis ke folder baru."
+}

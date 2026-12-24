@@ -1,0 +1,6 @@
+ticket_id,dibuat_utc,asset_id,ringkasan,severity,confidence,sla_menit,status
+T-321,2026-05-27T07:45:00Z,AST-02,API akademik mengembalikan 500 pada jadwal,3,tinggi,60,terbuka
+T-322,2026-05-27T06:50:00Z,AST-08,Kapasitas server log 91%,2,tinggi,240,terbuka
+T-323,2026-05-27T07:20:00Z,AST-05,Akun layanan gagal login berulang,3,sedang,60,terbuka
+T-324,2026-05-27T07:35:00Z,AST-01,Sertifikat portal berubah,2,sedang,120,terbuka
+T-325,2026-05-27T07:55:00Z,AST-03,Aplikasi Android macet setelah pembaruan,3,rendah,120,terbuka

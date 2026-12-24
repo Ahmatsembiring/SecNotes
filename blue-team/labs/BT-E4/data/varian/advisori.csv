@@ -1,0 +1,6 @@
+advisori_id,produk,build_aman,cvss,epss,dieksploitasi,rollback
+ADV-11,GerbangVPN,64,7.2,0.71,ya,Muat firmware sebelumnya
+ADV-12,LayananSurat,2210,9.1,0.08,tidak,Pasang kembali paket lama
+ADV-13,AplikasiSDM,14,8.8,0.02,tidak,Kembalikan snapshot
+ADV-14,KelolaKonten,80,6.4,0.35,ya,Pulihkan cadangan
+ADV-15,MesinAPI,312,9.8,0.03,tidak,Kembalikan image

@@ -1,0 +1,6 @@
+ticket_id,dibuat_utc,asset_id,ringkasan,severity,confidence,sla_menit
+TK-21,2026-06-01T01:50:00Z,AST-01,Portal menampilkan halaman pemeliharaan,3,tinggi,60
+TK-22,2026-06-01T01:35:00Z,AST-04,Email masuk tertunda,2,sedang,120
+TK-23,2026-06-01T01:55:00Z,AST-05,Akun baru dibuat di luar jam kerja,3,rendah,120
+TK-24,2026-06-01T01:20:00Z,AST-08,Kolektor log dimulai ulang,2,tinggi,240
+TK-25,2026-06-01T01:00:00Z,AST-06,Kuota penyimpanan 80%,1,tinggi,480

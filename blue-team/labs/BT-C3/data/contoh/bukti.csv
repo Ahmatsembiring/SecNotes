@@ -1,0 +1,4 @@
+bukti_id,ticket_id,waktu_utc,sumber,isi
+B-281,T-281,2026-05-06T00:29:00Z,pemantau eksternal,5 dari 5 titik uji gagal
+B-282,T-282,2026-05-06T00:47:00Z,metrik basis data,"waktu kueri median 1,8 detik"
+B-283,T-283,2026-05-06T00:15:00Z,audit cloud,izin baca folder arsip diperluas ke grup staf

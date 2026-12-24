@@ -1,0 +1,57 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": 6,
+      "t2": [
+        "C11Arnk03"
+      ],
+      "t3": [
+        "portl.arunika.example"
+      ],
+      "t4": [
+        "req-1104"
+      ],
+      "t5": [
+        "C11Arnk03"
+      ],
+      "t6": 16715
+    },
+    "varian": {
+      "t1": 5,
+      "t2": [
+        "C12Arnk02",
+        "C12Arnk03"
+      ],
+      "t3": [
+        "api-lama.arunika.example",
+        "cdn.arunika.exmple"
+      ],
+      "t4": [
+        "req-1203",
+        "req-1204"
+      ],
+      "t5": [
+        "C12Arnk02",
+        "C12Arnk03"
+      ],
+      "t6": 14606
+    },
+    "contoh": {
+      "t1": 3,
+      "t2": [
+        "C13Arnk02"
+      ],
+      "t3": [
+        "portall.arunika.example"
+      ],
+      "t4": [
+        "req-1303"
+      ],
+      "t5": [
+        "C13Arnk02"
+      ],
+      "t6": 3509
+    }
+  }
+}

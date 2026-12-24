@@ -1,0 +1,6 @@
+peran,orang,wewenang
+Koordinator insiden,p_11,Menyatakan insiden
+Pemilik layanan,p_12,Menonaktifkan akun dan layanan
+Penyelidik teknis,,Mengumpulkan bukti
+Komunikasi,p_14,Menyetujui pesan
+Pencatat,p_15,Log keputusan

@@ -1,0 +1,20 @@
+Return-Path: <kirim@promo.example>
+Authentication-Results: mx.arunika.example;
+ spf=pass smtp.mailfrom=promo.example;
+ dkim=none;
+ dmarc=fail header.from=arunika.example
+Received: from mail.promo.example (203.0.113.55)
+ by mx.arunika.example with ESMTPS id M302;
+ Fri, 08 May 2026 07:10:40 +0700
+From: "Layanan Kampus" <info@arunika.example>
+Reply-To: <balas@hadiah.example>
+To: <penerima@arunika.example>
+Subject: Anda terpilih
+Date: Fri, 08 May 2026 07:10:36 +0700
+Message-ID: <M302@promo.example>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+[Isi sintetis untuk latihan. Tautan asli diganti teks: TAUTAN-DIHAPUS]
+Pesan ini meminta penerima bertindak segera. Jangan menyalin gaya ini untuk
+dikirim ke orang lain; berkas ini hanya untuk membaca header.

@@ -1,0 +1,209 @@
+{
+  "id": "BT-F4",
+  "kind": "lab",
+  "module": "F4",
+  "level": "F",
+  "order": 24,
+  "title": "Berapa orang untuk menjaga kampus?",
+  "question": "Dengan asumsi yang terbuka, apakah kapasitas dan anggaran cukup, dan apa yang dikorbankan bila tidak?",
+  "readMinutes": 18,
+  "practiceMinutes": 90,
+  "tools": [
+    "Tabel di browser",
+    "Spreadsheet"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/06-lanjutan/f4-arsitektur-dan-tata-kelola-soc.md",
+  "files": [
+    {
+      "name": "beban.csv",
+      "title": "Beban kerja bulanan",
+      "description": "Perkiraan pekerjaan SOC per bulan.",
+      "timeFields": [],
+      "fields": {
+        "pekerjaan": "Jenis pekerjaan.",
+        "jumlah_per_bulan": "Jumlah kejadian per bulan.",
+        "menit_per_item": "Rata-rata menit per kejadian.",
+        "wajib": "ya bila tidak dapat ditiadakan menurut kebijakan."
+      }
+    },
+    {
+      "name": "tim.csv",
+      "title": "Kapasitas tim",
+      "description": "Orang yang tersedia.",
+      "timeFields": [],
+      "fields": {
+        "peran": "Peran.",
+        "orang": "Jumlah orang.",
+        "jam_efektif_per_bulan": "Jam kerja per bulan yang benar-benar tersedia untuk pekerjaan ini, total untuk peran tersebut."
+      }
+    },
+    {
+      "name": "log.csv",
+      "title": "Volume dan retensi log",
+      "description": "Usulan retensi per sumber.",
+      "timeFields": [],
+      "fields": {
+        "sumber": "Sumber log.",
+        "gb_per_hari": "Volume, GB per hari.",
+        "retensi_hari": "Usulan lama simpan, hari.",
+        "data_pribadi": "ya bila memuat data yang dapat dikaitkan dengan orang."
+      }
+    },
+    {
+      "name": "biaya.csv",
+      "title": "Biaya bulanan",
+      "description": "Asumsi biaya dalam juta rupiah per bulan.",
+      "timeFields": [],
+      "fields": {
+        "pos": "Pos biaya.",
+        "juta_per_bulan": "Juta rupiah per bulan.",
+        "prioritas": "1 paling penting."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa jam kerja yang dibutuhkan seluruh pekerjaan per bulan?",
+      "type": "number",
+      "unit": "jam",
+      "tolerance": 0.1,
+      "calc": {
+        "file": "beban.csv",
+        "derive": {
+          "m": {
+            "op": "mul",
+            "a": "jumlah_per_bulan",
+            "b": "menit_per_item"
+          }
+        },
+        "agg": "sum",
+        "field": "m",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa jam untuk pekerjaan yang wajib saja?",
+      "type": "number",
+      "unit": "jam",
+      "tolerance": 0.1,
+      "calc": {
+        "file": "beban.csv",
+        "derive": {
+          "m": {
+            "op": "mul",
+            "a": "jumlah_per_bulan",
+            "b": "menit_per_item"
+          }
+        },
+        "where": [
+          [
+            "wajib",
+            "eq",
+            "ya"
+          ]
+        ],
+        "agg": "sum",
+        "field": "m",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa jam kapasitas tim per bulan?",
+      "type": "number",
+      "unit": "jam",
+      "calc": {
+        "file": "tim.csv",
+        "agg": "sum",
+        "field": "jam_efektif_per_bulan"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa GB penyimpanan yang dibutuhkan saat semua retensi penuh?",
+      "help": "Jumlah dari GB per hari × hari. Abaikan kompresi dan salinan.",
+      "type": "number",
+      "unit": "GB",
+      "tolerance": 0.5,
+      "calc": {
+        "file": "log.csv",
+        "derive": {
+          "g": {
+            "op": "mul",
+            "a": "gb_per_hari",
+            "b": "retensi_hari"
+          }
+        },
+        "agg": "sum",
+        "field": "g"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Sumber mana yang memuat data pribadi dan disimpan lebih dari 90 hari?",
+      "type": "set",
+      "calc": {
+        "file": "log.csv",
+        "where": [
+          [
+            "data_pribadi",
+            "eq",
+            "ya"
+          ],
+          [
+            "retensi_hari",
+            "gt",
+            90
+          ]
+        ],
+        "agg": "list",
+        "field": "sumber"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa total biaya bulanan?",
+      "type": "number",
+      "unit": "juta rupiah",
+      "calc": {
+        "file": "biaya.csv",
+        "agg": "sum",
+        "field": "juta_per_bulan"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Rancangan SOC untuk kampus",
+      "help": "Cakupan jam, peran, sumber log prioritas, jalur eskalasi, dan yang sengaja tidak dilakukan."
+    },
+    {
+      "id": "p2",
+      "label": "Uji kepekaan asumsi",
+      "help": "Apa yang terjadi bila alert naik 30%, atau triase menjadi 6 menit?"
+    },
+    {
+      "id": "p3",
+      "label": "Tiga KPI dan cara menyalahgunakannya",
+      "help": "Untuk tiap KPI, jelaskan bagaimana angka bisa membaik tanpa keamanan membaik."
+    },
+    {
+      "id": "p4",
+      "label": "Memo keputusan untuk pimpinan",
+      "help": "Pilihan, biaya, risiko tersisa, dan keputusan yang diminta.",
+      "maxWords": 200
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Seluruh angka biaya dan beban adalah asumsi latihan."
+}

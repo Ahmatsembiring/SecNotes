@@ -1,0 +1,4 @@
+message_id,diterima_utc,from_domain,return_path_domain,dkim_domain,reply_to_domain,spf,dkim,dmarc,subjek
+M301,2026-05-08T00:00:00Z,arunika.example,arunika.example,arunika.example,,pass,pass,pass,Libur nasional
+M302,2026-05-08T00:10:40Z,arunika.example,promo.example,,hadiah.example,pass,none,fail,Anda terpilih
+M303,2026-05-08T00:21:20Z,milis.example,terusan.example,milis.example,,fail,pass,pass,Ringkasan mingguan

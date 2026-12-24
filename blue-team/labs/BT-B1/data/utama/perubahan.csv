@@ -1,0 +1,3 @@
+change_id,mulai_utc,selesai_utc,target,ringkasan,status
+CHG-0513,2026-05-13T07:00:00Z,2026-05-13T07:30:00Z,WS-LAB-*,Inventaris aplikasi terjadwal lewat Task Scheduler,disetujui
+CHG-0513B,2026-05-14T07:00:00Z,2026-05-14T08:00:00Z,SRV-WEB-01,Pembaruan nginx,disetujui

@@ -1,0 +1,222 @@
+{
+  "id": "BT-D2",
+  "kind": "lab",
+  "module": "D2",
+  "level": "D",
+  "order": 14,
+  "title": "Harga sebuah ambang batas",
+  "question": "Bila ambang skor diturunkan, berapa kasus tambahan yang tertangkap dan berapa jam analis yang terpakai?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "Tabel di browser",
+    "Python 3"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/04-deteksi/d2-kualitas-deteksi.md",
+  "files": [
+    {
+      "name": "skor.csv",
+      "title": "Skor deteksi berlabel",
+      "description": "Kejadian latihan dengan skor aturan, label hasil tinjauan, dan waktu triase yang diperkirakan.",
+      "timeFields": [],
+      "fields": {
+        "event_id": "ID kejadian.",
+        "skor": "Skor deteksi 0–100. Makin tinggi makin mencurigakan menurut aturan.",
+        "label": "positif bila memang perlu tindakan, negatif bila tidak.",
+        "menit_triase": "Perkiraan menit analis bila kejadian ini menjadi alert.",
+        "kelompok": "Asal kejadian: staf, mahasiswa, atau layanan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa precision bila alert dibuat untuk skor ≥ 70?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "skor.csv",
+        "agg": "precision",
+        "pred": [
+          [
+            "skor",
+            "gte",
+            70
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa recall bila alert dibuat untuk skor ≥ 70?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "skor.csv",
+        "agg": "recall",
+        "pred": [
+          [
+            "skor",
+            "gte",
+            70
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa precision bila alert dibuat untuk skor ≥ 50?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "skor.csv",
+        "agg": "precision",
+        "pred": [
+          [
+            "skor",
+            "gte",
+            50
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa recall bila alert dibuat untuk skor ≥ 50?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "skor.csv",
+        "agg": "recall",
+        "pred": [
+          [
+            "skor",
+            "gte",
+            50
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa F1 pada ambang 50?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "skor.csv",
+        "agg": "f1",
+        "pred": [
+          [
+            "skor",
+            "gte",
+            50
+          ]
+        ],
+        "truth": [
+          [
+            "label",
+            "eq",
+            "positif"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa jam analis yang dibutuhkan untuk semua alert pada ambang 50?",
+      "type": "number",
+      "unit": "jam",
+      "calc": {
+        "file": "skor.csv",
+        "where": [
+          [
+            "skor",
+            "gte",
+            50
+          ]
+        ],
+        "agg": "sum",
+        "field": "menit_triase",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t7",
+      "label": "Berapa jam analis yang dibutuhkan pada ambang 70?",
+      "type": "number",
+      "unit": "jam",
+      "calc": {
+        "file": "skor.csv",
+        "where": [
+          [
+            "skor",
+            "gte",
+            70
+          ]
+        ],
+        "agg": "sum",
+        "field": "menit_triase",
+        "scale": 0.016666666666666666
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Confusion matrix kedua ambang",
+      "help": "Tulis TP, FP, FN, dan TN dalam jumlah, bukan persen."
+    },
+    {
+      "id": "p2",
+      "label": "Ambang yang Anda pilih",
+      "help": "Hubungkan dengan kapasitas analis dan akibat satu kasus yang terlewat."
+    },
+    {
+      "id": "p3",
+      "label": "Mengapa akurasi menyesatkan di sini?",
+      "help": "Hitung akurasi bila aturan tidak pernah berbunyi."
+    },
+    {
+      "id": "p4",
+      "label": "Seberapa yakin Anda pada label?",
+      "help": "Siapa yang memberi label, dan apa yang terjadi bila sebagian salah?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

@@ -1,0 +1,175 @@
+{
+  "id": "BT-A1",
+  "kind": "lab",
+  "module": "A1",
+  "level": "A",
+  "order": 1,
+  "title": "Peta aset dan ketergantungan kampus",
+  "question": "Bila satu komponen berhenti, layanan mana yang ikut terdampak dan siapa yang harus dihubungi?",
+  "readMinutes": 10,
+  "practiceMinutes": 50,
+  "tools": [
+    "Tabel di browser",
+    "Spreadsheet"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/01-fondasi/a1-peran-aset-dan-risiko.md",
+  "files": [
+    {
+      "name": "aset.csv",
+      "title": "Daftar aset layanan",
+      "description": "Satu baris per aset: pemilik, nilai kebutuhan CIA, jumlah pengguna, dan target waktu pulih.",
+      "timeFields": [],
+      "fields": {
+        "asset_id": "ID aset.",
+        "nama": "Nama layanan atau komponen.",
+        "pemilik": "Unit yang berwenang memutuskan. Kosong berarti belum ditetapkan.",
+        "kerahasiaan": "Kebutuhan kerahasiaan, 1 (rendah) sampai 5 (tinggi).",
+        "integritas": "Kebutuhan integritas, 1 sampai 5.",
+        "ketersediaan": "Kebutuhan ketersediaan, 1 sampai 5.",
+        "pengguna_harian": "Perkiraan pengguna per hari (asumsi latihan).",
+        "rto_jam": "Target waktu pulih dalam jam menurut pemilik."
+      }
+    },
+    {
+      "name": "ketergantungan.csv",
+      "title": "Ketergantungan antar aset",
+      "description": "Aset pada kolom asset_id membutuhkan aset pada kolom bergantung_pada.",
+      "timeFields": [],
+      "fields": {
+        "asset_id": "Aset yang membutuhkan.",
+        "bergantung_pada": "Aset yang dibutuhkan.",
+        "dampak_bila_putus": "berhenti: layanan tidak dapat dipakai. menurun: sebagian fungsi hilang."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa aset yang terdaftar?",
+      "type": "number",
+      "unit": "aset",
+      "calc": {
+        "file": "aset.csv",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Aset mana yang belum memiliki pemilik?",
+      "type": "set",
+      "calc": {
+        "file": "aset.csv",
+        "where": [
+          [
+            "pemilik",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "asset_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Aset mana yang paling banyak dibutuhkan aset lain?",
+      "type": "text",
+      "calc": {
+        "file": "ketergantungan.csv",
+        "agg": "mode",
+        "field": "bergantung_pada"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Bila aset pada t3 berhenti, aset mana yang langsung ikut berhenti?",
+      "help": "Hitung hubungan langsung dengan dampak berhenti saja. Tulis semua asset_id.",
+      "type": "set",
+      "calc": {
+        "file": "ketergantungan.csv",
+        "where": [
+          [
+            "bergantung_pada",
+            "eqmode",
+            [
+              "ketergantungan.csv",
+              "bergantung_pada"
+            ]
+          ],
+          [
+            "dampak_bila_putus",
+            "eq",
+            "berhenti"
+          ]
+        ],
+        "agg": "list",
+        "field": "asset_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Aset mana yang kebutuhan ketersediaannya 5 dan target pulihnya paling lama 2 jam?",
+      "type": "set",
+      "calc": {
+        "file": "aset.csv",
+        "where": [
+          [
+            "ketersediaan",
+            "eq",
+            "5"
+          ],
+          [
+            "rto_jam",
+            "lte",
+            2
+          ]
+        ],
+        "agg": "list",
+        "field": "asset_id"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa hubungan ketergantungan yang berdampak menurun, bukan berhenti?",
+      "type": "number",
+      "unit": "hubungan",
+      "calc": {
+        "file": "ketergantungan.csv",
+        "where": [
+          [
+            "dampak_bila_putus",
+            "eq",
+            "menurun"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Peta ketergantungan",
+      "help": "Gambarkan dalam teks, misalnya AST-03 → AST-02 → AST-07. Tandai titik kegagalan tunggal."
+    },
+    {
+      "id": "p2",
+      "label": "Urutan prioritas lima aset teratas",
+      "help": "Jelaskan dampak bisnisnya, bukan hanya angka CIA."
+    },
+    {
+      "id": "p3",
+      "label": "Pesan kepada pimpinan TI tentang aset tanpa pemilik",
+      "help": "Sebutkan risiko dan keputusan yang Anda minta.",
+      "maxWords": 80
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

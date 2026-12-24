@@ -1,0 +1,6 @@
+sumber,menjawab,dikumpulkan,retensi_hari
+Audit API cluster,Siapa mengubah deployment atau membaca Secret,tidak,
+Log aplikasi,Permintaan dan kesalahan,ya,30
+Riwayat CI/CD,Commit dan pembuat image yang dirilis,ya,90
+Log registry,Kapan image ditarik dan diunggah,tidak,
+Event cluster,Pod dimulai ulang atau gagal dijadwalkan,ya,1

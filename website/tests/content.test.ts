@@ -18,6 +18,8 @@ function countMarkdownIndependently(root: string): string[] {
       if (e.name.startsWith(".") || e.name === "node_modules") continue;
       if (depth === 0 && (e.name === "website" || e.name === "reports")) continue;
       const p = path.join(dir, e.name);
+      // paket lab & templat Blue Team bukan artikel (punya halaman sendiri)
+      if (e.isDirectory() && /blue-team[\\/](labs|templat)$/.test(p)) continue;
       if (e.isDirectory()) walk(p, depth + 1);
       else if (e.name.toLowerCase().endsWith(".md")) out.push(path.relative(root, p).split(path.sep).join("/"));
     }
@@ -129,7 +131,8 @@ describe("rendering (semua dokumen)", () => {
     for (const t of doc.toc) expect(ids).toContain(t.id);
     // teks akhir dokumen sumber ada di hasil render
     const lastLine = doc.body.trim().split("\n").filter((l) => /[a-zA-Z]{4}/.test(l) && !l.startsWith("|") && !l.startsWith("```")).pop()!;
-    const word = lastLine.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 4).pop();
+    // alamat tautan dibuang lebih dulu karena hanya teks tautan yang tampil di halaman
+    const word = lastLine.replace(/\]\([^)]*\)/g, "]").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 4).pop();
     if (word) expect(hastToString(hast)).toContain(word);
     // tautan internal sudah diubah ke URL situs; eksternal hanya http(s)/mailto;
     // rute halaman situs (alat interaktif seperti /http-reference/explorer) boleh ditautkan langsung

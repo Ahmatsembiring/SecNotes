@@ -1,0 +1,6 @@
+message_id,diterima_utc,from_domain,return_path_domain,dkim_domain,reply_to_domain,spf,dkim,dmarc,subjek
+M201,2026-05-29T01:00:00Z,arunika.example,arunika.example,arunika.example,,pass,pass,pass,Rapat jurusan
+M202,2026-05-29T01:10:40Z,bank-kampus.example,bank-kampus.example,bank-kampus.example,,pass,fail,pass,Konfirmasi pembayaran
+M203,2026-05-29T01:21:20Z,arunika.example,layanan-email.example,,surat-cepat.example,fail,none,fail,Beasiswa: isi data sekarang
+M204,2026-05-29T01:32:00Z,arunika.example,layanan-email.example,layanan-email.example,,pass,pass,fail,Survei alumni
+M205,2026-05-29T01:42:40Z,perpus.example,perpus.example,,,pass,none,pass,Buku siap diambil

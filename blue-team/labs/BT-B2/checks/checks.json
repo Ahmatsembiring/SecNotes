@@ -1,0 +1,29 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": 41,
+      "t2": 3,
+      "t3": 3,
+      "t4": 976,
+      "t5": "11:10:00",
+      "t6": "rsyslog.service"
+    },
+    "varian": {
+      "t1": 42,
+      "t2": 2,
+      "t3": 2,
+      "t4": 620,
+      "t5": "20:05:00",
+      "t6": "rsyslog.service"
+    },
+    "contoh": {
+      "t1": 41,
+      "t2": 1,
+      "t3": 1,
+      "t4": 438,
+      "t5": "08:08:00",
+      "t6": "rsyslog.service"
+    }
+  }
+}

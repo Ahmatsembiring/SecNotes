@@ -1,0 +1,52 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": [
+        "FIM104",
+        "FIM105"
+      ],
+      "t2": [
+        "FIM104"
+      ],
+      "t3": [
+        "SRV-WEB-01"
+      ],
+      "t4": [
+        "PRINTER-03"
+      ],
+      "t5": 60
+    },
+    "varian": {
+      "t1": [
+        "FIM203",
+        "FIM204"
+      ],
+      "t2": [
+        "FIM203",
+        "FIM204"
+      ],
+      "t3": [
+        "PC-TU-3",
+        "SRV-API-02"
+      ],
+      "t4": [
+        "TAMU-WIFI"
+      ],
+      "t5": 50
+    },
+    "contoh": {
+      "t1": [
+        "FIM303"
+      ],
+      "t2": [
+        "FIM303"
+      ],
+      "t3": [],
+      "t4": [
+        "CCTV-02"
+      ],
+      "t5": 66.67
+    }
+  }
+}

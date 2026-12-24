@@ -1,0 +1,21 @@
+{"event_id":"Q101","time_utc":"2026-05-27T01:03:30Z","asset_id":"AST-08","rule":"rasio-5xx-naik","severity":"rendah","summary":"Kejadian latihan 1"}
+{"event_id":"Q102","time_utc":"2026-05-27T01:07:00Z","asset_id":"AST-04","rule":"rasio-5xx-naik","severity":"tinggi","summary":"Kejadian latihan 2"}
+{"event_id":"Q103","time_utc":"2026-05-27T01:10:30Z","asset_id":"AST-04","rule":"grup-istimewa-berubah","severity":"rendah","summary":"Kejadian latihan 3"}
+{"event_id":"Q103","time_utc":"2026-05-27T01:10:30Z","asset_id":"AST-04","rule":"grup-istimewa-berubah","severity":"rendah","summary":"Kejadian latihan 3"}
+{"event_id":"Q103","time_utc":"2026-05-27T01:10:30Z","asset_id":"AST-04","rule":"grup-istimewa-berubah","severity":"rendah","summary":"Kejadian latihan 3"}
+{"event_id":"Q104","time_utc":"2026-05-27T01:14:00Z","asset_id":"AST-05","rule":"sumber-log-diam","severity":"sedang","summary":"Kejadian latihan 4"}
+{"event_id":"Q105","time_utc":"2026-05-27T01:17:30Z","asset_id":"AST-05","rule":"rasio-5xx-naik","severity":null,"summary":"Kejadian latihan 5"}
+{"event_id":"Q106","time_utc":"2026-05-27T01:21:00Z","asset_id":"AST-01","rule":"grup-istimewa-berubah","severity":"tinggi","summary":"Kejadian latihan 6"}
+RALAT: sensor dimulai ulang
+{"event_id":"Q107","time_utc":"2026-05-27T01:24:30Z","asset_id":"AST-77","rule":"login-gagal-beruntun","severity":"kritis","summary":"Kejadian latihan 7"}
+{"event_id":"Q108","time_utc":"2026-05-27T01:28:00Z","asset_id":"AST-07","rule":"sumber-log-diam","severity":"rendah","summary":"Kejadian latihan 8"}
+{"event_id":"Q109","time_utc":"2026-05-27T01:31:30Z","asset_id":"AST-05","rule":"login-gagal-beruntun","severity":"sedang","summary":"Kejadian latihan 9"}
+{"event_id":"Q109","time_utc":"2026-05-27T01:31:30Z","asset_id":"AST-05","rule":"login-gagal-beruntun","severity":"sedang","summary":"Kejadian latihan 9"}
+{"event_id":"Q110","time_utc":"2026-05-27T01:35:00Z","asset_id":"AST-01","rule":"sumber-log-diam","severity":"sedang","summary":"Kejadian latihan 10"}
+{"event_id":"Q111","time_utc":"2026-05-27T01:38:30Z","asset_id":"AST-06","rule":"sumber-log-diam","severity":"sedang","summary":"Kejadian latihan 11"}
+{"event_id":"Q112","time_utc":"2026-05-27T01:42:00Z","asset_id":"AST-03","rule":"sumber-log-diam","severity":"parah","summary":"Kejadian latihan 12"}
+{"event_id":"Q113","time_utc":"2026-05-27T01:45:30Z","asset_id":"AST-05","rule":"grup-istimewa-berubah","severity":"sedang","summary":"Kejadian latihan 13"}
+{"event_id":"Q1X13","time_utc":
+{"event_id":"Q114","time_utc":"2026-05-27T01:49:00Z","asset_id":"AST-99","rule":"grup-istimewa-berubah","severity":"rendah","summary":"Kejadian latihan 14"}
+{"event_id":"Q115","time_utc":"2026-05-27T01:52:30Z","asset_id":"AST-04","rule":"sumber-log-diam","severity":"rendah","summary":"Kejadian latihan 15"}
+{"event_id":"Q116","time_utc":"2026-05-27T01:56:00Z","asset_id":"AST-04","rule":"rasio-5xx-naik","severity":"tinggi","summary":"Kejadian latihan 16"}

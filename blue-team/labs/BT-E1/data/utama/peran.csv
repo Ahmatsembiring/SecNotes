@@ -1,0 +1,6 @@
+peran,orang,wewenang
+Koordinator insiden,p_01,"Menyatakan insiden, menetapkan tingkat, memimpin rapat"
+Pemilik layanan,p_02,Menghentikan atau memulihkan layanan
+Penyelidik teknis,p_03,Mengumpulkan dan menilai bukti
+Komunikasi,,Menyetujui pesan ke luar tim
+Pencatat,,Menjaga log keputusan

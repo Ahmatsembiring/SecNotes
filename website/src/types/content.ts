@@ -1,6 +1,6 @@
 import type { DocGroup } from "@/config/site";
 
-export type TrackId = "web" | "android" | "api" | "http" | "general";
+export type TrackId = "web" | "android" | "api" | "http" | "os" | "blue" | "general";
 
 export type CalloutType =
   | "note"

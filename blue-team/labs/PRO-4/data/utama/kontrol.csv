@@ -1,0 +1,9 @@
+kontrol_id,nama,biaya_juta,poin_risiko,wajib,butuh
+K401,Passkey untuk administrator,45,70,ya,
+K402,Pengumpulan log terpusat,120,65,ya,
+K403,Sensor endpoint,210,75,tidak,K402
+K404,Uji pemulihan triwulanan,30,60,ya,
+K405,Pelatihan pelaporan phishing,25,35,tidak,
+K406,Pemindaian dependensi CI,40,45,tidak,
+K407,Pemantauan malam oleh pihak luar,260,55,tidak,K402
+K408,Segmentasi laboratorium,95,40,tidak,

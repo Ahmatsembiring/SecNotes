@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { contentExclusions } from "@/config/site";
+import { contentExcludedPaths, contentExclusions } from "@/config/site";
 
 /** Batas ukuran satu file Markdown (proteksi terhadap file tak wajar). */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -80,6 +80,7 @@ export function discoverMarkdownFiles(root: string): DiscoveredFile[] {
       const abs = path.join(dir, entry.name);
       if (!isInside(root, abs)) continue;
       if (entry.isDirectory()) {
+        if (contentExcludedPaths.includes(toPosix(path.relative(root, abs)))) continue;
         walk(abs, depth + 1);
       } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) {
         const st = fs.statSync(abs);

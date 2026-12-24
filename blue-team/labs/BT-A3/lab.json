@@ -1,0 +1,197 @@
+{
+  "id": "BT-A3",
+  "kind": "lab",
+  "module": "A3",
+  "level": "A",
+  "order": 3,
+  "title": "Inventaris dua host latihan",
+  "question": "Konfigurasi mana pada host Windows dan Linux yang menyimpang dari acuan, dan mana yang perlu ditanyakan dulu?",
+  "readMinutes": 12,
+  "practiceMinutes": 55,
+  "tools": [
+    "Tabel di browser",
+    "PowerShell",
+    "Shell Linux"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/01-fondasi/a3-windows-dan-linux.md",
+  "files": [
+    {
+      "name": "inventaris.csv",
+      "title": "Hasil inventaris",
+      "description": "Nilai yang ditemukan pada dua host dibandingkan dengan acuan yang disetujui.",
+      "timeFields": [],
+      "fields": {
+        "item_id": "ID temuan inventaris.",
+        "host": "WS-LAB-07 (Windows) atau SRV-WEB-01 (Linux).",
+        "os": "Sistem operasi.",
+        "kategori": "akun, grup, layanan, port, izin, atau waktu.",
+        "nama": "Objek yang diperiksa.",
+        "nilai": "Keadaan yang ditemukan.",
+        "acuan": "Keadaan yang disetujui. Kosong berarti belum ada acuan.",
+        "tiket_perubahan": "Nomor perubahan yang menjelaskan perbedaan, bila ada."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa item yang diperiksa pada host Linux?",
+      "type": "number",
+      "unit": "item",
+      "calc": {
+        "file": "inventaris.csv",
+        "where": [
+          [
+            "os",
+            "startswith",
+            "Ubuntu"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Item mana yang belum memiliki acuan?",
+      "type": "set",
+      "calc": {
+        "file": "inventaris.csv",
+        "where": [
+          [
+            "acuan",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Item akun, grup, layanan, atau izin mana yang menyimpang dari acuan?",
+      "help": "Abaikan kategori waktu dan item tanpa acuan.",
+      "type": "set",
+      "calc": {
+        "file": "inventaris.csv",
+        "where": [
+          [
+            "acuan",
+            "filled"
+          ],
+          [
+            "nilai",
+            "nefield",
+            "acuan"
+          ],
+          [
+            "kategori",
+            "in",
+            [
+              "akun",
+              "grup",
+              "layanan",
+              "izin"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Dari penyimpangan pada t3, mana yang tidak memiliki tiket perubahan?",
+      "type": "set",
+      "calc": {
+        "file": "inventaris.csv",
+        "where": [
+          [
+            "acuan",
+            "filled"
+          ],
+          [
+            "nilai",
+            "nefield",
+            "acuan"
+          ],
+          [
+            "kategori",
+            "in",
+            [
+              "akun",
+              "grup",
+              "layanan",
+              "izin"
+            ]
+          ],
+          [
+            "tiket_perubahan",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa persen item akun, grup, layanan, dan izin yang menyimpang?",
+      "help": "Penyebutnya semua item pada empat kategori itu yang memiliki acuan.",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "inventaris.csv",
+        "where": [
+          [
+            "acuan",
+            "filled"
+          ],
+          [
+            "kategori",
+            "in",
+            [
+              "akun",
+              "grup",
+              "layanan",
+              "izin"
+            ]
+          ]
+        ],
+        "agg": "ratio",
+        "num": [
+          [
+            "nilai",
+            "nefield",
+            "acuan"
+          ]
+        ]
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Catatan perbedaan konfigurasi",
+      "help": "Untuk tiap penyimpangan: keadaan, acuan, dampak yang mungkin, dan siapa yang ditanya."
+    },
+    {
+      "id": "p2",
+      "label": "Penyimpangan yang memengaruhi bukti",
+      "help": "Mana yang membuat log hilang atau waktunya keliru?"
+    },
+    {
+      "id": "p3",
+      "label": "Tiga pertanyaan kepada administrator",
+      "help": "Gunakan nada netral. Penyimpangan belum tentu kesalahan."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

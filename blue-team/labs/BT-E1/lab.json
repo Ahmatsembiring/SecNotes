@@ -1,0 +1,202 @@
+{
+  "id": "BT-E1",
+  "kind": "lab",
+  "module": "E1",
+  "level": "E",
+  "order": 17,
+  "title": "Rapat insiden yang bergerak",
+  "question": "Kapan ini menjadi insiden, siapa yang memutuskan tindakan, dan apa yang boleh disampaikan sekarang?",
+  "readMinutes": 18,
+  "practiceMinutes": 90,
+  "tools": [
+    "Tabel di browser"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/05-respons/e1-respons-insiden.md",
+  "files": [
+    {
+      "name": "inject.jsonl",
+      "title": "Informasi bertahap",
+      "description": "Informasi yang datang selama simulasi. Bacalah berurutan; tulis keputusan sebelum membuka baris berikutnya.",
+      "timeFields": [
+        "waktu_utc"
+      ],
+      "fields": {
+        "inject_id": "ID informasi.",
+        "waktu_utc": "Waktu informasi diterima, UTC.",
+        "dari": "Pengirim informasi.",
+        "jenis": "laporan, bukti, keputusan, atau permintaan.",
+        "status": "terverifikasi atau belum diverifikasi.",
+        "layanan": "Layanan yang disebut. Kosong bila tidak ada.",
+        "isi": "Isi informasi."
+      }
+    },
+    {
+      "name": "peran.csv",
+      "title": "Peran insiden",
+      "description": "Penugasan saat rapat dimulai.",
+      "timeFields": [],
+      "fields": {
+        "peran": "Peran dalam penanganan.",
+        "orang": "Kode orang. Kosong bila belum ditunjuk.",
+        "wewenang": "Keputusan yang boleh diambil."
+      }
+    },
+    {
+      "name": "pembaruan.csv",
+      "title": "Pembaruan yang dikirim",
+      "description": "Pembaruan status kepada manajemen.",
+      "timeFields": [
+        "dikirim_utc"
+      ],
+      "fields": {
+        "pembaruan_id": "ID pembaruan.",
+        "dikirim_utc": "Waktu dikirim, UTC.",
+        "penerima": "Kelompok penerima.",
+        "ringkasan": "Isi ringkas."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Informasi mana yang belum diverifikasi?",
+      "type": "set",
+      "calc": {
+        "file": "inject.jsonl",
+        "where": [
+          [
+            "status",
+            "eq",
+            "belum diverifikasi"
+          ]
+        ],
+        "agg": "list",
+        "field": "inject_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Informasi mana yang menyatakan insiden?",
+      "type": "text",
+      "calc": {
+        "file": "inject.jsonl",
+        "where": [
+          [
+            "isi",
+            "startswith",
+            "Insiden dinyatakan"
+          ]
+        ],
+        "agg": "first",
+        "field": "inject_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Pukul berapa WIB insiden dinyatakan?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "inject.jsonl",
+        "derive": {
+          "w": {
+            "op": "wib",
+            "a": "waktu_utc"
+          }
+        },
+        "where": [
+          [
+            "isi",
+            "startswith",
+            "Insiden dinyatakan"
+          ]
+        ],
+        "agg": "first",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "inject_id mana yang berisi bukti terverifikasi tentang layanan?",
+      "help": "Saring jenis = bukti dan status = terverifikasi. Inilah dasar cakupan terkonfirmasi.",
+      "type": "set",
+      "calc": {
+        "file": "inject.jsonl",
+        "where": [
+          [
+            "jenis",
+            "eq",
+            "bukti"
+          ],
+          [
+            "status",
+            "eq",
+            "terverifikasi"
+          ]
+        ],
+        "agg": "list",
+        "field": "inject_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa peran yang belum memiliki orang?",
+      "type": "number",
+      "unit": "peran",
+      "calc": {
+        "file": "peran.csv",
+        "where": [
+          [
+            "orang",
+            "empty"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa menit jeda terpanjang antar pembaruan kepada manajemen?",
+      "type": "number",
+      "unit": "menit",
+      "calc": {
+        "file": "pembaruan.csv",
+        "agg": "maxgap",
+        "field": "dikirim_utc",
+        "scale": 0.016666666666666666
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Log keputusan",
+      "help": "Waktu WIB, keputusan, alasan, bukti, pemutus, pemilik tindakan, dan kapan ditinjau ulang."
+    },
+    {
+      "id": "p2",
+      "label": "Cakupan saat ini",
+      "help": "Terkonfirmasi, diduga, dan belum diperiksa. Jangan memasukkan rumor sebagai cakupan."
+    },
+    {
+      "id": "p3",
+      "label": "Pembaruan untuk manajemen",
+      "help": "Dampak, tindakan, yang belum diketahui, keputusan yang diminta, waktu pembaruan berikut.",
+      "maxWords": 120
+    },
+    {
+      "id": "p4",
+      "label": "Kriteria menutup insiden",
+      "help": "Bukti apa yang harus ada sebelum insiden ditutup?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Simulasi belum diujikan kepada kelompok peserta."
+}

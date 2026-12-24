@@ -1,0 +1,9 @@
+asset_id,bergantung_pada,dampak_bila_putus
+AST-21,AST-22,menurun
+AST-21,AST-25,berhenti
+AST-21,AST-23,berhenti
+AST-21,AST-24,menurun
+AST-22,AST-25,berhenti
+AST-22,AST-23,berhenti
+AST-26,AST-25,menurun
+AST-27,AST-25,menurun

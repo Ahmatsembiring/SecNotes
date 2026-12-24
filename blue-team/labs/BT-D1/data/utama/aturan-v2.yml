@@ -1,0 +1,22 @@
+title: Penambahan anggota grup istimewa tanpa nomor perubahan
+id: 7f3c2b1e-5a40-4c86-9d17-2b8e6f0a4d32
+status: experimental
+description: Latihan BT-D1 versi 2. Menandai penambahan anggota ke grup berhak tinggi.
+author: Kampus Arunika (fiktif)
+date: 2026-05-20
+logsource:
+  product: arunika
+  service: direktori
+detection:
+  selection:
+    action: group_add
+    group_name:
+      - Domain Admins
+      - Administrators
+      - sudo
+  tanpa_perubahan:
+    change_id: ''
+  condition: selection and tanpa_perubahan
+falsepositives:
+  - Perubahan sah yang lupa mencantumkan nomor
+level: high

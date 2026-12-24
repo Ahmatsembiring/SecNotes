@@ -1,0 +1,217 @@
+{
+  "id": "SP-2",
+  "kind": "pendalaman",
+  "level": "Spesialisasi",
+  "order": 202,
+  "title": "Detection engineer: merawat portofolio aturan",
+  "question": "Aturan mana yang diperbaiki, diuji, atau dipensiunkan lebih dulu?",
+  "readMinutes": 20,
+  "practiceMinutes": 210,
+  "tools": [
+    "SQLite",
+    "sigma-cli (opsional)",
+    "Git"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "opsional",
+  "prerequisites": [
+    "C1",
+    "C2",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "PRO-2"
+  ],
+  "article": "blue-team/09-pendalaman/sp-2-detection-engineer.md",
+  "files": [
+    {
+      "name": "aturan.csv",
+      "title": "Portofolio aturan",
+      "description": "Kinerja 90 hari terakhir.",
+      "timeFields": [
+        "uji_terakhir_utc",
+        "tinjau_utc"
+      ],
+      "fields": {
+        "aturan_id": "ID aturan.",
+        "nama": "Nama.",
+        "sumber": "Sumber log yang dibutuhkan.",
+        "teknik": "Pemetaan ATT&CK. Kosong bila belum dipetakan.",
+        "alert_90h": "Jumlah alert 90 hari.",
+        "benar_90h": "Alert yang perlu tindakan.",
+        "menit_per_alert": "Rata-rata menit triase.",
+        "uji_terakhir_utc": "Uji regresi terakhir, UTC. Kosong bila belum pernah.",
+        "tinjau_utc": "Tanggal tinjauan ini, UTC.",
+        "pemilik": "Pemilik aturan. Kosong bila tidak ada."
+      }
+    },
+    {
+      "name": "sumber.csv",
+      "title": "Kesehatan sumber",
+      "description": "Keadaan sumber log.",
+      "timeFields": [],
+      "fields": {
+        "sumber": "Sumber log.",
+        "keadaan": "sehat, terlambat, atau mati.",
+        "field_hilang": "Field yang berhenti terisi. Kosong bila lengkap."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Aturan mana yang sumber lognya mati?",
+      "type": "set",
+      "calc": {
+        "file": "aturan.csv",
+        "join": {
+          "file": "sumber.csv",
+          "on": [
+            "sumber",
+            "sumber"
+          ],
+          "prefix": "s_"
+        },
+        "where": [
+          [
+            "s_keadaan",
+            "eq",
+            "mati"
+          ]
+        ],
+        "agg": "list",
+        "field": "aturan_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Aturan mana yang belum pernah diuji?",
+      "type": "set",
+      "calc": {
+        "file": "aturan.csv",
+        "where": [
+          [
+            "uji_terakhir_utc",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "aturan_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Urutkan tiga aturan yang paling banyak memakai jam analis.",
+      "help": "alert_90h × menit_per_alert.",
+      "type": "order",
+      "calc": {
+        "file": "aturan.csv",
+        "derive": {
+          "m": {
+            "op": "mul",
+            "a": "alert_90h",
+            "b": "menit_per_alert"
+          }
+        },
+        "sort": [
+          [
+            "m",
+            "desc"
+          ]
+        ],
+        "agg": "order",
+        "n": 3,
+        "field": "aturan_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa jam analis yang dipakai seluruh aturan dalam 90 hari?",
+      "type": "number",
+      "unit": "jam",
+      "tolerance": 0.1,
+      "calc": {
+        "file": "aturan.csv",
+        "derive": {
+          "m": {
+            "op": "mul",
+            "a": "alert_90h",
+            "b": "menit_per_alert"
+          }
+        },
+        "agg": "sum",
+        "field": "m",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Aturan mana yang memiliki alert tetapi precision-nya di bawah 5%?",
+      "type": "set",
+      "calc": {
+        "file": "aturan.csv",
+        "derive": {
+          "p": {
+            "op": "div",
+            "a": "benar_90h",
+            "b": "alert_90h"
+          }
+        },
+        "where": [
+          [
+            "alert_90h",
+            "gt",
+            0
+          ],
+          [
+            "p",
+            "lt",
+            0.05
+          ]
+        ],
+        "agg": "list",
+        "field": "aturan_id"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Aturan mana yang belum memiliki pemilik?",
+      "type": "set",
+      "calc": {
+        "file": "aturan.csv",
+        "where": [
+          [
+            "pemilik",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "aturan_id"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Rencana 30 hari",
+      "help": "Untuk tiap aturan: perbaiki, uji, tunggu sumber, pindahkan, atau pensiunkan. Sertakan alasan."
+    },
+    {
+      "id": "p2",
+      "label": "Perbaikan satu aturan",
+      "help": "Pilih satu. Tulis hipotesis, perubahan, fixture positif dan negatif, serta rollback."
+    },
+    {
+      "id": "p3",
+      "label": "Pernyataan cakupan yang jujur",
+      "help": "Apa arti pemetaan teknik pada portofolio ini, dan apa yang tidak dibuktikannya?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

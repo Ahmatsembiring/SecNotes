@@ -1,0 +1,226 @@
+{
+  "id": "PRO-4",
+  "kind": "proyek",
+  "level": "Akhir",
+  "order": 104,
+  "title": "Pimpin operasi pertahanan kampus",
+  "question": "Dengan dana terbatas, kontrol mana yang dipilih, dan dapatkah Anda mempertahankannya saat insiden terjadi?",
+  "readMinutes": 30,
+  "practiceMinutes": 300,
+  "tools": [
+    "Spreadsheet",
+    "Editor Markdown",
+    "Penilai manusia"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "C2",
+    "C3",
+    "E1",
+    "E3",
+    "E4",
+    "F1",
+    "F4"
+  ],
+  "article": "blue-team/10-proyek-akhir/pro-4-pimpin-operasi-pertahanan.md",
+  "files": [
+    {
+      "name": "kontrol.csv",
+      "title": "Pilihan kontrol",
+      "description": "Usulan kontrol untuk satu tahun. Poin risiko adalah penilaian latihan.",
+      "timeFields": [],
+      "fields": {
+        "kontrol_id": "ID kontrol.",
+        "nama": "Nama kontrol.",
+        "biaya_juta": "Biaya setahun, juta rupiah.",
+        "poin_risiko": "Perkiraan penurunan risiko, 1–100.",
+        "wajib": "ya bila diminta kebijakan kampus.",
+        "butuh": "Kontrol lain yang harus ada lebih dulu. Kosong bila tidak ada."
+      }
+    },
+    {
+      "name": "anggaran.csv",
+      "title": "Anggaran",
+      "description": "Batas dana.",
+      "timeFields": [],
+      "fields": {
+        "pos": "Pos anggaran.",
+        "juta": "Juta rupiah."
+      }
+    },
+    {
+      "name": "retensi.csv",
+      "title": "Usulan retensi",
+      "description": "Volume dan lama simpan.",
+      "timeFields": [],
+      "fields": {
+        "sumber": "Sumber log.",
+        "gb_per_hari": "GB per hari.",
+        "retensi_hari": "Hari.",
+        "data_pribadi": "ya atau tidak.",
+        "tujuan": "Tujuan penyimpanan. Kosong bila belum ditulis."
+      }
+    },
+    {
+      "name": "simulasi.jsonl",
+      "title": "Simulasi insiden",
+      "description": "Baca bertahap bersama penilai. Tulis keputusan sebelum membuka baris berikutnya.",
+      "timeFields": [
+        "waktu_utc"
+      ],
+      "fields": {
+        "inject_id": "ID informasi.",
+        "waktu_utc": "Waktu, UTC.",
+        "dari": "Pengirim.",
+        "isi": "Isi.",
+        "keputusan_diminta": "Keputusan yang harus Anda ambil. Kosong bila hanya informasi."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa biaya bila semua kontrol dipilih?",
+      "type": "number",
+      "unit": "juta rupiah",
+      "calc": {
+        "file": "kontrol.csv",
+        "agg": "sum",
+        "field": "biaya_juta"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa biaya kontrol yang wajib?",
+      "type": "number",
+      "unit": "juta rupiah",
+      "calc": {
+        "file": "kontrol.csv",
+        "where": [
+          [
+            "wajib",
+            "eq",
+            "ya"
+          ]
+        ],
+        "agg": "sum",
+        "field": "biaya_juta"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Urutkan tiga kontrol dengan poin risiko per juta rupiah tertinggi.",
+      "type": "order",
+      "calc": {
+        "file": "kontrol.csv",
+        "derive": {
+          "e": {
+            "op": "div",
+            "a": "poin_risiko",
+            "b": "biaya_juta"
+          }
+        },
+        "sort": [
+          [
+            "e",
+            "desc"
+          ]
+        ],
+        "agg": "order",
+        "n": 3,
+        "field": "kontrol_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Kontrol mana yang bergantung pada kontrol lain?",
+      "type": "set",
+      "calc": {
+        "file": "kontrol.csv",
+        "where": [
+          [
+            "butuh",
+            "filled"
+          ]
+        ],
+        "agg": "list",
+        "field": "kontrol_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa GB penyimpanan untuk usulan retensi penuh?",
+      "type": "number",
+      "unit": "GB",
+      "tolerance": 0.5,
+      "calc": {
+        "file": "retensi.csv",
+        "derive": {
+          "g": {
+            "op": "mul",
+            "a": "gb_per_hari",
+            "b": "retensi_hari"
+          }
+        },
+        "agg": "sum",
+        "field": "g"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Sumber mana yang memuat data pribadi tetapi belum memiliki tujuan penyimpanan?",
+      "type": "set",
+      "calc": {
+        "file": "retensi.csv",
+        "where": [
+          [
+            "data_pribadi",
+            "eq",
+            "ya"
+          ],
+          [
+            "tujuan",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "sumber"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Portofolio kontrol",
+      "help": "Yang dipilih, ditunda, ditolak, total biaya, dan risiko tersisa."
+    },
+    {
+      "id": "p2",
+      "label": "Kebijakan retensi dan privasi",
+      "help": "Tujuan, lama simpan, akses, dan penghapusan untuk tiap sumber."
+    },
+    {
+      "id": "p3",
+      "label": "Log keputusan simulasi",
+      "help": "Waktu, keputusan, alasan, pemutus, dan peninjauan ulang untuk tiap inject."
+    },
+    {
+      "id": "p4",
+      "label": "Pesan kepada wartawan atau pihak luar",
+      "help": "Siapa yang menyetujui sebelum dikirim?",
+      "maxWords": 80
+    },
+    {
+      "id": "p5",
+      "label": "Pembelaan keputusan",
+      "help": "Bahan presentasi 10 menit di hadapan penilai, termasuk pilihan yang Anda tolak."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

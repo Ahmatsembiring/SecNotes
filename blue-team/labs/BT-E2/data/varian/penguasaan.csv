@@ -1,0 +1,5 @@
+serah_id,evidence_id,dilepas_utc,diterima_utc,dari,ke,tempat
+CoC-201,EV-201,2026-05-29T07:30:00Z,2026-05-29T07:31:00Z,p_31,p_32,Lemari bukti A
+CoC-202,EV-201,2026-05-29T11:00:00Z,2026-05-29T15:30:00Z,p_32,p_33,Ruang analisis
+CoC-203,EV-202,2026-05-29T07:35:00Z,2026-05-29T07:36:00Z,p_31,p_32,Lemari bukti A
+CoC-204,EV-202,2026-05-29T11:05:00Z,2026-05-29T11:07:00Z,p_32,p_33,Ruang analisis

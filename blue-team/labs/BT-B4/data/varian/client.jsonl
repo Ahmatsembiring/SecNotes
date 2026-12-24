@@ -1,0 +1,10 @@
+{"waktu_perangkat":"2026-05-25T16:04:37+07:00","request_id":"req-v01","layar":"nilai","hasil":"sukses","detail":"Authorization: Bearer CONTOH-TOKEN-FIKTIF-1"}
+{"waktu_perangkat":"2026-05-25T16:04:54+07:00","request_id":"req-v02","layar":"krs","hasil":"timeout","detail":"tidak ada respons dalam 10 detik"}
+{"waktu_perangkat":"2026-05-25T16:05:11+07:00","request_id":"req-v03","layar":"nilai","hasil":"sukses","detail":""}
+{"waktu_perangkat":"2026-05-25T16:05:28+07:00","request_id":"req-v04","layar":"krs","hasil":"sukses","detail":"Authorization: Bearer CONTOH-TOKEN-FIKTIF-4"}
+{"waktu_perangkat":"2026-05-25T16:05:45+07:00","request_id":"req-v05","layar":"nilai","hasil":"gagal","detail":""}
+{"waktu_perangkat":"2026-05-25T16:06:02+07:00","request_id":"req-v06","layar":"krs","hasil":"sukses","detail":""}
+{"waktu_perangkat":"2026-05-25T16:06:19+07:00","request_id":"req-v07","layar":"nilai","hasil":"gagal","detail":""}
+{"waktu_perangkat":"2026-05-25T16:06:36+07:00","request_id":"req-v08","layar":"krs","hasil":"sukses","detail":""}
+{"waktu_perangkat":"2026-05-25T16:06:53+07:00","request_id":"req-v09","layar":"nilai","hasil":"timeout","detail":"tidak ada respons dalam 10 detik"}
+{"waktu_perangkat":"2026-05-25T16:07:10+07:00","request_id":"req-v10","layar":"krs","hasil":"sukses","detail":"Authorization: Bearer CONTOH-TOKEN-FIKTIF-10"}

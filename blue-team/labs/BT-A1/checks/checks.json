@@ -1,0 +1,59 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": 9,
+      "t2": [
+        "AST-05",
+        "AST-08"
+      ],
+      "t3": "AST-05",
+      "t4": [
+        "AST-01",
+        "AST-02",
+        "AST-03",
+        "AST-04",
+        "AST-06"
+      ],
+      "t5": [
+        "AST-01",
+        "AST-02",
+        "AST-05",
+        "AST-07"
+      ],
+      "t6": 4
+    },
+    "varian": {
+      "t1": 7,
+      "t2": [
+        "AST-24"
+      ],
+      "t3": "AST-25",
+      "t4": [
+        "AST-21",
+        "AST-22"
+      ],
+      "t5": [
+        "AST-21",
+        "AST-22",
+        "AST-23"
+      ],
+      "t6": 4
+    },
+    "contoh": {
+      "t1": 4,
+      "t2": [
+        "AST-44"
+      ],
+      "t3": "AST-42",
+      "t4": [
+        "AST-41",
+        "AST-44"
+      ],
+      "t5": [
+        "AST-42"
+      ],
+      "t6": 0
+    }
+  }
+}

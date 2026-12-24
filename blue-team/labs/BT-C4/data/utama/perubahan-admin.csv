@@ -1,0 +1,5 @@
+audit_id,waktu_utc,pelaku,tindakan,target,change_id
+AU101,2026-05-21T02:00:00Z,a_103,tambah anggota grup,Helpdesk ← a_107,CHG-0541
+AU102,2026-05-21T03:30:00Z,a_102,reset MFA,a_101,
+AU103,2026-05-21T05:00:00Z,a_106,tambah anggota grup,Domain Admins ← a_104,
+AU104,2026-05-21T06:30:00Z,a_103,nonaktifkan akun,a_108,CHG-0542

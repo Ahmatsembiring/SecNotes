@@ -1,0 +1,56 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": [
+        "ec2:DescribeInstances",
+        "iam:PassRole",
+        "s3:DeleteObject"
+      ],
+      "t2": 2,
+      "t3": [
+        "E1003"
+      ],
+      "t4": 1,
+      "t5": [
+        "ec2:DescribeInstances",
+        "iam:PassRole",
+        "s3:DeleteObject"
+      ],
+      "t6": 72.73
+    },
+    "varian": {
+      "t1": [
+        "logs:DeleteLogGroup",
+        "s3:PutBucketAcl"
+      ],
+      "t2": 3,
+      "t3": [
+        "E2003",
+        "E2004"
+      ],
+      "t4": 0,
+      "t5": [
+        "kms:Decrypt",
+        "logs:DeleteLogGroup",
+        "s3:PutBucketAcl",
+        "s3:PutObject"
+      ],
+      "t6": 64.91
+    },
+    "contoh": {
+      "t1": [
+        "s3:DeleteObject"
+      ],
+      "t2": 1,
+      "t3": [
+        "E3003"
+      ],
+      "t4": 1,
+      "t5": [
+        "s3:DeleteObject"
+      ],
+      "t6": 86.96
+    }
+  }
+}

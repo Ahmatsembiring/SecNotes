@@ -1,0 +1,4 @@
+{"inject_id":"I301","waktu_utc":"2026-05-08T03:00:00Z","dari":"Pusat bantuan","jenis":"laporan","status":"belum diverifikasi","layanan":"penyimpanan cloud","isi":"Folder tugas dapat dibuka tanpa login."}
+{"inject_id":"I302","waktu_utc":"2026-05-08T03:07:00Z","dari":"Analis SOC","jenis":"bukti","status":"terverifikasi","layanan":"penyimpanan cloud","isi":"Setelan folder publik sejak kemarin."}
+{"inject_id":"I303","waktu_utc":"2026-05-08T03:12:00Z","dari":"Koordinator insiden","jenis":"keputusan","status":"terverifikasi","layanan":"","isi":"Insiden dinyatakan, tingkat sedang."}
+{"inject_id":"I304","waktu_utc":"2026-05-08T03:20:00Z","dari":"Pemilik layanan","jenis":"keputusan","status":"terverifikasi","layanan":"penyimpanan cloud","isi":"Akses publik dicabut."}

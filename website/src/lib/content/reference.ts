@@ -260,46 +260,7 @@ export function getReferenceData(): ReferenceData {
   }
 
   // ----- Glosarium -----
-  const glossary: GlossaryTerm[] = [];
-  const glossaryDoc = idx.byId.get(GLOSSARY_DOC);
-  if (glossaryDoc) {
-    const glossaryDir = glossaryDoc.relPath.includes("/") ? glossaryDoc.relPath.slice(0, glossaryDoc.relPath.lastIndexOf("/")) : "";
-    for (const sec of splitByH2(parseMarkdown(glossaryDoc.body))) {
-      const fields: LabeledField[] = [];
-      const links: GlossaryTerm["links"] = [];
-      for (const n of sec.nodes) {
-        const f = labeledField(n);
-        if (!f) continue;
-        // **Materi lengkap:** → tautan yang dapat diklik di glosarium interaktif.
-        // Tautan yang tidak dapat diselesaikan sudah dilaporkan sebagai broken link oleh analyzer.
-        if (/^materi lengkap$/i.test(f.label) && n.type === "paragraph") {
-          for (const l of collectLinks(n.children)) {
-            if (isSitePageLink(l.url)) {
-              links.push({ label: l.label, href: l.url });
-              continue;
-            }
-            const hit = resolveDocLink(idx.byRelLower, glossaryDir, l.url);
-            if (hit) links.push({ label: l.label, href: hit.doc.href + (hit.anchor ? `#${hit.anchor}` : "") });
-          }
-          continue;
-        }
-        fields.push(f);
-      }
-      const def = fields.find((f) => /^definisi$/i.test(f.label));
-      if (!def) continue; // H2 tanpa **Definisi:** bukan entri istilah (mis. bagian pengantar)
-      const alias = fields.find((f) => /^(alias|sinonim|dikenal juga)/i.test(f.label));
-      glossary.push({
-        id: sec.anchor,
-        term: sec.heading,
-        aliases: alias ? alias.text.split(/[,;]/).map((s) => s.replace(/`/g, "").trim()).filter(Boolean) : [],
-        summary: def.text,
-        fields: fields.filter((f) => f !== alias),
-        links,
-        href: `${glossaryDoc.href}#${sec.anchor}`,
-      });
-    }
-    glossary.sort((a, b) => a.term.localeCompare(b.term, "id"));
-  }
+  const glossary = parseGlossary(idx, GLOSSARY_DOC);
 
   // ----- Methods -----
   const methods: MethodEntry[] = [];
@@ -346,4 +307,53 @@ export function getStatusEntryForDoc(docId: string): StatusEntry | undefined {
 
 export function getHeaderEntryForDoc(docId: string): HeaderEntry | undefined {
   return getReferenceData().headers.find((h) => h.docId === docId);
+}
+
+/** Glosarium dari satu dokumen (H2 per istilah). Dipakai glosarium HTTP dan kamus Blue Team. */
+function parseGlossary(idx: ReturnType<typeof getContentIndex>, docId: string): GlossaryTerm[] {
+  const glossary: GlossaryTerm[] = [];
+  const glossaryDoc = idx.byId.get(docId);
+  if (glossaryDoc) {
+    const glossaryDir = glossaryDoc.relPath.includes("/") ? glossaryDoc.relPath.slice(0, glossaryDoc.relPath.lastIndexOf("/")) : "";
+    for (const sec of splitByH2(parseMarkdown(glossaryDoc.body))) {
+      const fields: LabeledField[] = [];
+      const links: GlossaryTerm["links"] = [];
+      for (const n of sec.nodes) {
+        const f = labeledField(n);
+        if (!f) continue;
+        // **Materi lengkap:** → tautan yang dapat diklik di glosarium interaktif.
+        // Tautan yang tidak dapat diselesaikan sudah dilaporkan sebagai broken link oleh analyzer.
+        if (/^materi lengkap$/i.test(f.label) && n.type === "paragraph") {
+          for (const l of collectLinks(n.children)) {
+            if (isSitePageLink(l.url)) {
+              links.push({ label: l.label, href: l.url });
+              continue;
+            }
+            const hit = resolveDocLink(idx.byRelLower, glossaryDir, l.url);
+            if (hit) links.push({ label: l.label, href: hit.doc.href + (hit.anchor ? `#${hit.anchor}` : "") });
+          }
+          continue;
+        }
+        fields.push(f);
+      }
+      const def = fields.find((f) => /^definisi$/i.test(f.label));
+      if (!def) continue; // H2 tanpa **Definisi:** bukan entri istilah (mis. bagian pengantar)
+      const alias = fields.find((f) => /^(alias|sinonim|dikenal juga)/i.test(f.label));
+      glossary.push({
+        id: sec.anchor,
+        term: sec.heading,
+        aliases: alias ? alias.text.split(/[,;]/).map((s) => s.replace(/`/g, "").trim()).filter(Boolean) : [],
+        summary: def.text,
+        fields: fields.filter((f) => f !== alias),
+        links,
+        href: `${glossaryDoc.href}#${sec.anchor}`,
+      });
+    }
+    glossary.sort((a, b) => a.term.localeCompare(b.term, "id"));
+  }
+  return glossary;
+}
+
+export function getGlossary(docId: string): GlossaryTerm[] {
+  return parseGlossary(getContentIndex(), docId);
 }

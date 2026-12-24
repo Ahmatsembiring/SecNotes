@@ -1,0 +1,17 @@
+line_no,event_time_utc,ingest_time_utc,source,user_ref,action,status,hasil,alasan
+1,2026-05-05T03:00:28Z,2026-05-05T03:00:32Z,portal,u_129,lihat_nilai,200,diterima,
+2,2026-05-05T03:00:40Z,2026-05-05T03:00:46Z,portal,u_134,lihat_nilai,200,diterima,
+3,2026-05-05T03:01:08Z,2026-05-05T03:01:12Z,portal,u_127,lihat_jadwal,200,diterima,
+4,2026-05-05T03:01:26Z,2026-05-05T03:01:29Z,direktori,u_137,login,200,diterima,
+5,,2026-05-05T03:01:47Z,,,,,ditolak,status bukan angka
+6,2026-05-05T03:02:08Z,2026-05-05T03:02:12Z,portal,u_133,lihat_nilai,200,diterima,
+7,2026-05-05T03:02:27Z,2026-05-05T03:02:33Z,api,,unduh_krs,200,diterima,
+8,2026-05-05T03:02:48Z,2026-05-05T03:02:53Z,api,u_131,lihat_nilai,200,diterima,
+9,,2026-05-05T03:03:04Z,,,,,ditolak,waktu tidak sesuai ISO 8601
+10,2026-05-05T03:03:26Z,2026-05-05T03:03:32Z,portal,u_113,unduh_krs,401,diterima,
+11,2026-05-05T03:03:43Z,2026-05-05T03:18:54Z,portal,u_132,unduh_krs,200,diterima,
+12,2026-05-05T03:04:08Z,2026-05-05T03:04:13Z,direktori,u_102,login,200,diterima,
+13,,2026-05-05T03:04:30Z,,,,,ditolak,status bukan angka
+14,2026-05-05T03:04:48Z,2026-05-05T03:04:54Z,direktori,u_114,login,200,diterima,
+15,2026-05-05T03:05:02Z,2026-05-05T03:03:02Z,api,u_136,lihat_jadwal,200,diterima,
+16,2026-05-05T03:05:24Z,2026-05-05T03:05:26Z,direktori,u_122,login,200,diterima,

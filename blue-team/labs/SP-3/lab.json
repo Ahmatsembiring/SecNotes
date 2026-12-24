@@ -1,0 +1,234 @@
+{
+  "id": "SP-3",
+  "kind": "pendalaman",
+  "level": "Spesialisasi",
+  "order": 203,
+  "title": "Incident responder: timeline dari tiga jam yang berbeda",
+  "question": "Apa urutan sebenarnya setelah selisih jam dikoreksi, dan kapan akses terakhir terjadi terhadap waktu containment?",
+  "readMinutes": 25,
+  "practiceMinutes": 240,
+  "tools": [
+    "Python 3",
+    "Tabel di browser",
+    "Editor Markdown"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "B1",
+    "B2",
+    "B3",
+    "E1",
+    "E2",
+    "E3",
+    "PRO-3"
+  ],
+  "article": "blue-team/09-pendalaman/sp-3-incident-responder-dfir.md",
+  "files": [
+    {
+      "name": "artefak.csv",
+      "title": "Artefak dari tiga host",
+      "description": "Waktu sebagaimana tertulis di host, belum dikoreksi.",
+      "timeFields": [
+        "waktu_tercatat"
+      ],
+      "fields": {
+        "artefak_id": "ID artefak.",
+        "host": "Host asal.",
+        "waktu_tercatat": "Waktu menurut jam host, ditulis sebagai UTC.",
+        "selisih_detik": "Koreksi yang harus DITAMBAHKAN ke waktu tercatat, detik.",
+        "jenis": "login, proses, berkas, jaringan, atau tindakan.",
+        "akun": "Akun terkait.",
+        "isi": "Isi ringkas."
+      }
+    },
+    {
+      "name": "bukti.csv",
+      "title": "Status bukti",
+      "description": "Integritas dan penguasaan bukti per host.",
+      "timeFields": [],
+      "fields": {
+        "host": "Host asal.",
+        "hash_cocok": "ya atau tidak.",
+        "penguasaan_lengkap": "ya atau tidak.",
+        "catatan": "Catatan pemeriksa."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Urutkan tiga artefak pertama setelah waktu dikoreksi.",
+      "type": "order",
+      "calc": {
+        "file": "artefak.csv",
+        "derive": {
+          "u": {
+            "op": "add",
+            "a": "waktu_tercatat",
+            "b": "selisih_detik"
+          }
+        },
+        "sort": [
+          [
+            "u",
+            "asc"
+          ]
+        ],
+        "agg": "order",
+        "n": 3,
+        "field": "artefak_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Pukul berapa WIB (setelah koreksi) containment pertama dilakukan?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "artefak.csv",
+        "derive": {
+          "u": {
+            "op": "add",
+            "a": "waktu_tercatat",
+            "b": "selisih_detik"
+          },
+          "w": {
+            "op": "wib",
+            "a": "u"
+          }
+        },
+        "where": [
+          [
+            "isi",
+            "startswith",
+            "Containment"
+          ]
+        ],
+        "sort": [
+          [
+            "u",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Artefak mana yang merupakan tindakan containment?",
+      "type": "set",
+      "calc": {
+        "file": "artefak.csv",
+        "where": [
+          [
+            "isi",
+            "startswith",
+            "Containment"
+          ]
+        ],
+        "agg": "list",
+        "field": "artefak_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa detik selisih antara artefak pertama dan terakhir setelah koreksi?",
+      "type": "number",
+      "unit": "detik",
+      "calc": {
+        "file": "artefak.csv",
+        "derive": {
+          "u": {
+            "op": "add",
+            "a": "waktu_tercatat",
+            "b": "selisih_detik"
+          }
+        },
+        "agg": "span",
+        "field": "u"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Host mana yang buktinya bermasalah pada hash atau penguasaan?",
+      "type": "set",
+      "calc": {
+        "file": "bukti.csv",
+        "any": [
+          [
+            "hash_cocok",
+            "eq",
+            "tidak"
+          ],
+          [
+            "penguasaan_lengkap",
+            "eq",
+            "tidak"
+          ]
+        ],
+        "agg": "list",
+        "field": "host"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Artefak akses apa yang terakhir terjadi (bukan tindakan responder)?",
+      "type": "text",
+      "calc": {
+        "file": "artefak.csv",
+        "derive": {
+          "u": {
+            "op": "add",
+            "a": "waktu_tercatat",
+            "b": "selisih_detik"
+          }
+        },
+        "where": [
+          [
+            "jenis",
+            "ne",
+            "tindakan"
+          ]
+        ],
+        "sort": [
+          [
+            "u",
+            "desc"
+          ]
+        ],
+        "agg": "first",
+        "field": "artefak_id"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Timeline terkoreksi",
+      "help": "Waktu tercatat, koreksi, waktu UTC, waktu WIB, host, fakta, dan keyakinan."
+    },
+    {
+      "id": "p2",
+      "label": "Penilaian containment",
+      "help": "Apa yang masih berjalan setelah tindakan pertama? Mengapa?"
+    },
+    {
+      "id": "p3",
+      "label": "Cakupan dan ketidakpastian",
+      "help": "Data apa yang mungkin keluar, dan bukti apa yang belum ada?"
+    },
+    {
+      "id": "p4",
+      "label": "Laporan teknis dan ringkasan pimpinan",
+      "help": "Dua dokumen berbeda untuk dua pembaca."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

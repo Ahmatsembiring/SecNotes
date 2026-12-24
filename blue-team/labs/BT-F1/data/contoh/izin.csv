@@ -1,0 +1,4 @@
+izin,sumber_daya,alasan
+s3:GetObject,arunika-web/*,baca berkas
+s3:DeleteObject,*,tidak dicatat
+kms:Decrypt,kunci-web,buka enkripsi

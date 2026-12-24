@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notifikasi
+  namespace: arunika
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: notifikasi}
+  template:
+    metadata:
+      labels: {app: notifikasi}
+    spec:
+      containers:
+        - name: notifikasi
+          image: registry.arunika.example/notifikasi:terbaru
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: notifikasi-db, key: password}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pembayaran
+  namespace: arunika
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: pembayaran}
+  template:
+    metadata:
+      labels: {app: pembayaran}
+    spec:
+      containers:
+        - name: pembayaran
+          image: registry.arunika.example/pembayaran@sha256:738cece1a32aecde24b393a63c4ab695c0b5afc8a84980bc9837b6710c01a0c4
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+          resources:
+            limits: {cpu: 500m, memory: 512Mi}
+          env:
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: pembayaran-db, key: password}

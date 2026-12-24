@@ -1,0 +1,16 @@
+2026-05-05T03:00:32Z | 2026-05-05T10:00:28+07:00 portal user=u_129 action=lihat_nilai status=200
+2026-05-05T03:00:46Z | 2026-05-05T10:00:40+07:00 portal user=u_134 action=lihat_nilai status=200
+2026-05-05T03:01:12Z | 2026-05-05T10:01:08+07:00 portal user=u_127 action=lihat_jadwal status=200
+2026-05-05T03:01:29Z | 2026-05-05T10:01:26+07:00 direktori user=u_137 action=login status=200
+2026-05-05T03:01:47Z | 2026-05-05T10:01:43+07:00 api user=u_124 action=unduh_krs status=OK
+2026-05-05T03:02:12Z | 2026-05-05T10:02:08+07:00 portal user=u_133 action=lihat_nilai status=200
+2026-05-05T03:02:33Z | 2026-05-05T10:02:27+07:00 api user= action=unduh_krs status=200
+2026-05-05T03:02:53Z | 2026-05-05T10:02:48+07:00 api user=u_131 action=lihat_nilai status=200
+2026-05-05T03:03:04Z | 05/05/2026T10:03 portal user=u_107 action=unduh_krs status=200
+2026-05-05T03:03:32Z | 2026-05-05T10:03:26+07:00 portal user=u_113 action=unduh_krs status=401
+2026-05-05T03:18:54Z | 2026-05-05T10:03:43+07:00 portal user=u_132 action=unduh_krs status=200
+2026-05-05T03:04:13Z | 2026-05-05T10:04:08+07:00 direktori user=u_102 action=login status=200
+2026-05-05T03:04:30Z | 2026-05-05T10:04:27+07:00 direktori user=u_133 action=login status=OK
+2026-05-05T03:04:54Z | 2026-05-05T10:04:48+07:00 direktori user=u_114 action=login status=200
+2026-05-05T03:03:02Z | 2026-05-05T10:05:02+07:00 api user=u_136 action=lihat_jadwal status=200
+2026-05-05T03:05:26Z | 2026-05-05T10:05:24+07:00 direktori user=u_122 action=login status=200

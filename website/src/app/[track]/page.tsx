@@ -15,7 +15,8 @@ import { ToolCard } from "@/components/learning/tool-card";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return trackConfigs.map((t) => ({ track: t.slug }));
+  // /blue-team dan /operating-system-security memiliki beranda sendiri
+  return trackConfigs.filter((t) => t.id !== "blue" && t.id !== "os").map((t) => ({ track: t.slug }));
 }
 
 type Props = { params: Promise<{ track: string }> };

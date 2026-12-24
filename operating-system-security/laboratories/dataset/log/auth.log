@@ -1,0 +1,9 @@
+Dec 20 07:58:12 web-01 sshd[1201]: Accepted publickey for andi from 192.0.2.10 port 51514 ssh2
+Dec 20 07:58:30 web-01 sudo:     andi : TTY=pts/0 ; PWD=/home/andi ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Dec 20 08:02:41 web-01 sshd[1240]: Failed password for invalid user admin from 203.0.113.55 port 40022 ssh2
+Dec 20 08:02:44 web-01 sshd[1240]: Failed password for invalid user admin from 203.0.113.55 port 40022 ssh2
+Dec 20 08:02:49 web-01 sshd[1244]: Failed password for root from 203.0.113.55 port 40031 ssh2
+Dec 20 08:10:05 web-01 sshd[1301]: Failed password for bunga from 192.0.2.24 port 52200 ssh2
+Dec 20 08:10:11 web-01 sshd[1301]: Accepted password for bunga from 192.0.2.24 port 52200 ssh2
+Dec 20 08:15:20 web-01 sudo:    bunga : TTY=pts/1 ; PWD=/home/bunga ; USER=root ; COMMAND=/usr/bin/nano /etc/nginx/nginx.conf
+Dec 20 08:16:02 web-01 sudo:    bunga : TTY=pts/1 ; PWD=/home/bunga ; USER=root ; COMMAND=/usr/bin/systemctl reload nginx

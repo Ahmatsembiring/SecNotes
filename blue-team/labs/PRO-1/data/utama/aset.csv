@@ -1,0 +1,6 @@
+asset_id,nama,kekritisan,pemilik
+AST-01,Portal Mahasiswa,5,Bagian Akademik
+AST-02,API Akademik,5,Unit TI Aplikasi
+AST-04,Email Kampus,4,Unit TI Infrastruktur
+AST-05,Direktori Pengguna,5,Unit TI Infrastruktur
+AST-08,Server Log,3,Unit TI Infrastruktur

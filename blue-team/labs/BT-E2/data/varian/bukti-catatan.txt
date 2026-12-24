@@ -1,0 +1,3 @@
+Catatan petugas p_31
+Layar terkunci saat tiba. Tidak ada berkas dibuka.
+Selisih jam host dicatat di manifest.

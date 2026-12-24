@@ -1,0 +1,7 @@
+aturan_id,nama,sumber,teknik,alert_90h,benar_90h,menit_per_alert,uji_terakhir_utc,tinjau_utc,pemilik
+R201,MFA direset,direktori,T1556,28,7,20,2026-06-14T00:00:00Z,2026-06-29T00:00:00Z,tim-deteksi
+R202,Akun baru di luar jam,direktori,T1136,61,4,10,,2026-06-29T00:00:00Z,tim-deteksi
+R203,Skrip terenkode,endpoint,T1059,330,11,14,2026-03-26T00:00:00Z,2026-06-29T00:00:00Z,
+R204,Email domain mirip,email,T1566,410,120,5,2026-06-19T00:00:00Z,2026-06-29T00:00:00Z,tim-email
+R205,Koneksi berkala,jaringan,T1071,0,0,15,2026-04-30T00:00:00Z,2026-06-29T00:00:00Z,tim-deteksi
+R206,Image tanpa digest,cicd,,18,18,6,2026-06-04T00:00:00Z,2026-06-29T00:00:00Z,tim-platform

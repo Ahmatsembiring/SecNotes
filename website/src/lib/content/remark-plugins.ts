@@ -53,6 +53,7 @@ function matchCalloutLabel(label: string): CalloutType | undefined {
  */
 export function markCallouts(tree: Root): void {
   visit(tree, "blockquote", (node: Blockquote) => {
+    if ((node.data as HData | undefined)?.hName === "details") return;
     const first = node.children[0];
     if (!first || first.type !== "paragraph") return;
     const para = first as Paragraph;
@@ -169,6 +170,46 @@ export function rewriteLinks(tree: Root, resolver: LinkResolver): void {
     }
     return undefined;
   });
+}
+
+const DETAILS_OPEN = /^<details>\s*<summary>([^<>]{1,200})<\/summary>\s*$/i;
+const DETAILS_CLOSE = /^<\/details>\s*$/i;
+
+/**
+ * Blok lipat untuk pembahasan yang sengaja disembunyikan:
+ *
+ *   <details><summary>Judul</summary>
+ *
+ *   …Markdown biasa…
+ *
+ *   </details>
+ *
+ * Hanya pola persis di atas (tanpa atribut) yang dikenali; HTML mentah lain tetap
+ * dibuang. Sintaksnya sama dengan yang didukung VS Code dan GitHub, sehingga file
+ * Markdown tetap terbaca normal di luar website. Blok tidak boleh bersarang.
+ */
+export function markDetails(tree: Root): void {
+  const out: Root["children"] = [];
+  for (let i = 0; i < tree.children.length; i++) {
+    const node = tree.children[i]!;
+    const open = node.type === "html" ? node.value.trim().match(DETAILS_OPEN) : null;
+    if (!open) {
+      out.push(node);
+      continue;
+    }
+    const end = tree.children.findIndex((n, j) => j > i && n.type === "html" && DETAILS_CLOSE.test(n.value.trim()));
+    if (end === -1) {
+      out.push(node);
+      continue;
+    }
+    const summary: Paragraph = { type: "paragraph", children: [{ type: "text", value: open[1]!.trim() }] };
+    setData(summary, { hName: "summary" });
+    const box: Blockquote = { type: "blockquote", children: [summary, ...(tree.children.slice(i + 1, end) as Blockquote["children"])] };
+    setData(box, { hName: "details" });
+    out.push(box as Root["children"][number]);
+    i = end;
+  }
+  tree.children = out;
 }
 
 /** Ubah blok ```quiz (YAML) menjadi elemen khusus yang dirender sebagai kuis interaktif. */

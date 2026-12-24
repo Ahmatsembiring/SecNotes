@@ -1,0 +1,198 @@
+{
+  "id": "BT-F1",
+  "kind": "lab",
+  "module": "F1",
+  "level": "F",
+  "order": 21,
+  "title": "Hak cloud yang tidak pernah dipakai",
+  "question": "Izin mana yang dapat dicabut tanpa menghentikan pekerjaan, dan peristiwa mana yang perlu dijelaskan pemilik akun?",
+  "readMinutes": 18,
+  "practiceMinutes": 80,
+  "tools": [
+    "Tabel di browser",
+    "jq"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/06-lanjutan/f1-cloud-dan-iam.md",
+  "files": [
+    {
+      "name": "peristiwa.jsonl",
+      "title": "Ekspor peristiwa cloud",
+      "description": "Nama field mengikuti CloudTrail. Akun, ARN, dan sumber daya fiktif.",
+      "timeFields": [
+        "eventTime"
+      ],
+      "fields": {
+        "eventID": "ID peristiwa.",
+        "eventTime": "Waktu permintaan selesai, UTC.",
+        "eventSource": "Layanan yang dipanggil.",
+        "eventName": "Nama operasi.",
+        "awsRegion": "Region.",
+        "sourceIPAddress": "IP asal menurut layanan.",
+        "userIdentity.type": "Root, IAMUser, atau AssumedRole.",
+        "userIdentity.arn": "Identitas pemanggil.",
+        "userIdentity.mfa": "true bila sesi memakai MFA (disederhanakan dari sessionContext). Kosong untuk role.",
+        "readOnly": "true bila hanya membaca.",
+        "errorCode": "Kode kesalahan. Kosong bila berhasil.",
+        "izin": "Izin yang diperlukan. Kolom bantuan buatan lab, bukan field CloudTrail."
+      }
+    },
+    {
+      "name": "izin.csv",
+      "title": "Izin role cadangan",
+      "description": "Izin yang diberikan kepada role arunika-cadangan.",
+      "timeFields": [],
+      "fields": {
+        "izin": "Layanan:Aksi.",
+        "sumber_daya": "Cakupan sumber daya.",
+        "alasan": "Alasan saat izin diberikan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Izin role cadangan mana yang tidak pernah dipakai dalam ekspor ini?",
+      "help": "Bandingkan izin.csv dengan kolom izin, hanya pada peristiwa role arunika-cadangan.",
+      "type": "set",
+      "calc": {
+        "file": "izin.csv",
+        "where": [
+          [
+            "izin",
+            "notinfile",
+            [
+              "peristiwa.jsonl",
+              "izin",
+              "userIdentity.type",
+              "AssumedRole"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "izin"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa panggilan yang ditolak (AccessDenied)?",
+      "type": "number",
+      "unit": "panggilan",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "where": [
+          [
+            "errorCode",
+            "eq",
+            "AccessDenied"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "eventID mana yang mengubah sesuatu, dilakukan pengguna, dan tanpa MFA?",
+      "type": "set",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "where": [
+          [
+            "userIdentity.type",
+            "eq",
+            "IAMUser"
+          ],
+          [
+            "readOnly",
+            "eq",
+            "false"
+          ],
+          [
+            "userIdentity.mfa",
+            "eq",
+            "false"
+          ]
+        ],
+        "agg": "list",
+        "field": "eventID"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa peristiwa yang memakai identitas Root?",
+      "type": "number",
+      "unit": "peristiwa",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "where": [
+          [
+            "userIdentity.type",
+            "eq",
+            "Root"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Izin mana yang cakupan sumber dayanya semua sumber daya (*)?",
+      "type": "set",
+      "calc": {
+        "file": "izin.csv",
+        "where": [
+          [
+            "sumber_daya",
+            "eq",
+            "*"
+          ]
+        ],
+        "agg": "list",
+        "field": "izin"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa persen peristiwa yang hanya membaca?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "peristiwa.jsonl",
+        "agg": "ratio",
+        "num": [
+          [
+            "readOnly",
+            "eq",
+            "true"
+          ]
+        ]
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Usulan hak minimum",
+      "help": "Per izin: pertahankan, persempit, atau cabut. Sebutkan bukti dan periode pengamatannya."
+    },
+    {
+      "id": "p2",
+      "label": "Dampak operasional dan rollback",
+      "help": "Pekerjaan bulanan atau tahunan apa yang mungkin tidak terlihat dalam ekspor?"
+    },
+    {
+      "id": "p3",
+      "label": "Pertanyaan kepada pemilik op_3",
+      "help": "Netral, menyebut waktu WIB dan peristiwanya.",
+      "maxWords": 80
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Data meniru nama field CloudTrail; tidak ada akun cloud yang dipakai."
+}

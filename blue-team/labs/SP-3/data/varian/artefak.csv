@@ -1,0 +1,8 @@
+artefak_id,host,waktu_tercatat,selisih_detik,jenis,akun,isi
+X202,WEB-ADM-1,2026-06-19T05:59:05Z,130,login,op_7,Login kedua dari alamat kampus
+X201,SRV-WEB-01,2026-06-19T06:01:05Z,-65,login,op_7,Login panel admin dari alamat baru
+X203,SRV-WEB-01,2026-06-19T06:04:05Z,-65,berkas,op_7,Berkas templat halaman berubah
+X204,SRV-DB-01,2026-06-19T06:06:40Z,0,proses,app_web,Ekspor tabel berita dijalankan
+X205,SRV-WEB-01,2026-06-19T06:16:05Z,-65,tindakan,ops_2,Containment: sesi panel dicabut
+X206,SRV-WEB-01,2026-06-19T06:17:05Z,-65,login,op_7,Login ditolak
+X207,SRV-DB-01,2026-06-19T06:18:20Z,0,tindakan,ops_2,Containment: kata sandi aplikasi diganti

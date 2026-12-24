@@ -1,0 +1,6 @@
+Catatan latihan administrasi sistem
+1. Baca dokumentasi sebelum menjalankan command.
+2. Cadangkan konfigurasi sebelum mengubahnya.
+3. Periksa hasil setelah setiap perubahan.
+4. Catat command dan output penting.
+5. Bersihkan lingkungan latihan setelah selesai.

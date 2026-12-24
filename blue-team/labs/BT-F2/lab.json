@@ -1,0 +1,217 @@
+{
+  "id": "BT-F2",
+  "kind": "lab",
+  "module": "F2",
+  "level": "F",
+  "order": 22,
+  "title": "Menilai rilis dari manifest dan SBOM",
+  "question": "Kontrol mana yang belum terpenuhi pada deployment ini, dan bukti apa yang tidak akan ada saat insiden?",
+  "readMinutes": 18,
+  "practiceMinutes": 80,
+  "tools": [
+    "Tabel di browser",
+    "Editor teks",
+    "jq"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/06-lanjutan/f2-container-cicd-dan-sbom.md",
+  "files": [
+    {
+      "name": "deployment.yml",
+      "title": "Manifest deployment yang disanitasi",
+      "description": "Potongan manifest Kubernetes untuk dibaca. Registry dan nama fiktif.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "kontrol.csv",
+      "title": "Hasil pembacaan kontrol",
+      "description": "Satu baris per kontrol per workload.",
+      "timeFields": [],
+      "fields": {
+        "cek_id": "ID pemeriksaan.",
+        "workload": "Nama deployment.",
+        "kontrol": "Kontrol yang diperiksa.",
+        "nilai": "Nilai pada manifest. Kosong bila tidak ditulis.",
+        "harapan": "Nilai menurut standar latihan.",
+        "hasil": "terpenuhi atau belum."
+      }
+    },
+    {
+      "name": "sbom.json",
+      "title": "SBOM bergaya CycloneDX",
+      "description": "Potongan SBOM dalam format CycloneDX 1.7 dengan komponen fiktif.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "komponen.csv",
+      "title": "Komponen dari SBOM",
+      "description": "Isi sbom.json dalam bentuk tabel.",
+      "timeFields": [],
+      "fields": {
+        "komponen": "Nama komponen.",
+        "build": "Nomor build.",
+        "workload": "Workload pemakai.",
+        "langsung": "ya bila dependensi langsung, tidak bila transitif."
+      }
+    },
+    {
+      "name": "advisori.csv",
+      "title": "Advisori fiktif",
+      "description": "Bukan CVE nyata.",
+      "timeFields": [],
+      "fields": {
+        "advisori_id": "ID advisori.",
+        "komponen": "Komponen terdampak.",
+        "build_aman": "Build pertama yang aman.",
+        "tingkat": "sedang, tinggi, atau kritis."
+      }
+    },
+    {
+      "name": "sumber-log.csv",
+      "title": "Peta sumber log",
+      "description": "Bukti yang tersedia bila terjadi insiden.",
+      "timeFields": [],
+      "fields": {
+        "sumber": "Sumber log.",
+        "menjawab": "Pertanyaan yang dijawab.",
+        "dikumpulkan": "ya atau tidak.",
+        "retensi_hari": "Lama simpan, hari. Kosong bila tidak dikumpulkan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Pemeriksaan mana (cek_id) yang belum terpenuhi?",
+      "type": "set",
+      "calc": {
+        "file": "kontrol.csv",
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "belum"
+          ]
+        ],
+        "agg": "list",
+        "field": "cek_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Berapa persen kontrol yang terpenuhi?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "kontrol.csv",
+        "agg": "ratio",
+        "num": [
+          [
+            "hasil",
+            "eq",
+            "terpenuhi"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Workload mana yang memakai komponen di bawah build aman?",
+      "type": "set",
+      "calc": {
+        "file": "komponen.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "komponen",
+            "komponen"
+          ],
+          "prefix": "a_"
+        },
+        "where": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ]
+        ],
+        "agg": "list",
+        "field": "workload"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Komponen rentan mana yang merupakan dependensi transitif?",
+      "type": "set",
+      "calc": {
+        "file": "komponen.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "komponen",
+            "komponen"
+          ],
+          "prefix": "a_"
+        },
+        "where": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ],
+          [
+            "langsung",
+            "eq",
+            "tidak"
+          ]
+        ],
+        "agg": "list",
+        "field": "komponen"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa sumber log yang tidak dikumpulkan?",
+      "type": "number",
+      "unit": "sumber",
+      "calc": {
+        "file": "sumber-log.csv",
+        "where": [
+          [
+            "dikumpulkan",
+            "eq",
+            "tidak"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Penilaian kontrol",
+      "help": "Untuk tiap temuan: baris manifest, risiko, perbaikan, pemilik, dan cara menguji."
+    },
+    {
+      "id": "p2",
+      "label": "Pertanyaan yang tidak dapat dijawab saat insiden",
+      "help": "Turunkan dari sumber log yang tidak dikumpulkan atau retensinya pendek."
+    },
+    {
+      "id": "p3",
+      "label": "Keputusan rilis",
+      "help": "Lanjut, lanjut dengan syarat, atau tahan? Siapa yang memutuskan?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Manifest dan SBOM hanya dibaca sebagai teks; tidak dijalankan pada cluster."
+}

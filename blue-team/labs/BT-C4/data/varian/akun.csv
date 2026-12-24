@@ -1,0 +1,8 @@
+akun_id,jenis,mfa,aktif,pemilik_status,login_terakhir_utc,audit_utc
+a_201,admin,tidak ada,ya,aktif,2026-05-24T02:00:00Z,2026-05-29T03:00:00Z
+a_202,pengguna,totp,ya,keluar,2026-05-09T01:00:00Z,2026-05-29T03:00:00Z
+a_203,pengguna,sms,ya,aktif,2026-02-08T00:00:00Z,2026-05-29T03:00:00Z
+a_204,admin,passkey,ya,aktif,2026-05-27T23:00:00Z,2026-05-29T03:00:00Z
+a_205,layanan,tidak ada,ya,tidak diketahui,2025-08-01T22:00:00Z,2026-05-29T03:00:00Z
+a_206,pengguna,totp,ya,aktif,2026-05-24T21:00:00Z,2026-05-29T03:00:00Z
+a_207,pengguna,tidak ada,ya,keluar,2026-01-18T20:00:00Z,2026-05-29T03:00:00Z

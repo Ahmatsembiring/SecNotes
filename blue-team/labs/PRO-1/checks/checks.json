@@ -1,0 +1,59 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": [
+        "TK-43",
+        "TK-41",
+        "TK-45",
+        "TK-44",
+        "TK-42"
+      ],
+      "t2": [
+        "TK-42"
+      ],
+      "t3": 9,
+      "t4": [
+        "TK-44"
+      ],
+      "t5": 1
+    },
+    "varian": {
+      "t1": [
+        "TK-62",
+        "TK-61",
+        "TK-63",
+        "TK-64",
+        "TK-65"
+      ],
+      "t2": [
+        "TK-61"
+      ],
+      "t3": 5,
+      "t4": [
+        "TK-64",
+        "TK-65"
+      ],
+      "t5": 1
+    },
+    "contoh": {
+      "t1": [
+        "TK-21",
+        "TK-22",
+        "TK-23",
+        "TK-24",
+        "TK-25"
+      ],
+      "t2": [
+        "TK-21"
+      ],
+      "t3": 2,
+      "t4": [
+        "TK-23",
+        "TK-24",
+        "TK-25"
+      ],
+      "t5": 0
+    }
+  }
+}

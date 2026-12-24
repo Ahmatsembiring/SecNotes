@@ -1,0 +1,5 @@
+langkah,lapisan,kegiatan,mulai_ms,selesai_ms,alamat_tujuan
+1,DNS,Menanyakan alamat pustaka.arunika.example,0,18,10.20.0.53:53
+2,TCP,"Membuka koneksi (SYN, SYN-ACK, ACK)",18,40,203.0.113.30:443
+3,TLS,Handshake dan verifikasi sertifikat,40,88,203.0.113.30:443
+4,HTTP,Permintaan GET sampai respons selesai,88,140,203.0.113.30:443

@@ -29,7 +29,7 @@
   --row-alt: #f6f8fa;
   --overlay: rgba(15, 23, 42, 0.45);
 
-  /* identitas jalur: Web = biru, Android = emerald, API = oranye, HTTP Reference = violet, Umum = slate */
+  /* identitas jalur: Web = biru, Android = emerald, API = oranye, HTTP Reference = violet, OS Security = magenta, Umum = slate */
   --track-web: #2563eb;
   --track-web-soft: rgba(37, 99, 235, 0.1);
   --track-android: #047857;
@@ -38,6 +38,10 @@
   --track-api-soft: rgba(234, 88, 12, 0.1);
   --track-http: #7c3aed;
   --track-http-soft: rgba(124, 58, 237, 0.1);
+  --track-os: #be185d;
+  --track-os-soft: rgba(219, 39, 119, 0.09);
+  --track-blue: #0e7490;
+  --track-blue-soft: rgba(8, 145, 178, 0.1);
   --track-general: #475569;
   --track-general-soft: rgba(71, 85, 105, 0.1);
 
@@ -75,6 +79,10 @@
   --track-api-soft: rgba(249, 115, 22, 0.14);
   --track-http: #a78bfa;
   --track-http-soft: rgba(139, 92, 246, 0.14);
+  --track-os: #f472b6;
+  --track-os-soft: rgba(236, 72, 153, 0.14);
+  --track-blue: #22d3ee;
+  --track-blue-soft: rgba(6, 182, 212, 0.14);
   --track-general: #94a3b8;
   --track-general-soft: rgba(148, 163, 184, 0.14);
 }
@@ -104,6 +112,10 @@
   --color-track-api-soft: var(--track-api-soft);
   --color-track-http: var(--track-http);
   --color-track-http-soft: var(--track-http-soft);
+  --color-track-os: var(--track-os);
+  --color-track-os-soft: var(--track-os-soft);
+  --color-track-blue: var(--track-blue);
+  --color-track-blue-soft: var(--track-blue-soft);
   --color-track-general: var(--track-general);
   --color-track-general-soft: var(--track-general-soft);
 

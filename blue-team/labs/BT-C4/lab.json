@@ -1,0 +1,242 @@
+{
+  "id": "BT-C4",
+  "kind": "lab",
+  "module": "C4",
+  "level": "C",
+  "order": 12,
+  "title": "Email palsu dan akun yang terlupakan",
+  "question": "Pesan mana yang gagal membuktikan asalnya, dan akun mana yang perlu ditinjau pemiliknya?",
+  "readMinutes": 18,
+  "practiceMinutes": 80,
+  "tools": [
+    "Tabel di browser",
+    "Editor teks"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/03-operasi-soc/c4-email-identitas-dan-akses.md",
+  "files": [
+    {
+      "name": "contoh-surat.eml",
+      "title": "Satu pesan sintetis",
+      "description": "Header dan isi satu pesan pada data. Domain fiktif, tanpa lampiran, tanpa tautan aktif.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "header.csv",
+      "title": "Hasil pemeriksaan header",
+      "description": "Ringkasan Authentication-Results yang ditulis server penerima kampus.",
+      "timeFields": [
+        "diterima_utc"
+      ],
+      "fields": {
+        "message_id": "ID pesan latihan.",
+        "diterima_utc": "Waktu diterima server kampus, UTC.",
+        "from_domain": "Domain pada header From yang dilihat pengguna.",
+        "return_path_domain": "Domain pengirim amplop (MAIL FROM) yang diperiksa SPF.",
+        "dkim_domain": "Domain d= pada tanda tangan DKIM. Kosong bila tidak ada.",
+        "reply_to_domain": "Domain Reply-To. Kosong bila tidak ada.",
+        "spf": "pass, fail, softfail, atau none.",
+        "dkim": "pass, fail, atau none.",
+        "dmarc": "pass atau fail menurut server penerima.",
+        "subjek": "Subjek pesan."
+      }
+    },
+    {
+      "name": "akun.csv",
+      "title": "Audit akun",
+      "description": "Ekspor direktori pada tanggal audit.",
+      "timeFields": [
+        "audit_utc",
+        "login_terakhir_utc"
+      ],
+      "fields": {
+        "akun_id": "ID akun fiktif.",
+        "jenis": "pengguna, admin, atau layanan.",
+        "mfa": "tidak ada, sms, totp, atau passkey.",
+        "aktif": "ya atau tidak.",
+        "pemilik_status": "aktif, keluar, atau tidak diketahui.",
+        "login_terakhir_utc": "Login berhasil terakhir, UTC.",
+        "audit_utc": "Waktu audit, UTC."
+      }
+    },
+    {
+      "name": "perubahan-admin.csv",
+      "title": "Perubahan administratif",
+      "description": "Perubahan hak pada direktori.",
+      "timeFields": [
+        "waktu_utc"
+      ],
+      "fields": {
+        "audit_id": "ID catatan audit.",
+        "waktu_utc": "Waktu perubahan, UTC.",
+        "pelaku": "Akun yang mengubah.",
+        "tindakan": "Jenis perubahan.",
+        "target": "Akun atau grup yang berubah.",
+        "change_id": "Nomor perubahan. Kosong bila tidak dicantumkan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "message_id mana yang gagal DMARC?",
+      "type": "set",
+      "calc": {
+        "file": "header.csv",
+        "where": [
+          [
+            "dmarc",
+            "eq",
+            "fail"
+          ]
+        ],
+        "agg": "list",
+        "field": "message_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "message_id mana yang SPF-nya pass tetapi DMARC-nya fail?",
+      "type": "set",
+      "calc": {
+        "file": "header.csv",
+        "where": [
+          [
+            "spf",
+            "eq",
+            "pass"
+          ],
+          [
+            "dmarc",
+            "eq",
+            "fail"
+          ]
+        ],
+        "agg": "list",
+        "field": "message_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Akun admin aktif mana yang belum memakai MFA tahan phishing?",
+      "help": "Pada data ini hanya passkey yang termasuk tahan phishing.",
+      "type": "set",
+      "calc": {
+        "file": "akun.csv",
+        "where": [
+          [
+            "jenis",
+            "eq",
+            "admin"
+          ],
+          [
+            "aktif",
+            "eq",
+            "ya"
+          ],
+          [
+            "mfa",
+            "ne",
+            "passkey"
+          ]
+        ],
+        "agg": "list",
+        "field": "akun_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Akun mana yang masih aktif padahal pemiliknya sudah keluar?",
+      "type": "set",
+      "calc": {
+        "file": "akun.csv",
+        "where": [
+          [
+            "aktif",
+            "eq",
+            "ya"
+          ],
+          [
+            "pemilik_status",
+            "eq",
+            "keluar"
+          ]
+        ],
+        "agg": "list",
+        "field": "akun_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Akun aktif mana yang tidak login lebih dari 90 hari sebelum audit?",
+      "type": "set",
+      "calc": {
+        "file": "akun.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "audit_utc",
+            "b": "login_terakhir_utc"
+          }
+        },
+        "where": [
+          [
+            "aktif",
+            "eq",
+            "ya"
+          ],
+          [
+            "d",
+            "gt",
+            7776000
+          ]
+        ],
+        "agg": "list",
+        "field": "akun_id"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "audit_id mana yang tidak mencantumkan nomor perubahan?",
+      "type": "set",
+      "calc": {
+        "file": "perubahan-admin.csv",
+        "where": [
+          [
+            "change_id",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "audit_id"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Baca satu header secara lengkap",
+      "help": "Untuk contoh-surat.eml: domain yang dilihat pengguna, domain yang diperiksa SPF, hasil DMARC, dan arti ketidakcocokannya."
+    },
+    {
+      "id": "p2",
+      "label": "Rekomendasi per pemilik akun",
+      "help": "Akun, bukti, risiko, rekomendasi, dan pertanyaan yang harus dijawab pemilik."
+    },
+    {
+      "id": "p3",
+      "label": "Balasan kepada pengguna yang melapor",
+      "help": "Tenang, tidak menyalahkan, dan berisi langkah berikut.",
+      "maxWords": 90
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

@@ -1,0 +1,2 @@
+pengecualian_id,item_id,alasan,kontrol_pengganti,berlaku_sampai_utc,tinjau_utc
+EX-301,P304,Kios dipakai layanan,Hanya jaringan internal,2026-05-11T00:00:00Z,2026-05-12T00:00:00Z

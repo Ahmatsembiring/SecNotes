@@ -1,0 +1,270 @@
+{
+  "id": "BT-C3",
+  "kind": "lab",
+  "module": "C3",
+  "level": "C",
+  "order": 11,
+  "title": "Lima tiket dan satu analis",
+  "question": "Tiket mana yang dikerjakan lebih dulu, dan apa yang harus diketahui shift berikutnya?",
+  "readMinutes": 12,
+  "practiceMinutes": 70,
+  "tools": [
+    "Tabel di browser"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/03-operasi-soc/c3-antrean-prioritas-dan-serah-terima.md",
+  "files": [
+    {
+      "name": "tiket.csv",
+      "title": "Antrean tiket",
+      "description": "Lima tiket terbuka pada awal shift.",
+      "timeFields": [
+        "dibuat_utc"
+      ],
+      "fields": {
+        "ticket_id": "Nomor tiket.",
+        "dibuat_utc": "Waktu dibuat, UTC.",
+        "asset_id": "Aset terkait.",
+        "ringkasan": "Ringkasan laporan.",
+        "severity": "Keparahan teknis 1 (rendah) sampai 4 (kritis) menurut pembuat tiket.",
+        "confidence": "Keyakinan awal: rendah, sedang, tinggi.",
+        "sla_menit": "Batas tanggapan pertama sejak dibuat, menit.",
+        "status": "Status saat ini."
+      }
+    },
+    {
+      "name": "aset.csv",
+      "title": "Aset terkait",
+      "description": "Kekritisan aset menurut pemilik layanan.",
+      "timeFields": [],
+      "fields": {
+        "asset_id": "ID aset.",
+        "nama": "Nama layanan.",
+        "kekritisan": "1 (rendah) sampai 5 (sangat penting).",
+        "pemilik": "Unit pemilik."
+      }
+    },
+    {
+      "name": "bukti.csv",
+      "title": "Bukti yang sudah terkumpul",
+      "description": "Bukti yang dilampirkan shift sebelumnya.",
+      "timeFields": [
+        "waktu_utc"
+      ],
+      "fields": {
+        "bukti_id": "ID bukti.",
+        "ticket_id": "Tiket terkait.",
+        "waktu_utc": "Waktu kejadian, UTC.",
+        "sumber": "Asal bukti.",
+        "isi": "Isi ringkas."
+      }
+    },
+    {
+      "name": "perubahan.csv",
+      "title": "Kalender perubahan",
+      "description": "Perubahan pada hari yang sama.",
+      "timeFields": [
+        "mulai_utc",
+        "selesai_utc"
+      ],
+      "fields": {
+        "change_id": "Nomor perubahan.",
+        "asset_id": "Aset yang diubah.",
+        "mulai_utc": "Awal jendela, UTC.",
+        "selesai_utc": "Akhir jendela, UTC.",
+        "ringkasan": "Isi perubahan.",
+        "status": "disetujui atau dibatalkan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Urutkan ticket_id menurut skor awal, tertinggi dulu.",
+      "help": "Skor awal = severity × kekritisan aset. Kebijakan latihan ini hanya titik mulai, bukan keputusan akhir.",
+      "type": "order",
+      "calc": {
+        "file": "tiket.csv",
+        "join": {
+          "file": "aset.csv",
+          "on": [
+            "asset_id",
+            "asset_id"
+          ],
+          "prefix": "a_"
+        },
+        "derive": {
+          "skor": {
+            "op": "mul",
+            "a": "severity",
+            "b": "a_kekritisan"
+          },
+          "det": {
+            "op": "mul",
+            "a": "sla_menit",
+            "b": "60"
+          },
+          "batas": {
+            "op": "add",
+            "a": "dibuat_utc",
+            "b": "det"
+          }
+        },
+        "sort": [
+          [
+            "skor",
+            "desc"
+          ],
+          [
+            "batas",
+            "asc"
+          ]
+        ],
+        "agg": "order",
+        "field": "ticket_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Tiket mana yang batas tanggapannya paling dekat?",
+      "type": "text",
+      "calc": {
+        "file": "tiket.csv",
+        "derive": {
+          "det": {
+            "op": "mul",
+            "a": "sla_menit",
+            "b": "60"
+          },
+          "batas": {
+            "op": "add",
+            "a": "dibuat_utc",
+            "b": "det"
+          }
+        },
+        "sort": [
+          [
+            "batas",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "ticket_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Pukul berapa WIB batas tanggapan tiket itu?",
+      "type": "time",
+      "unit": "WIB",
+      "calc": {
+        "file": "tiket.csv",
+        "derive": {
+          "det": {
+            "op": "mul",
+            "a": "sla_menit",
+            "b": "60"
+          },
+          "batas": {
+            "op": "add",
+            "a": "dibuat_utc",
+            "b": "det"
+          },
+          "w": {
+            "op": "wib",
+            "a": "batas"
+          }
+        },
+        "sort": [
+          [
+            "batas",
+            "asc"
+          ]
+        ],
+        "agg": "first",
+        "field": "w"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Tiket mana yang aset dan waktunya cocok dengan perubahan disetujui?",
+      "type": "set",
+      "calc": {
+        "file": "tiket.csv",
+        "join": {
+          "file": "perubahan.csv",
+          "on": [
+            "asset_id",
+            "asset_id"
+          ],
+          "prefix": "c_"
+        },
+        "where": [
+          [
+            "c_status",
+            "eq",
+            "disetujui"
+          ],
+          [
+            "dibuat_utc",
+            "gtfield",
+            "c_mulai_utc"
+          ],
+          [
+            "dibuat_utc",
+            "ltfield",
+            "c_selesai_utc"
+          ]
+        ],
+        "agg": "list",
+        "field": "ticket_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Tiket mana yang belum memiliki bukti sama sekali?",
+      "type": "set",
+      "calc": {
+        "file": "tiket.csv",
+        "where": [
+          [
+            "ticket_id",
+            "notinfile",
+            [
+              "bukti.csv",
+              "ticket_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "ticket_id"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Urutan kerja Anda",
+      "help": "Boleh berbeda dari skor awal. Jelaskan setiap perubahan dengan bukti, dampak, SLA, atau keyakinan."
+    },
+    {
+      "id": "p2",
+      "label": "Tiket yang dieskalasi",
+      "help": "Kepada siapa, dengan bukti apa, dan keputusan apa yang diminta?"
+    },
+    {
+      "id": "p3",
+      "label": "Catatan serah terima",
+      "help": "Status, bukti yang sudah diperiksa, langkah berikut, pemilik, dan tenggat untuk tiap tiket yang belum selesai.",
+      "maxWords": 200
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

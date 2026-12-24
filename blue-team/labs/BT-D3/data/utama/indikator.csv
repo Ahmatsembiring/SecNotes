@@ -1,0 +1,4 @@
+indikator_id,domain,valid_from,valid_until,keyakinan,catatan
+IOC-D101,pembaruan-cepat.example,2026-05-11T00:00:00Z,2026-05-17T00:00:00Z,sedang,dipakai sebagai alamat unduhan palsu
+IOC-D102,statistik-web.example,2026-03-12T00:00:00Z,2026-04-21T00:00:00Z,rendah,"pernah disalahgunakan, sudah dibersihkan pemiliknya"
+IOC-D103,berkas-bersama.example,2026-05-13T00:00:00Z,2026-05-20T00:00:00Z,rendah,layanan berbagi berkas umum

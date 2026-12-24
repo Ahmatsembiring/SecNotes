@@ -1,0 +1,17 @@
+item_id,host,os,kategori,nama,nilai,acuan,tiket_perubahan
+I01,WS-LAB-07,Windows 11,akun,lab.admin,aktif,aktif,
+I02,WS-LAB-07,Windows 11,akun,Guest,aktif,nonaktif,
+I03,WS-LAB-07,Windows 11,grup,Administrators,lab.admin;mhs.praktik,lab.admin,
+I04,WS-LAB-07,Windows 11,layanan,EventLog,berjalan,berjalan,
+I05,WS-LAB-07,Windows 11,layanan,WinDefend,berjalan,berjalan,
+I06,WS-LAB-07,Windows 11,port,3389/tcp,tertutup,tertutup,
+I07,WS-LAB-07,Windows 11,waktu,selisih_detik,2,0-5,
+I08,SRV-WEB-01,Ubuntu 24.04,akun,root,login SSH ditolak,login SSH ditolak,
+I09,SRV-WEB-01,Ubuntu 24.04,akun,deploy,aktif,aktif,
+I10,SRV-WEB-01,Ubuntu 24.04,grup,sudo,ops.sari;deploy,ops.sari,CHG-0512
+I11,SRV-WEB-01,Ubuntu 24.04,layanan,nginx,berjalan,berjalan,
+I12,SRV-WEB-01,Ubuntu 24.04,layanan,rsyslog,berhenti,berjalan,
+I13,SRV-WEB-01,Ubuntu 24.04,port,443/tcp,terbuka,terbuka,
+I14,SRV-WEB-01,Ubuntu 24.04,port,8080/tcp,terbuka,,
+I15,SRV-WEB-01,Ubuntu 24.04,izin,/etc/portal/app.conf,0644,0640,
+I16,SRV-WEB-01,Ubuntu 24.04,waktu,selisih_detik,184,0-5,

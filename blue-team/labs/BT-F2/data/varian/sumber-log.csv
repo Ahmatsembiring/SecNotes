@@ -1,0 +1,5 @@
+sumber,menjawab,dikumpulkan,retensi_hari
+Audit API cluster,Siapa mengubah deployment,ya,14
+Log aplikasi,Permintaan dan kesalahan,ya,30
+Riwayat CI/CD,Asal image,tidak,
+Log registry,Penarikan image,ya,30

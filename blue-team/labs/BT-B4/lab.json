@@ -1,0 +1,207 @@
+{
+  "id": "BT-B4",
+  "kind": "lab",
+  "module": "B4",
+  "level": "B",
+  "order": 8,
+  "title": "Satu transaksi, tiga sumber log",
+  "question": "Di lapisan mana transaksi mahasiswa gagal, dan data apa yang seharusnya tidak pernah masuk log?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "Tabel di browser",
+    "Python"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/02-telemetri/b4-observabilitas-web-api-android.md",
+  "files": [
+    {
+      "name": "client.jsonl",
+      "title": "Log aplikasi Android",
+      "description": "Log yang dikirim aplikasi saat pengguna menyetujui pengiriman diagnosis.",
+      "timeFields": [
+        "waktu_perangkat"
+      ],
+      "fields": {
+        "waktu_perangkat": "Waktu menurut jam ponsel, offset +07:00. Bisa meleset.",
+        "request_id": "ID yang dibuat aplikasi dan diteruskan ke server.",
+        "layar": "Layar asal.",
+        "hasil": "sukses, gagal, atau timeout.",
+        "detail": "Pesan tambahan dari aplikasi."
+      }
+    },
+    {
+      "name": "gateway.jsonl",
+      "title": "Log API gateway",
+      "description": "Satu baris per permintaan yang sampai ke gateway.",
+      "timeFields": [
+        "time"
+      ],
+      "fields": {
+        "time": "Waktu gateway, UTC.",
+        "request_id": "ID permintaan dari klien.",
+        "method": "Metode HTTP.",
+        "path": "Path permintaan.",
+        "status": "Status yang dikembalikan ke klien.",
+        "upstream_ms": "Lama menunggu backend, milidetik. Kosong bila backend tidak dihubungi."
+      }
+    },
+    {
+      "name": "backend.jsonl",
+      "title": "Log backend akademik",
+      "description": "Satu baris per permintaan yang diproses backend.",
+      "timeFields": [
+        "ts"
+      ],
+      "fields": {
+        "ts": "Waktu backend, UTC.",
+        "request_id": "ID permintaan yang diteruskan gateway.",
+        "operasi": "Nama operasi.",
+        "hasil": "ok atau error.",
+        "kode_error": "Kode internal bila gagal.",
+        "user_ref": "Referensi pengguna yang disamarkan (HMAC, dipotong)."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "request_id mana yang tidak pernah sampai ke gateway?",
+      "type": "set",
+      "calc": {
+        "file": "client.jsonl",
+        "where": [
+          [
+            "request_id",
+            "notinfile",
+            [
+              "gateway.jsonl",
+              "request_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "request_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "request_id mana yang sampai ke gateway tetapi tidak ke backend?",
+      "type": "set",
+      "calc": {
+        "file": "gateway.jsonl",
+        "where": [
+          [
+            "request_id",
+            "notinfile",
+            [
+              "backend.jsonl",
+              "request_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "request_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "request_id mana yang gagal di backend?",
+      "type": "set",
+      "calc": {
+        "file": "backend.jsonl",
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "error"
+          ]
+        ],
+        "agg": "list",
+        "field": "request_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa detik jam ponsel berbeda dari jam gateway?",
+      "help": "Waktu ponsel dikurangi waktu gateway untuk request_id yang sama, dibulatkan ke detik. Tulis tanda minus bila ponsel tertinggal.",
+      "type": "number",
+      "unit": "detik",
+      "tolerance": 1,
+      "calc": {
+        "file": "client.jsonl",
+        "join": {
+          "file": "gateway.jsonl",
+          "on": [
+            "request_id",
+            "request_id"
+          ],
+          "prefix": "g_"
+        },
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "waktu_perangkat",
+            "b": "g_time"
+          }
+        },
+        "agg": "median",
+        "field": "d",
+        "round": 0
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa baris log klien memuat data yang tidak boleh dicatat?",
+      "type": "number",
+      "unit": "baris",
+      "calc": {
+        "file": "client.jsonl",
+        "where": [
+          [
+            "detail",
+            "contains",
+            "Bearer"
+          ]
+        ],
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa median waktu tunggu backend menurut gateway?",
+      "type": "number",
+      "unit": "ms",
+      "calc": {
+        "file": "gateway.jsonl",
+        "agg": "median",
+        "field": "upstream_ms"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Lacak satu transaksi gagal",
+      "help": "Pilih satu request_id dari t3. Tulis jejaknya di tiga sumber dengan satu zona waktu."
+    },
+    {
+      "id": "p2",
+      "label": "Versi log yang disamarkan",
+      "help": "Tulis ulang satu baris yang bocor sehingga tetap berguna tanpa rahasia."
+    },
+    {
+      "id": "p3",
+      "label": "Langkah setelah menemukan token di log",
+      "help": "Siapa yang dihubungi dan apa urutannya? Ingat batas kewenangan."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

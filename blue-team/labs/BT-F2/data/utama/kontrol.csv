@@ -1,0 +1,11 @@
+cek_id,workload,kontrol,nilai,harapan,hasil
+K101,portal,runAsNonRoot,true,true,terpenuhi
+K102,portal,image,tag,digest,belum
+K103,portal,limits,ada,ada,terpenuhi
+K104,portal,secret,secretRef,secretRef,terpenuhi
+K105,portal,allowPrivilegeEscalation,,false,belum
+K106,api-akademik,runAsNonRoot,,true,belum
+K107,api-akademik,image,digest,digest,terpenuhi
+K108,api-akademik,limits,ada,ada,terpenuhi
+K109,api-akademik,secret,nilai langsung,secretRef,belum
+K110,api-akademik,allowPrivilegeEscalation,false,false,terpenuhi

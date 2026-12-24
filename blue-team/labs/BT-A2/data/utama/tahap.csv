@@ -1,0 +1,5 @@
+langkah,lapisan,kegiatan,mulai_ms,selesai_ms,alamat_tujuan
+1,DNS,Menanyakan alamat portal.arunika.example,0,24,10.20.0.53:53
+2,TCP,"Membuka koneksi (SYN, SYN-ACK, ACK)",24,46,203.0.113.20:443
+3,TLS,Handshake dan verifikasi sertifikat,46,91,203.0.113.20:443
+4,HTTP,Permintaan GET sampai respons selesai,91,312,203.0.113.20:443

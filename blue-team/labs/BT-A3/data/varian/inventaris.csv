@@ -1,0 +1,12 @@
+item_id,host,os,kategori,nama,nilai,acuan,tiket_perubahan
+I21,WS-LAB-09,Windows 11,akun,lab.admin,aktif,aktif,
+I22,WS-LAB-09,Windows 11,grup,Administrators,lab.admin,lab.admin,
+I23,WS-LAB-09,Windows 11,layanan,EventLog,berjalan,berjalan,
+I24,WS-LAB-09,Windows 11,layanan,WinDefend,berhenti,berjalan,CHG-0518
+I25,WS-LAB-09,Windows 11,port,445/tcp,terbuka,,
+I26,SRV-API-02,Ubuntu 24.04,akun,tamu.vendor,aktif,nonaktif,
+I27,SRV-API-02,Ubuntu 24.04,grup,sudo,ops.sari,ops.sari,
+I28,SRV-API-02,Ubuntu 24.04,layanan,api-akademik,berjalan,berjalan,
+I29,SRV-API-02,Ubuntu 24.04,izin,/etc/api/kunci.pem,0600,0600,
+I30,SRV-API-02,Ubuntu 24.04,port,9100/tcp,terbuka,terbuka,
+I31,SRV-API-02,Ubuntu 24.04,izin,/var/log/api,0777,0750,

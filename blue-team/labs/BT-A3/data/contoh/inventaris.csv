@@ -1,0 +1,6 @@
+item_id,host,os,kategori,nama,nilai,acuan,tiket_perubahan
+I41,WS-LAB-01,Windows 11,akun,Guest,nonaktif,nonaktif,
+I42,WS-LAB-01,Windows 11,layanan,EventLog,berjalan,berjalan,
+I43,SRV-WEB-09,Ubuntu 24.04,layanan,nginx,berhenti,berjalan,CHG-0501
+I44,SRV-WEB-09,Ubuntu 24.04,izin,/etc/portal/app.conf,0666,0640,
+I45,SRV-WEB-09,Ubuntu 24.04,port,8081/tcp,terbuka,,

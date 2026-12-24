@@ -1,0 +1,6 @@
+ticket_id,dibuat_utc,asset_id,ringkasan,severity,confidence,sla_menit,status
+T-301,2026-05-19T23:10:00Z,AST-01,Portal lambat dan sebagian 503,3,tinggi,60,terbuka
+T-302,2026-05-19T23:25:00Z,AST-05,Penambahan akun ke grup administrator direktori,4,sedang,40,terbuka
+T-303,2026-05-19T22:30:00Z,AST-09,Situs berita menampilkan gambar rusak,2,tinggi,480,terbuka
+T-304,2026-05-19T23:40:00Z,AST-06,Lonjakan unduhan dari penyimpanan cloud,3,rendah,120,terbuka
+T-305,2026-05-19T23:50:00Z,AST-04,Pengguna melaporkan email mencurigakan,2,sedang,120,terbuka

@@ -1,0 +1,252 @@
+{
+  "id": "PRO-1",
+  "kind": "proyek",
+  "level": "Akhir",
+  "order": 101,
+  "title": "Shift pertama SOC",
+  "question": "Dari lima tiket dan satu laporan pengguna, apa yang dikerjakan, dieskalasi, dan diserahkan?",
+  "readMinutes": 20,
+  "practiceMinutes": 180,
+  "tools": [
+    "Tabel di browser",
+    "Editor Markdown"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "B1",
+    "B2",
+    "B3",
+    "B4",
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+  ],
+  "article": "blue-team/10-proyek-akhir/pro-1-shift-pertama.md",
+  "files": [
+    {
+      "name": "laporan-pengguna.txt",
+      "title": "Laporan pengguna",
+      "description": "Pesan asli dari pusat bantuan, nama sudah diganti kode.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "tiket.csv",
+      "title": "Antrean tiket",
+      "description": "Lima tiket terbuka.",
+      "timeFields": [
+        "dibuat_utc"
+      ],
+      "fields": {
+        "ticket_id": "Nomor tiket.",
+        "dibuat_utc": "Waktu dibuat, UTC.",
+        "asset_id": "Aset terkait.",
+        "ringkasan": "Ringkasan.",
+        "severity": "1–4.",
+        "confidence": "rendah, sedang, tinggi.",
+        "sla_menit": "Batas tanggapan pertama, menit."
+      }
+    },
+    {
+      "name": "bukti.csv",
+      "title": "Kumpulan bukti",
+      "description": "Bukti mentah dari beberapa sumber. Ada pengiriman ganda.",
+      "timeFields": [
+        "waktu_utc"
+      ],
+      "fields": {
+        "bukti_id": "ID bukti. Pengiriman ganda memakai ID sama.",
+        "ticket_id": "Tiket yang diduga terkait. Kosong bila belum dikaitkan.",
+        "waktu_utc": "Waktu kejadian, UTC.",
+        "sumber": "Asal bukti.",
+        "asset_id": "Aset.",
+        "isi": "Isi ringkas."
+      }
+    },
+    {
+      "name": "aset.csv",
+      "title": "Aset",
+      "description": "Kekritisan dan pemilik.",
+      "timeFields": [],
+      "fields": {
+        "asset_id": "ID aset.",
+        "nama": "Nama.",
+        "kekritisan": "1–5.",
+        "pemilik": "Unit pemilik."
+      }
+    },
+    {
+      "name": "perubahan.csv",
+      "title": "Kalender perubahan",
+      "description": "Perubahan hari itu.",
+      "timeFields": [
+        "mulai_utc",
+        "selesai_utc"
+      ],
+      "fields": {
+        "change_id": "Nomor.",
+        "asset_id": "Aset.",
+        "mulai_utc": "Awal, UTC.",
+        "selesai_utc": "Akhir, UTC.",
+        "ringkasan": "Isi.",
+        "status": "disetujui atau ditolak."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Urutkan ticket_id dari batas tanggapan paling dekat.",
+      "type": "order",
+      "calc": {
+        "file": "tiket.csv",
+        "derive": {
+          "det": {
+            "op": "mul",
+            "a": "sla_menit",
+            "b": "60"
+          },
+          "batas": {
+            "op": "add",
+            "a": "dibuat_utc",
+            "b": "det"
+          }
+        },
+        "sort": [
+          [
+            "batas",
+            "asc"
+          ],
+          [
+            "severity",
+            "desc"
+          ]
+        ],
+        "agg": "order",
+        "field": "ticket_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Tiket mana yang aset dan waktunya cocok dengan perubahan disetujui?",
+      "type": "set",
+      "calc": {
+        "file": "tiket.csv",
+        "join": {
+          "file": "perubahan.csv",
+          "on": [
+            "asset_id",
+            "asset_id"
+          ],
+          "prefix": "c_"
+        },
+        "where": [
+          [
+            "c_status",
+            "eq",
+            "disetujui"
+          ],
+          [
+            "dibuat_utc",
+            "gtfield",
+            "c_mulai_utc"
+          ],
+          [
+            "dibuat_utc",
+            "ltfield",
+            "c_selesai_utc"
+          ]
+        ],
+        "agg": "list",
+        "field": "ticket_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa bukti unik yang tersedia?",
+      "type": "number",
+      "unit": "bukti",
+      "calc": {
+        "file": "bukti.csv",
+        "agg": "distinct",
+        "field": "bukti_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Tiket mana yang belum memiliki bukti terkait?",
+      "type": "set",
+      "calc": {
+        "file": "tiket.csv",
+        "where": [
+          [
+            "ticket_id",
+            "notinfile",
+            [
+              "bukti.csv",
+              "ticket_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "ticket_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa bukti yang belum dikaitkan dengan tiket mana pun?",
+      "type": "number",
+      "unit": "bukti",
+      "calc": {
+        "file": "bukti.csv",
+        "dedupe": "bukti_id",
+        "where": [
+          [
+            "ticket_id",
+            "empty"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Urutan kerja dan alasan",
+      "help": "Untuk kelima tiket. Sebutkan bukti yang mengubah urutan dari skor awal."
+    },
+    {
+      "id": "p2",
+      "label": "Tiket triase untuk kasus teratas",
+      "help": "Pakai templat tiket triase."
+    },
+    {
+      "id": "p3",
+      "label": "Hubungan laporan pengguna dengan tiket",
+      "help": "Mana yang terhubung, mana yang kebetulan, dan bukti pembedanya?"
+    },
+    {
+      "id": "p4",
+      "label": "Balasan kepada pelapor",
+      "maxWords": 90
+    },
+    {
+      "id": "p5",
+      "label": "Catatan pergantian shift",
+      "help": "Semua kasus belum selesai: status, bukti, langkah berikut, pemilik, tenggat."
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Belum pernah dinilai oleh peninjau manusia."
+}

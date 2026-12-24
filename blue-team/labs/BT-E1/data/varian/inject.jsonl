@@ -1,0 +1,7 @@
+{"inject_id":"I201","waktu_utc":"2026-05-30T06:00:00Z","dari":"Pemantau sumber log","jenis":"laporan","status":"terverifikasi","layanan":"direktori","isi":"Log direktori berhenti masuk."}
+{"inject_id":"I202","waktu_utc":"2026-05-30T06:14:00Z","dari":"Pusat bantuan","jenis":"laporan","status":"belum diverifikasi","layanan":"email","isi":"Beberapa staf keluar otomatis dari email."}
+{"inject_id":"I203","waktu_utc":"2026-05-30T06:26:00Z","dari":"Unit TI Infrastruktur","jenis":"bukti","status":"terverifikasi","layanan":"direktori","isi":"Dua akun administrator direset tanpa nomor perubahan."}
+{"inject_id":"I204","waktu_utc":"2026-05-30T06:33:00Z","dari":"Koordinator insiden","jenis":"keputusan","status":"terverifikasi","layanan":"","isi":"Insiden dinyatakan, tingkat tinggi."}
+{"inject_id":"I205","waktu_utc":"2026-05-30T06:47:00Z","dari":"Pengguna anonim","jenis":"laporan","status":"belum diverifikasi","layanan":"portal","isi":"Portal katanya juga terkena."}
+{"inject_id":"I206","waktu_utc":"2026-05-30T06:58:00Z","dari":"Pemilik layanan","jenis":"keputusan","status":"terverifikasi","layanan":"direktori","isi":"Dua akun administrator dinonaktifkan dan sesi dicabut."}
+{"inject_id":"I207","waktu_utc":"2026-05-30T07:35:00Z","dari":"Unit TI Infrastruktur","jenis":"bukti","status":"terverifikasi","layanan":"email","isi":"Sesi email keluar akibat pencabutan token terjadwal."}

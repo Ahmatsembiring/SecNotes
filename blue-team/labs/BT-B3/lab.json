@@ -1,0 +1,210 @@
+{
+  "id": "BT-B3",
+  "kind": "lab",
+  "module": "B3",
+  "level": "B",
+  "order": 7,
+  "title": "Mencocokkan koneksi dengan log aplikasi",
+  "question": "Permintaan mana yang terlihat di jaringan dan di aplikasi, dan mengapa ada yang hanya muncul di satu sisi?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "Tabel di browser",
+    "Wireshark (opsional)"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "opsional",
+  "prerequisites": [],
+  "article": "blue-team/02-telemetri/b3-jaringan-wireshark-dan-zeek.md",
+  "files": [
+    {
+      "name": "rekaman.pcap",
+      "title": "Rekaman paket sintetis",
+      "description": "PCAP yang dibentuk program untuk lab ini. Bukan hasil tangkapan. Isi TLS diganti byte dummy sehingga tidak dapat didekripsi.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "conn.jsonl",
+      "title": "Ringkasan koneksi bergaya Zeek",
+      "description": "Nama field mengikuti conn.log Zeek, ditambah server_name yang di Zeek berada pada ssl.log. Dibuat dari model yang sama dengan PCAP, bukan oleh Zeek.",
+      "timeFields": [
+        "ts"
+      ],
+      "fields": {
+        "ts": "Waktu awal koneksi, detik epoch UTC.",
+        "uid": "ID unik koneksi.",
+        "id.orig_h": "IP pemulai koneksi.",
+        "id.orig_p": "Port pemulai. Unik per koneksi pada data ini.",
+        "id.resp_h": "IP tujuan.",
+        "id.resp_p": "Port tujuan.",
+        "proto": "Protokol transport.",
+        "service": "Protokol aplikasi yang dikenali.",
+        "duration": "Lama koneksi, detik.",
+        "orig_bytes": "Byte payload dari pemulai.",
+        "resp_bytes": "Byte payload dari tujuan.",
+        "conn_state": "SF: selesai normal. S0: percobaan tanpa balasan. RSTR: tujuan mengirim RST.",
+        "server_name": "SNI dari TLS ClientHello (tambahan)."
+      }
+    },
+    {
+      "name": "dns.jsonl",
+      "title": "Ringkasan DNS bergaya Zeek",
+      "description": "Pertanyaan DNS dalam rentang yang sama.",
+      "timeFields": [
+        "ts"
+      ],
+      "fields": {
+        "ts": "Waktu pertanyaan, detik epoch UTC.",
+        "uid": "ID koneksi DNS.",
+        "id.orig_h": "IP penanya.",
+        "id.orig_p": "Port penanya.",
+        "id.resp_h": "IP resolver.",
+        "id.resp_p": "Port resolver.",
+        "proto": "Protokol transport.",
+        "query": "Nama yang ditanyakan.",
+        "qtype_name": "Jenis catatan.",
+        "rcode_name": "NOERROR atau NXDOMAIN.",
+        "answers": "Alamat jawaban."
+      }
+    },
+    {
+      "name": "aplikasi.csv",
+      "title": "Log akses aplikasi",
+      "description": "Log portal pada rentang yang sama, waktu WIB dengan offset.",
+      "timeFields": [
+        "waktu"
+      ],
+      "fields": {
+        "waktu": "Waktu permintaan, ISO 8601 dengan offset +07:00.",
+        "request_id": "ID permintaan.",
+        "client_ip": "IP klien menurut portal.",
+        "client_port": "Port klien menurut portal.",
+        "path": "Path tujuan.",
+        "status": "Status code.",
+        "bytes": "Ukuran isi respons."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Berapa koneksi TCP dalam conn.jsonl?",
+      "type": "number",
+      "unit": "koneksi",
+      "calc": {
+        "file": "conn.jsonl",
+        "agg": "count"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "uid koneksi mana yang tidak pernah dibalas (S0)?",
+      "type": "set",
+      "calc": {
+        "file": "conn.jsonl",
+        "where": [
+          [
+            "conn_state",
+            "eq",
+            "S0"
+          ]
+        ],
+        "agg": "list",
+        "field": "uid"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Nama apa saja yang dijawab NXDOMAIN?",
+      "type": "set",
+      "calc": {
+        "file": "dns.jsonl",
+        "where": [
+          [
+            "rcode_name",
+            "eq",
+            "NXDOMAIN"
+          ]
+        ],
+        "agg": "list",
+        "field": "query"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "request_id mana yang tidak memiliki koneksi pasangan pada conn.jsonl?",
+      "help": "Cocokkan client_port dengan id.orig_p.",
+      "type": "set",
+      "calc": {
+        "file": "aplikasi.csv",
+        "where": [
+          [
+            "client_port",
+            "notinfile",
+            [
+              "conn.jsonl",
+              "id.orig_p"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "request_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Koneksi mana (uid) yang tidak memiliki catatan di log aplikasi?",
+      "type": "set",
+      "calc": {
+        "file": "conn.jsonl",
+        "where": [
+          [
+            "id.orig_p",
+            "notinfile",
+            [
+              "aplikasi.csv",
+              "client_port"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "uid"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa total byte payload dari server (resp_bytes) pada semua koneksi?",
+      "type": "number",
+      "unit": "byte",
+      "calc": {
+        "file": "conn.jsonl",
+        "agg": "sum",
+        "field": "resp_bytes"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Tabel korelasi",
+      "help": "uid ↔ request_id beserta waktu UTC dan WIB. Tandai yang tidak berpasangan."
+    },
+    {
+      "id": "p2",
+      "label": "Mengapa ada yang hanya muncul di satu sisi?",
+      "help": "Ajukan penjelasan untuk tiap arah."
+    },
+    {
+      "id": "p3",
+      "label": "Batas metadata TLS",
+      "help": "Apa yang dapat dan tidak dapat Anda katakan tentang isi permintaan dari rekaman ini?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. rekaman.pcap dibuka dan diperiksa dengan TShark 4.6.9."
+}

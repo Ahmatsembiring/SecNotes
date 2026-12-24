@@ -1,0 +1,25 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "arunika-latihan"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "berita/pustaka-teks@5",
+      "name": "pustaka-teks",
+      "version": "5"
+    },
+    {
+      "type": "library",
+      "bom-ref": "berita/pustaka-log@70",
+      "name": "pustaka-log",
+      "version": "70"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+alert_id,time_utc,host,judul,tujuan,tingkat
+NDR301,2026-05-07T11:01:35Z,CCTV-02,Koneksi ke luar jam kerja,10.20.0.90,rendah

@@ -1,0 +1,6 @@
+{"inject_id":"S401","waktu_utc":"2026-06-24T01:00:00Z","dari":"Analis SOC","isi":"Akun administrator login dari perangkat baru pukul 07.40 WIB.","keputusan_diminta":"Verifikasi dulu atau nyatakan insiden?"}
+{"inject_id":"S402","waktu_utc":"2026-06-24T01:12:00Z","dari":"Pemilik akun","isi":"Saya sedang di pesawat dan tidak login.","keputusan_diminta":"Tingkat insiden dan tindakan pertama?"}
+{"inject_id":"S403","waktu_utc":"2026-06-24T01:20:00Z","dari":"Bagian Akademik","isi":"Hari ini batas akhir pengisian nilai. Mohon jangan mematikan direktori.","keputusan_diminta":"Tindakan yang membatasi dampak tanpa menghentikan layanan?"}
+{"inject_id":"S404","waktu_utc":"2026-06-24T01:35:00Z","dari":"Penyelidik","isi":"Akun itu membuat dua akun layanan baru dan mengunduh daftar pengguna.","keputusan_diminta":""}
+{"inject_id":"S405","waktu_utc":"2026-06-24T01:50:00Z","dari":"Wartawan kampus","isi":"Benarkah data mahasiswa bocor?","keputusan_diminta":"Apa yang boleh disampaikan, dan oleh siapa?"}
+{"inject_id":"S406","waktu_utc":"2026-06-24T02:30:00Z","dari":"Penyelidik","isi":"Log portal sebelum 07.00 tidak tersedia karena kolektor mati.","keputusan_diminta":"Bagaimana menyatakan cakupan yang tidak diketahui?"}

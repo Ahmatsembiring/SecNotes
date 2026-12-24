@@ -1,0 +1,5 @@
+sumber_daya,akun,jenis,publik,terenkripsi,klasifikasi,pemilik
+kunci-krs,222222222222,kunci,tidak,ya,rahasia,Bagian Akademik
+foto-acara,111111111111,bucket,ya,tidak,publik,Humas
+cadangan-db,222222222222,bucket,tidak,tidak,rahasia,
+db-perpus,111111111111,database,ya,ya,internal,Perpustakaan

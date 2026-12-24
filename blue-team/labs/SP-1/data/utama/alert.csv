@@ -1,0 +1,65 @@
+alert_id,dibuat_utc,ditanggapi_utc,aturan,entitas,severity,status,alasan_tutup,sla_menit
+J1001,2026-06-11T01:14:09Z,2026-06-11T02:14:31Z,akses-lintas-akun,SRV-LOG-01,3,ditutup,perubahan terjadwal,60
+J1002,2026-06-11T01:20:07Z,2026-06-11T02:26:38Z,proses-jarang,u_201,1,ditutup,aktivitas dikonfirmasi pemilik,480
+J1003,2026-06-11T01:20:59Z,2026-06-11T01:34:18Z,rasio-5xx,SRV-API-02,4,ditutup,positif palsu: pola dikenal,15
+J1004,2026-06-11T01:21:06Z,2026-06-11T01:54:38Z,domain-jarang,PC-HUMAS-2,3,ditutup,,60
+J1005,2026-06-11T01:29:58Z,,login-gagal,SRV-API-02,4,terbuka,,15
+J1006,2026-06-11T01:32:17Z,2026-06-11T02:38:49Z,proses-jarang,WS-LAB-01,3,terbuka,,60
+J1007,2026-06-11T01:45:39Z,2026-06-11T03:39:18Z,login-gagal,u_340,1,eskalasi,,480
+J1008,2026-06-11T01:54:27Z,2026-06-11T03:01:26Z,berkas-berubah,a_612,3,ditutup,aktivitas dikonfirmasi pemilik,60
+J1009,2026-06-11T02:14:22Z,2026-06-11T02:47:05Z,login-gagal,PC-TU-3,3,ditutup,sudah masuk kasus lain,60
+J1010,2026-06-11T02:16:47Z,2026-06-11T02:26:50Z,proses-jarang,SRV-API-02,4,eskalasi,,15
+J1011,2026-06-11T02:19:47Z,2026-06-11T10:06:08Z,akses-lintas-akun,SRV-API-02,1,ditutup,perubahan terjadwal,480
+J1012,2026-06-11T02:26:36Z,2026-06-11T09:25:44Z,rasio-5xx,PC-TU-3,1,ditutup,,480
+J1013,2026-06-11T02:32:31Z,2026-06-11T02:39:06Z,domain-jarang,SRV-API-02,3,ditutup,sudah masuk kasus lain,60
+J1014,2026-06-11T02:33:18Z,2026-06-11T03:42:08Z,berkas-berubah,u_340,2,ditutup,positif palsu: pola dikenal,240
+J1015,2026-06-11T02:36:24Z,,berkas-berubah,a_612,4,terbuka,,15
+J1016,2026-06-11T02:37:18Z,2026-06-11T06:50:15Z,login-gagal,a_612,1,ditutup,aktivitas dikonfirmasi pemilik,480
+J1017,2026-06-11T02:38:42Z,2026-06-11T06:51:14Z,login-gagal,PC-TU-3,2,ditutup,positif palsu: pola dikenal,240
+J1018,2026-06-11T02:40:23Z,,rasio-5xx,SRV-API-02,4,terbuka,,15
+J1019,2026-06-11T02:46:27Z,2026-06-11T03:03:50Z,akses-lintas-akun,a_612,3,eskalasi,,60
+J1020,2026-06-11T02:53:13Z,2026-06-11T11:42:09Z,akses-lintas-akun,SRV-API-02,1,ditutup,,480
+J1021,2026-06-11T02:53:39Z,,akses-lintas-akun,SRV-API-02,2,terbuka,,240
+J1022,2026-06-11T03:03:55Z,2026-06-11T05:30:32Z,domain-jarang,a_612,2,ditutup,sudah masuk kasus lain,240
+J1023,2026-06-11T03:27:12Z,2026-06-11T03:39:10Z,domain-jarang,SRV-API-02,4,ditutup,sudah masuk kasus lain,15
+J1024,2026-06-11T03:28:44Z,2026-06-11T05:50:20Z,proses-jarang,PC-TU-3,2,ditutup,,240
+J1025,2026-06-11T03:39:53Z,,rasio-5xx,SRV-API-02,2,terbuka,,240
+J1026,2026-06-11T03:47:24Z,2026-06-11T07:10:36Z,akses-lintas-akun,SRV-API-02,1,ditutup,perubahan terjadwal,480
+J1027,2026-06-11T03:49:54Z,2026-06-11T05:01:48Z,berkas-berubah,PC-HUMAS-2,3,ditutup,perubahan terjadwal,60
+J1028,2026-06-11T03:50:49Z,2026-06-11T13:15:58Z,berkas-berubah,SRV-LOG-01,1,ditutup,sudah masuk kasus lain,480
+J1029,2026-06-11T03:55:23Z,,domain-jarang,SRV-LOG-01,1,terbuka,,480
+J1030,2026-06-11T04:05:04Z,2026-06-11T05:15:05Z,proses-jarang,PC-TU-3,2,ditutup,sudah masuk kasus lain,240
+J1031,2026-06-11T04:05:10Z,2026-06-11T06:04:06Z,akses-lintas-akun,SRV-API-02,2,ditutup,perubahan terjadwal,240
+J1032,2026-06-11T04:07:51Z,2026-06-11T07:52:06Z,akses-lintas-akun,a_612,1,ditutup,sudah masuk kasus lain,480
+J1033,2026-06-11T04:12:08Z,,login-gagal,SRV-API-02,4,terbuka,,15
+J1034,2026-06-11T04:16:39Z,2026-06-11T07:39:56Z,rasio-5xx,a_612,1,terbuka,,480
+J1035,2026-06-11T04:29:16Z,2026-06-11T04:36:33Z,rasio-5xx,PC-TU-3,3,eskalasi,,60
+J1036,2026-06-11T04:40:18Z,,akses-lintas-akun,SRV-API-02,2,terbuka,,240
+J1037,2026-06-11T04:57:05Z,2026-06-11T05:12:53Z,domain-jarang,SRV-API-02,3,eskalasi,,60
+J1038,2026-06-11T05:00:44Z,2026-06-11T10:13:59Z,berkas-berubah,a_612,1,ditutup,perubahan terjadwal,480
+J1039,2026-06-11T05:04:01Z,2026-06-11T05:16:03Z,rasio-5xx,u_340,3,ditutup,positif palsu: pola dikenal,60
+J1040,2026-06-11T05:04:26Z,2026-06-11T05:18:24Z,login-gagal,a_612,4,eskalasi,,15
+J1041,2026-06-11T05:06:41Z,2026-06-11T13:20:33Z,proses-jarang,u_201,1,ditutup,sudah masuk kasus lain,480
+J1042,2026-06-11T05:20:39Z,2026-06-11T08:30:27Z,berkas-berubah,a_612,1,ditutup,positif palsu: pola dikenal,480
+J1043,2026-06-11T05:23:02Z,2026-06-11T10:10:25Z,akses-lintas-akun,u_377,2,ditutup,,240
+J1044,2026-06-11T05:41:45Z,2026-06-11T06:12:07Z,login-gagal,SRV-API-02,2,eskalasi,,240
+J1045,2026-06-11T05:53:03Z,2026-06-11T06:00:58Z,domain-jarang,a_612,4,ditutup,perubahan terjadwal,15
+J1046,2026-06-11T05:55:49Z,2026-06-11T08:35:17Z,login-gagal,SRV-LOG-01,2,eskalasi,,240
+J1047,2026-06-11T05:58:31Z,2026-06-11T08:52:30Z,rasio-5xx,SRV-API-02,1,ditutup,sudah masuk kasus lain,480
+J1048,2026-06-11T06:02:24Z,2026-06-11T06:13:23Z,rasio-5xx,a_612,4,ditutup,sudah masuk kasus lain,15
+J1049,2026-06-11T06:12:25Z,2026-06-11T09:38:22Z,akses-lintas-akun,WS-LAB-01,1,eskalasi,,480
+J1050,2026-06-11T06:35:24Z,2026-06-11T15:08:52Z,login-gagal,a_612,1,ditutup,positif palsu: pola dikenal,480
+J1051,2026-06-11T06:57:47Z,,berkas-berubah,u_340,1,terbuka,,480
+J1052,2026-06-11T06:59:16Z,,proses-jarang,WS-LAB-01,3,terbuka,,60
+J1053,2026-06-11T07:00:20Z,2026-06-11T08:00:13Z,domain-jarang,u_377,3,ditutup,positif palsu: pola dikenal,60
+J1054,2026-06-11T07:01:31Z,2026-06-11T07:05:21Z,login-gagal,a_612,4,ditutup,aktivitas dikonfirmasi pemilik,15
+J1055,2026-06-11T07:16:25Z,2026-06-11T09:59:57Z,rasio-5xx,PC-TU-3,1,eskalasi,,480
+J1056,2026-06-11T07:17:30Z,2026-06-11T07:51:00Z,berkas-berubah,WS-LAB-03,3,ditutup,perubahan terjadwal,60
+J1057,2026-06-11T07:19:31Z,2026-06-11T07:30:40Z,rasio-5xx,SRV-LOG-01,3,eskalasi,,60
+J1058,2026-06-11T07:22:13Z,2026-06-11T09:18:11Z,login-gagal,u_340,2,ditutup,,240
+J1059,2026-06-11T07:36:20Z,2026-06-11T09:29:47Z,domain-jarang,SRV-LOG-01,2,ditutup,perubahan terjadwal,240
+J1060,2026-06-11T07:38:20Z,2026-06-11T13:04:07Z,berkas-berubah,a_612,1,ditutup,sudah masuk kasus lain,480
+J1061,2026-06-11T07:45:04Z,2026-06-11T07:53:51Z,proses-jarang,SRV-LOG-01,3,ditutup,sudah masuk kasus lain,60
+J1062,2026-06-11T08:12:52Z,2026-06-11T10:05:03Z,rasio-5xx,WS-LAB-01,2,eskalasi,,240
+J1063,2026-06-11T08:42:27Z,2026-06-11T08:50:12Z,domain-jarang,SRV-API-02,4,ditutup,,15
+J1064,2026-06-11T08:43:58Z,2026-06-11T09:01:50Z,akses-lintas-akun,a_612,4,ditutup,aktivitas dikonfirmasi pemilik,15

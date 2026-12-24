@@ -1,0 +1,5 @@
+asset_id,nama,pemilik,kerahasiaan,integritas,ketersediaan,pengguna_harian,rto_jam
+AST-41,Katalog Perpustakaan,Perpustakaan,2,3,4,900,8
+AST-42,Direktori Pengguna,Unit TI Infrastruktur,5,5,5,9800,1
+AST-43,Basis Data Koleksi,Perpustakaan,2,4,4,900,8
+AST-44,Kios Peminjaman,,2,3,3,300,24

@@ -1,0 +1,5 @@
+fim_id,time_utc,host,path,sha256_baru,pelaku
+FIM201,2026-05-28T12:01:00Z,SRV-API-02,/srv/api/server.jar,81f9ea50faf60defd371e64bb7f539e077c2bd6f54ee2cc3b0b83bba57986fa4,svc-rilis
+FIM202,2026-05-28T12:01:04Z,SRV-API-02,/srv/api/versi.txt,e025d7249d6da2f1f8fd8e5435f4e994b1b1bd3f1da48888576052f78432378e,svc-rilis
+FIM203,2026-05-28T12:01:08Z,SRV-API-02,/srv/api/aturan.yml,fce33dfd825e0c2cc2a478130cef644a51ea9e7a12ef75726c134872034d01e6,svc-rilis
+FIM204,2026-05-28T12:01:12Z,SRV-API-02,/srv/api/lib/util.jar,e93714ae6b4e0c1fc0e48acbab095909e5da840a86ea53ff0ef7908630b8098f,svc-rilis

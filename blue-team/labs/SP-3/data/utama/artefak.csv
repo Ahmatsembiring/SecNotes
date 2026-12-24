@@ -1,0 +1,13 @@
+artefak_id,host,waktu_tercatat,selisih_detik,jenis,akun,isi
+X101,PC-TU-3,2026-06-12T03:07:00Z,-420,login,s_31,Login interaktif oleh pemilik
+X102,PC-TU-3,2026-06-12T03:11:00Z,-420,proses,s_31,Peramban membuka lampiran dari email
+X103,PC-TU-3,2026-06-12T03:11:22Z,-420,proses,s_31,Program tidak dikenal berjalan dari folder unduhan
+X105,SRV-DIR-01,2026-06-12T03:13:25Z,95,login,s_31,Login jaringan dari PC-TU-3
+X104,PC-TU-3,2026-06-12T03:14:00Z,-420,jaringan,s_31,Koneksi berkala ke alamat luar dimulai
+X106,SRV-FILE-01,2026-06-12T03:16:00Z,0,login,s_31,Login jaringan dari PC-TU-3
+X107,SRV-FILE-01,2026-06-12T03:17:00Z,0,berkas,s_31,"Folder keuangan dibaca, 318 berkas"
+X108,SRV-FILE-01,2026-06-12T03:25:00Z,0,berkas,s_31,Arsip baru 84 MB dibuat di folder sementara
+X109,SRV-DIR-01,2026-06-12T03:33:25Z,95,tindakan,ops_1,Containment: akun s_31 dinonaktifkan
+X110,SRV-FILE-01,2026-06-12T03:36:00Z,0,berkas,s_31,Arsip dibaca lewat sesi yang masih terbuka
+X111,SRV-FILE-01,2026-06-12T03:40:00Z,0,tindakan,ops_1,Containment: sesi berkas diputus
+X112,PC-TU-3,2026-06-12T03:52:00Z,-420,tindakan,ops_1,Containment: PC-TU-3 dipisahkan dari jaringan

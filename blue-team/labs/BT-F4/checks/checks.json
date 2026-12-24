@@ -1,0 +1,34 @@
+{
+  "catatan": "Nilai acuan QA. Halaman web tidak membaca berkas ini; kunci web dihitung dari data/.",
+  "expected": {
+    "utama": {
+      "t1": 436.5,
+      "t2": 376.5,
+      "t3": 460,
+      "t4": 1781.5,
+      "t5": [
+        "Direktori"
+      ],
+      "t6": 95
+    },
+    "varian": {
+      "t1": 240,
+      "t2": 220,
+      "t3": 290,
+      "t4": 950,
+      "t5": [
+        "Direktori",
+        "Portal"
+      ],
+      "t6": 56
+    },
+    "contoh": {
+      "t1": 75,
+      "t2": 70,
+      "t3": 60,
+      "t4": 75,
+      "t5": [],
+      "t6": 5
+    }
+  }
+}

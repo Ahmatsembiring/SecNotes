@@ -1,0 +1,6 @@
+fim_id,time_utc,host,path,sha256_baru,pelaku
+FIM101,2026-05-21T13:01:00Z,SRV-WEB-01,/srv/portal/app.js,e75759223c8d0d6c9d614db05869d5fd64ad9d1748b7e904035bbac542ade307,svc-rilis
+FIM102,2026-05-21T13:01:04Z,SRV-WEB-01,/srv/portal/gaya.css,67e268921d783d951b5ced808b5aa9a4859424ac1ed9641a88c5c0dad4a9d91f,svc-rilis
+FIM103,2026-05-21T13:01:08Z,SRV-WEB-01,/srv/portal/versi.txt,c832dc20d13a6c3ef8fe0cc9371c5dd6442fd357a4634bc4f05feac259e236d8,svc-rilis
+FIM104,2026-05-21T13:01:12Z,SRV-WEB-01,/srv/portal/masuk.html,3db09117ed97f4c740ffe29d97fa82b8fab99302b34d89e8dbb981c1ad5c8245,svc-rilis
+FIM105,2026-05-21T13:01:16Z,SRV-WEB-01,/etc/cron.d/laporan,2fd174e3d03278deafe7f80ebb4fc0e7d4748fff352fbebcdd7ec111390daffd,a_ops2

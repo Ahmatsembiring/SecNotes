@@ -1,0 +1,14 @@
+[
+  { "file": "tiket-triase.md", "title": "Tiket triase", "description": "Satu kasus: fakta, dampak, dugaan, keputusan yang diminta. Contoh terisi memakai bukti E21–E25 dari BT-001 set contoh." },
+  { "file": "kronologi.csv", "title": "Kronologi (CSV)", "description": "Timeline lintas sumber dalam UTC dan WIB beserta koreksi jam. Contoh terisi memakai ID dari PRO-3 set contoh." },
+  { "file": "daftar-bukti.md", "title": "Daftar bukti", "description": "Hash, pengumpul, penguasaan, dan kesimpulan pemakaian. Contoh terisi memakai EV-301 sampai EV-303 dari BT-E2 set contoh." },
+  { "file": "catatan-shift.md", "title": "Catatan pergantian shift", "description": "Status, langkah berikut, pemilik, dan tenggat tiap kasus. Contoh terisi memakai T-281 sampai T-285 dari BT-C3 set contoh." },
+  { "file": "formulir-eskalasi.md", "title": "Formulir eskalasi", "description": "Satu permintaan keputusan yang dapat dijawab dari satu pesan. Contoh terisi memakai B-282 dari BT-C3 set contoh." },
+  { "file": "laporan-insiden-teknis.md", "title": "Laporan insiden teknis", "description": "Untuk tim teknis: metode, bukti, hipotesis, dan batas kesimpulan. Contoh terisi memakai PRO-3 set contoh." },
+  { "file": "ringkasan-eksekutif.md", "title": "Ringkasan eksekutif satu halaman", "description": "Untuk pimpinan: dampak, tindakan, ketidakpastian, keputusan. Angkanya sama dengan laporan teknis PRO-3." },
+  { "file": "spesifikasi-deteksi.md", "title": "Spesifikasi aturan deteksi", "description": "Hipotesis, sumber, logika, fixture, hasil uji, rilis, dan rollback. Contoh terisi memakai F301–F306 dari BT-D1 set contoh." },
+  { "file": "playbook-respons.md", "title": "Playbook respons", "description": "Langkah yang disepakati sebelum insiden, dengan pemutus tiap langkah. Contoh: folder cloud terbuka untuk publik." },
+  { "file": "rencana-pemulihan.md", "title": "Rencana pemulihan", "description": "Target, urutan, perbandingan data, validasi, dan langkah mundur. Contoh terisi memakai K3001–K3015 dari BT-E3 set contoh." },
+  { "file": "tinjauan-pascainsiden.md", "title": "Tinjauan pascainsiden", "description": "Kondisi yang memungkinkan insiden dan perbaikan berpemilik. Contoh terisi memakai I301–I304 dari BT-E1 set contoh." },
+  { "file": "readme-portofolio.md", "title": "README portofolio", "description": "Cara menampilkan hasil latihan secara jujur dan dapat diperiksa, termasuk status penilaiannya." }
+]

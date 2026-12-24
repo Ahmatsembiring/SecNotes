@@ -1,0 +1,5 @@
+bukti_id,ticket_id,waktu_utc,sumber,isi
+B-321,T-321,2026-05-27T07:44:00Z,log API,41 dari 200 permintaan 500
+B-322,T-322,2026-05-27T06:50:00Z,metrik server,sisa ruang 42 GB
+B-323,T-323,2026-05-27T07:19:00Z,log direktori,svc-cadangan gagal 60 kali dari satu server internal
+B-324,T-324,2026-05-27T07:34:00Z,pemantau TLS,sidik jari sertifikat berbeda dari kemarin

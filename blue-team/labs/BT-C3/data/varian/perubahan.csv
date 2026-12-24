@@ -1,0 +1,3 @@
+change_id,asset_id,mulai_utc,selesai_utc,ringkasan,status
+CHG-520,AST-01,2026-05-27T07:30:00Z,2026-05-27T08:30:00Z,Perpanjangan sertifikat portal,disetujui
+CHG-521,AST-05,2026-05-27T06:00:00Z,2026-05-27T07:00:00Z,Rotasi kata sandi akun layanan,disetujui

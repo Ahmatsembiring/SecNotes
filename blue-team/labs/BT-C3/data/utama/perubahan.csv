@@ -1,0 +1,3 @@
+change_id,asset_id,mulai_utc,selesai_utc,ringkasan,status
+CHG-500,AST-06,2026-05-19T23:30:00Z,2026-05-20T01:00:00Z,Migrasi arsip perpustakaan oleh svc-arsip,disetujui
+CHG-501,AST-01,2026-05-19T23:00:00Z,2026-05-19T23:05:00Z,Penyesuaian cache portal,dibatalkan

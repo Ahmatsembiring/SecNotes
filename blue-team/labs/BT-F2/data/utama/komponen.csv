@@ -1,0 +1,6 @@
+komponen,build,workload,langsung
+pustaka-json,210,portal,ya
+pustaka-log,88,portal,tidak
+pustaka-log,91,api-akademik,tidak
+klien-db,40,api-akademik,ya
+pembaca-gambar,12,portal,ya

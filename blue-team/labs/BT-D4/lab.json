@@ -1,0 +1,214 @@
+{
+  "id": "BT-D4",
+  "kind": "lab",
+  "module": "D4",
+  "level": "D",
+  "order": 16,
+  "title": "Dua sensor, satu perubahan resmi",
+  "question": "Mengapa EDR dan NDR berbeda pendapat, dan perubahan berkas mana yang tidak dijelaskan rilis resmi?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "Tabel di browser",
+    "PowerShell atau sha256sum"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/04-deteksi/d4-sensor-endpoint-dan-integritas.md",
+  "files": [
+    {
+      "name": "edr.csv",
+      "title": "Laporan sensor endpoint",
+      "description": "Alert dari agen pada host.",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "alert_id": "ID alert.",
+        "time_utc": "Waktu, UTC.",
+        "host": "Host.",
+        "judul": "Judul alert.",
+        "proses": "Proses terkait.",
+        "tingkat": "Tingkat menurut produk."
+      }
+    },
+    {
+      "name": "ndr.csv",
+      "title": "Laporan sensor jaringan",
+      "description": "Alert dari sensor jaringan.",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "alert_id": "ID alert.",
+        "time_utc": "Waktu, UTC.",
+        "host": "Host menurut pemetaan IP.",
+        "judul": "Judul alert.",
+        "tujuan": "Tujuan koneksi.",
+        "tingkat": "Tingkat menurut produk."
+      }
+    },
+    {
+      "name": "fim.csv",
+      "title": "Perubahan berkas",
+      "description": "Catatan pemantau integritas berkas (FIM).",
+      "timeFields": [
+        "time_utc"
+      ],
+      "fields": {
+        "fim_id": "ID perubahan.",
+        "time_utc": "Waktu terdeteksi, UTC.",
+        "host": "Host.",
+        "path": "Berkas yang berubah.",
+        "sha256_baru": "SHA-256 setelah perubahan.",
+        "pelaku": "Akun yang menulis."
+      }
+    },
+    {
+      "name": "manifest-rilis.csv",
+      "title": "Manifest rilis resmi",
+      "description": "Hash berkas yang disetujui pada rilis hari itu.",
+      "timeFields": [],
+      "fields": {
+        "path": "Berkas dalam rilis.",
+        "sha256": "SHA-256 yang disetujui.",
+        "change_id": "Nomor perubahan."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Perubahan berkas mana (fim_id) yang hash-nya tidak ada pada manifest rilis?",
+      "type": "set",
+      "calc": {
+        "file": "fim.csv",
+        "where": [
+          [
+            "sha256_baru",
+            "notinfile",
+            [
+              "manifest-rilis.csv",
+              "sha256"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "fim_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Dari jawaban t1, mana yang path-nya ada di manifest tetapi isinya berbeda?",
+      "type": "set",
+      "calc": {
+        "file": "fim.csv",
+        "where": [
+          [
+            "sha256_baru",
+            "notinfile",
+            [
+              "manifest-rilis.csv",
+              "sha256"
+            ]
+          ],
+          [
+            "path",
+            "infile",
+            [
+              "manifest-rilis.csv",
+              "path"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "fim_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Host mana yang dilaporkan kedua sensor?",
+      "type": "set",
+      "calc": {
+        "file": "edr.csv",
+        "where": [
+          [
+            "host",
+            "infile",
+            [
+              "ndr.csv",
+              "host"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "host"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Host mana yang hanya terlihat oleh sensor jaringan?",
+      "type": "set",
+      "calc": {
+        "file": "ndr.csv",
+        "where": [
+          [
+            "host",
+            "notinfile",
+            [
+              "edr.csv",
+              "host"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "host"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa persen perubahan berkas yang hash-nya cocok dengan manifest?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "fim.csv",
+        "agg": "ratio",
+        "num": [
+          [
+            "sha256_baru",
+            "infile",
+            [
+              "manifest-rilis.csv",
+              "sha256"
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Perbandingan dua sensor",
+      "help": "Apa yang dilihat masing-masing, apa yang tidak mungkin dilihatnya, dan mengapa hasilnya berbeda?"
+    },
+    {
+      "id": "p2",
+      "label": "Triase tiap berkas yang tidak cocok",
+      "help": "Fakta, penjelasan tidak berbahaya, penjelasan yang mengkhawatirkan, bukti pembeda."
+    },
+    {
+      "id": "p3",
+      "label": "Permintaan kepada pemilik rilis",
+      "help": "Minta bukti yang spesifik. Jangan meminta mereka menjalankan berkasnya.",
+      "maxWords": 90
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

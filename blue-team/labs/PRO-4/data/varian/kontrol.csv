@@ -1,0 +1,7 @@
+kontrol_id,nama,biaya_juta,poin_risiko,wajib,butuh
+K501,Passkey untuk administrator,30,70,ya,
+K502,Uji pemulihan triwulanan,35,65,ya,
+K503,Pengumpulan log terpusat,90,60,tidak,
+K504,Peringatan sumber log diam,15,30,tidak,K503
+K505,Pengelola rahasia,60,50,tidak,
+K506,Pemindaian dependensi CI,45,40,tidak,

@@ -1,0 +1,11 @@
+bukti_id,ticket_id,waktu_utc,sumber,asset_id,isi
+BK-401,TK-41,2026-06-08T00:38:00Z,direktori,AST-05,u_884 terkunci setelah 10 kegagalan dari satu perangkat ponsel
+BK-402,TK-41,2026-06-08T00:00:00Z,direktori,AST-05,u_884 mengganti kata sandi dari portal
+BK-403,TK-42,2026-06-08T00:14:00Z,metrik portal,AST-01,"median respons 1,9 detik; biasanya 0,4 detik"
+BK-404,TK-42,2026-06-08T00:16:00Z,kalender,AST-01,pemindaian indeks terjadwal berjalan
+BK-405,TK-43,2026-06-08T00:48:00Z,gateway,AST-02,"kunci k_portal dipakai dari 198.51.100.61, 340 permintaan"
+BK-405,TK-43,2026-06-08T00:48:00Z,gateway,AST-02,"kunci k_portal dipakai dari 198.51.100.61, 340 permintaan"
+BK-406,TK-43,2026-06-08T00:51:00Z,gateway,AST-02,"semua 340 permintaan membaca /v1/jadwal, status 200"
+BK-407,TK-45,2026-06-08T00:54:00Z,gerbang email,AST-04,"62 pesan, DMARC fail, domain From kampus"
+BK-408,TK-45,2026-06-08T01:03:00Z,gerbang email,AST-04,"58 pesan dikarantina, 4 terkirim ke kotak masuk"
+BK-409,,2026-06-08T01:02:00Z,gerbang email,AST-04,u_884 termasuk 4 penerima yang tidak dikarantina

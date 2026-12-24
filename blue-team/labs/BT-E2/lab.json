@@ -1,0 +1,220 @@
+{
+  "id": "BT-E2",
+  "kind": "lab",
+  "module": "E2",
+  "level": "E",
+  "order": 18,
+  "title": "Bukti yang berubah di tengah jalan",
+  "question": "Salinan mana yang masih dapat dipercaya, dan di mana rantai penguasaan terputus?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "PowerShell atau sha256sum",
+    "Tabel di browser"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/05-respons/e2-forensik-dan-integritas-bukti.md",
+  "files": [
+    {
+      "name": "bukti-portal.log",
+      "title": "Bukti 1: potongan log portal",
+      "description": "Salinan kerja. Hitung sendiri hash-nya.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "bukti-akun.txt",
+      "title": "Bukti 2: ekspor akun",
+      "description": "Salinan kerja. Hitung sendiri hash-nya.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "bukti-catatan.txt",
+      "title": "Bukti 3: catatan petugas",
+      "description": "Salinan kerja. Hitung sendiri hash-nya.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "manifest.csv",
+      "title": "Manifest saat pengumpulan",
+      "description": "Hash yang dicatat petugas saat bukti dikumpulkan.",
+      "timeFields": [
+        "dikumpulkan_utc"
+      ],
+      "fields": {
+        "evidence_id": "ID bukti.",
+        "nama_berkas": "Nama berkas.",
+        "sha256_awal": "SHA-256 saat dikumpulkan.",
+        "ukuran_byte": "Ukuran saat dikumpulkan, byte.",
+        "dikumpulkan_utc": "Waktu pengumpulan, UTC.",
+        "petugas": "Kode petugas.",
+        "selisih_jam_detik": "Selisih jam sistem asal terhadap UTC, detik."
+      }
+    },
+    {
+      "name": "pemeriksaan.csv",
+      "title": "Hash salinan kerja",
+      "description": "Hash salinan yang Anda unduh, dihitung oleh pembuat lab dari berkas yang sama.",
+      "timeFields": [],
+      "fields": {
+        "evidence_id": "ID bukti.",
+        "sha256_salinan": "SHA-256 salinan kerja.",
+        "ukuran_byte": "Ukuran salinan, byte."
+      }
+    },
+    {
+      "name": "penguasaan.csv",
+      "title": "Rantai penguasaan",
+      "description": "Setiap perpindahan bukti.",
+      "timeFields": [
+        "dilepas_utc",
+        "diterima_utc"
+      ],
+      "fields": {
+        "serah_id": "ID serah terima.",
+        "evidence_id": "ID bukti.",
+        "dilepas_utc": "Waktu dilepas pemegang lama, UTC.",
+        "diterima_utc": "Waktu diterima pemegang baru, UTC.",
+        "dari": "Pemegang lama.",
+        "ke": "Pemegang baru.",
+        "tempat": "Tempat penyimpanan sesudahnya."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "evidence_id mana yang hash salinannya berbeda dari manifest?",
+      "type": "set",
+      "calc": {
+        "file": "manifest.csv",
+        "join": {
+          "file": "pemeriksaan.csv",
+          "on": [
+            "evidence_id",
+            "evidence_id"
+          ],
+          "prefix": "p_"
+        },
+        "where": [
+          [
+            "sha256_awal",
+            "nefield",
+            "p_sha256_salinan"
+          ]
+        ],
+        "agg": "list",
+        "field": "evidence_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Serah terima mana yang jedanya lebih dari satu jam?",
+      "type": "set",
+      "calc": {
+        "file": "penguasaan.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "diterima_utc",
+            "b": "dilepas_utc"
+          }
+        },
+        "where": [
+          [
+            "d",
+            "gt",
+            3600
+          ]
+        ],
+        "agg": "list",
+        "field": "serah_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa menit jeda serah terima terpanjang?",
+      "type": "number",
+      "unit": "menit",
+      "calc": {
+        "file": "penguasaan.csv",
+        "derive": {
+          "d": {
+            "op": "diffsec",
+            "a": "diterima_utc",
+            "b": "dilepas_utc"
+          }
+        },
+        "agg": "max",
+        "field": "d",
+        "scale": 0.016666666666666666
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Bukti mana yang tidak memiliki catatan penguasaan sama sekali?",
+      "help": "Tulis \"tidak ada\" bila semua memiliki catatan.",
+      "type": "set",
+      "calc": {
+        "file": "manifest.csv",
+        "where": [
+          [
+            "evidence_id",
+            "notinfile",
+            [
+              "penguasaan.csv",
+              "evidence_id"
+            ]
+          ]
+        ],
+        "agg": "list",
+        "field": "evidence_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Berapa detik jam sistem asal bukti log portal menyimpang dari UTC?",
+      "type": "number",
+      "unit": "detik",
+      "calc": {
+        "file": "manifest.csv",
+        "where": [
+          [
+            "nama_berkas",
+            "eq",
+            "bukti-portal.log"
+          ]
+        ],
+        "agg": "first",
+        "field": "selisih_jam_detik"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Manifest Anda sendiri",
+      "help": "Nama berkas, SHA-256 hasil hitungan Anda, ukuran, waktu, alat dan versinya."
+    },
+    {
+      "id": "p2",
+      "label": "Formulir penyerahan ke pemeriksa berikutnya",
+      "help": "Siapa, kapan, untuk apa, kondisi bukti, dan cara penyimpanannya."
+    },
+    {
+      "id": "p3",
+      "label": "Catatan keterbatasan",
+      "help": "Apa yang masih dapat disimpulkan dari bukti yang berubah? Apa yang tidak?"
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. Get-FileHash (Windows PowerShell 5.1) dan sha256sum dijalankan pada ketiga berkas bukti."
+}

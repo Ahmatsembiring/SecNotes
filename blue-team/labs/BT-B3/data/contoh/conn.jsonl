@@ -1,0 +1,3 @@
+{"ts":1778202005.02,"uid":"C13Arnk01","id.orig_h":"10.20.13.5","id.orig_p":50001,"id.resp_h":"203.0.113.20","id.resp_p":443,"proto":"tcp","service":"ssl","duration":0.098,"orig_bytes":397,"resp_bytes":1152,"conn_state":"SF","server_name":"portal.arunika.example"}
+{"ts":1778202026.02,"uid":"C13Arnk02","id.orig_h":"10.20.13.6","id.orig_p":50002,"id.resp_h":"203.0.113.20","id.resp_p":443,"proto":"tcp","service":null,"duration":1,"orig_bytes":0,"resp_bytes":0,"conn_state":"S0","server_name":null}
+{"ts":1778202047.02,"uid":"C13Arnk03","id.orig_h":"10.20.13.7","id.orig_p":50003,"id.resp_h":"203.0.113.20","id.resp_p":443,"proto":"tcp","service":"ssl","duration":0.104,"orig_bytes":397,"resp_bytes":2357,"conn_state":"SF","server_name":"portal.arunika.example"}

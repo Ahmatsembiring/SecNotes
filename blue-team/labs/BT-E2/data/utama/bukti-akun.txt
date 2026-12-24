@@ -1,0 +1,4 @@
+akun_id;status;dibuat
+1_101;aktif;2026-02-11
+1_102;aktif;2026-03-11
+1_103;aktif;2026-04-11

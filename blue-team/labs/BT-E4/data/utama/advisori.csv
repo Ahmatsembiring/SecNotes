@@ -1,0 +1,6 @@
+advisori_id,produk,build_aman,cvss,epss,dieksploitasi,rollback
+ADV-01,GerbangWeb,4188,8.1,0.62,ya,Pasang kembali paket sebelumnya; konfigurasi dicadangkan
+ADV-02,MesinAPI,312,9.8,0.03,tidak,Kembalikan image rilis sebelumnya
+ADV-03,BasisData,905,7.5,0.01,tidak,Pulihkan snapshot
+ADV-04,KelolaKonten,80,6.4,0.35,ya,Pulihkan cadangan berkas dan basis data
+ADV-05,PenyuntingLab,18,7.8,0.02,tidak,Pasang ulang versi lama

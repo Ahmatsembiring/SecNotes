@@ -1,0 +1,43 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "arunika-latihan"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "portal/pustaka-json@210",
+      "name": "pustaka-json",
+      "version": "210"
+    },
+    {
+      "type": "library",
+      "bom-ref": "portal/pustaka-log@88",
+      "name": "pustaka-log",
+      "version": "88"
+    },
+    {
+      "type": "library",
+      "bom-ref": "api-akademik/pustaka-log@91",
+      "name": "pustaka-log",
+      "version": "91"
+    },
+    {
+      "type": "library",
+      "bom-ref": "api-akademik/klien-db@40",
+      "name": "klien-db",
+      "version": "40"
+    },
+    {
+      "type": "library",
+      "bom-ref": "portal/pembaca-gambar@12",
+      "name": "pembaca-gambar",
+      "version": "12"
+    }
+  ]
+}

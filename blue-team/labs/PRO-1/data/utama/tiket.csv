@@ -1,0 +1,6 @@
+ticket_id,dibuat_utc,asset_id,ringkasan,severity,confidence,sla_menit
+TK-41,2026-06-08T00:40:00Z,AST-05,Akun pengguna terkunci berulang,2,sedang,60
+TK-42,2026-06-08T00:15:00Z,AST-01,Permintaan portal melambat,2,tinggi,120
+TK-43,2026-06-08T00:50:00Z,AST-02,Kunci API dipakai dari alamat baru,4,sedang,45
+TK-44,2026-06-07T23:45:00Z,AST-08,Penyimpanan log hampir penuh,3,tinggi,150
+TK-45,2026-06-08T01:05:00Z,AST-04,Gelombang email bertema penghapusan akun,3,tinggi,60

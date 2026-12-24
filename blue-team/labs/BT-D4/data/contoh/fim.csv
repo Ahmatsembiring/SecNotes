@@ -1,0 +1,4 @@
+fim_id,time_utc,host,path,sha256_baru,pelaku
+FIM301,2026-05-07T11:01:00Z,SRV-WEB-09,/srv/berita/index.html,840320adaa93501fa3c9ed6e05e34ea190decdfa2615dd60e8c0b7772ffe4955,svc-rilis
+FIM302,2026-05-07T11:01:04Z,SRV-WEB-09,/srv/berita/versi.txt,84e26cab4ee28af17cd2a8732d7a05dc1c4d4070a85b335cc6e26055239a7c40,svc-rilis
+FIM303,2026-05-07T11:01:08Z,SRV-WEB-09,/srv/berita/kaki.html,9f19aca7016f815ac0f4c54160aa688a73a73aca77252db9783aeb50139b294f,svc-rilis

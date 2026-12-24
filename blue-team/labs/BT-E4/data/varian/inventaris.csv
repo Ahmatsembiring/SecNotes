@@ -1,0 +1,7 @@
+item_id,host,produk,build,terpapar_internet,kekritisan,pemilik
+P201,VPN-01,GerbangVPN,60,ya,5,Unit TI Infrastruktur
+P202,SRV-MAIL,LayananSurat,2201,ya,4,Unit TI Infrastruktur
+P203,SRV-HR,AplikasiSDM,12,tidak,4,
+P204,SRV-PUSTAKA,KelolaKonten,79,ya,3,Perpustakaan
+P205,KIOSK-02,PenyuntingLab,15,tidak,1,Laboratorium
+P206,SRV-API-03,MesinAPI,312,tidak,5,Unit TI Aplikasi

@@ -1,0 +1,11 @@
+cek_id,workload,kontrol,nilai,harapan,hasil
+K201,notifikasi,runAsNonRoot,,true,belum
+K202,notifikasi,image,tag,digest,belum
+K203,notifikasi,limits,,ada,belum
+K204,notifikasi,secret,secretRef,secretRef,terpenuhi
+K205,notifikasi,allowPrivilegeEscalation,,false,belum
+K206,pembayaran,runAsNonRoot,true,true,terpenuhi
+K207,pembayaran,image,digest,digest,terpenuhi
+K208,pembayaran,limits,ada,ada,terpenuhi
+K209,pembayaran,secret,secretRef,secretRef,terpenuhi
+K210,pembayaran,allowPrivilegeEscalation,false,false,terpenuhi

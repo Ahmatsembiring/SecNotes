@@ -1,0 +1,4 @@
+bukti_id,ticket_id,waktu_utc,sumber,asset_id,isi
+BK-201,TK-21,2026-06-01T01:48:00Z,pemantau eksternal,AST-01,halaman pemeliharaan tampil di 5 titik
+BK-202,TK-22,2026-06-01T01:34:00Z,gerbang email,AST-04,antrean 1.200 pesan
+BK-202,TK-22,2026-06-01T01:34:00Z,gerbang email,AST-04,antrean 1.200 pesan

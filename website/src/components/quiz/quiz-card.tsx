@@ -8,9 +8,12 @@ import { useQuizAnswers } from "@/hooks/use-learning";
 import { useMounted } from "@/hooks/use-mounted";
 import { clearQuizAnswers, saveQuizAnswer } from "@/lib/storage/actions";
 import {
+  isInputCorrect,
   QUIZ_TYPE_LABEL,
   seededShuffle,
   type ChoiceQuestion,
+  type ExplainQuestion,
+  type InputQuestion,
   type MatchingQuestion,
   type QuizQuestion,
   type TrueFalseQuestion,
@@ -54,6 +57,26 @@ function Shell({ q, index, children, answered, onRetry }: { q: QuizQuestion; ind
         )}
       </header>
       {children}
+      {answered && (q.ref || q.review) && (
+        <dl className="mt-3 space-y-1.5 border-t border-border pt-3 text-[13px] text-muted" data-testid="quiz-followup">
+          {q.ref && (
+            <div>
+              <dt className="inline font-semibold text-fg">Referensi materi: </dt>
+              <dd className="inline">
+                <InlineText text={q.ref} />
+              </dd>
+            </div>
+          )}
+          {q.review && (
+            <div>
+              <dt className="inline font-semibold text-fg">Rekomendasi pengulangan: </dt>
+              <dd className="inline">
+                <InlineText text={q.review} />
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
     </section>
   );
 }
@@ -89,7 +112,7 @@ function ChoiceQuiz({ q }: { q: ChoiceQuestion }) {
       )}
       {q.code && (
         <div className="mb-3">
-          <StaticCode code={q.code} label={q.type === "http" ? "Pesan HTTP statis" : (q.lang ?? "Contoh")} />
+          <StaticCode code={q.code} label={q.type === "http" ? "Pesan HTTP statis" : q.type === "output" ? "Output terminal (statis)" : (q.lang ?? "Contoh")} />
         </div>
       )}
       <RichText text={q.question} className="mb-3 font-medium" />
@@ -289,9 +312,166 @@ function MatchingQuiz({ q }: { q: MatchingQuestion }) {
   );
 }
 
+/** Soal praktik: isian singkat yang dibandingkan dengan daftar jawaban yang diterima. */
+function InputQuiz({ q }: { q: InputQuestion }) {
+  const answers = useQuizAnswers();
+  const mounted = useMounted();
+  const saved = mounted ? answers[q.id] : undefined;
+  const chosen = typeof saved?.answer === "string" ? saved.answer : null;
+  const answered = chosen !== null;
+  const [value, setValue] = useState("");
+  const [showHint, setShowHint] = useState(false);
+
+  return (
+    <Shell
+      q={q}
+      answered={answered}
+      onRetry={() => {
+        setValue("");
+        clearQuizAnswers([q.id]);
+      }}
+    >
+      {q.scenario && <RichText text={q.scenario} className="mb-3 text-[14px] text-muted" />}
+      {q.code && (
+        <div className="mb-3">
+          <StaticCode code={q.code} label={q.lang ?? "Data"} />
+        </div>
+      )}
+      <RichText text={q.question} className="mb-3 font-medium" />
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!answered && value.trim()) saveQuizAnswer(q.id, value.trim().slice(0, 300), isInputCorrect(q.accept, value));
+        }}
+      >
+        <input
+          value={answered ? chosen : value}
+          onChange={(e) => setValue(e.target.value)}
+          disabled={answered}
+          maxLength={300}
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Jawaban Anda"
+          placeholder="Tulis jawaban singkat"
+          className="h-9 min-w-0 flex-1 rounded-md border border-border bg-bg px-3 font-mono text-[13.5px] outline-none focus:border-primary disabled:opacity-100"
+          data-testid="quiz-input"
+        />
+        {!answered && (
+          <Button size="sm" type="submit" disabled={!value.trim()} data-testid="quiz-check">
+            Periksa jawaban
+          </Button>
+        )}
+        {!answered && q.hint && !showHint && (
+          <Button size="sm" type="button" variant="ghost" onClick={() => setShowHint(true)}>
+            Petunjuk
+          </Button>
+        )}
+      </form>
+      {!answered && showHint && q.hint && (
+        <p className="mt-2 text-[13.5px] text-muted">
+          <InlineText text={q.hint} />
+        </p>
+      )}
+      {answered && (
+        <div className="mt-4 space-y-3">
+          <ResultBanner correct={!!saved?.correct} />
+          <div className="rounded-lg bg-bg-2 px-3 py-2.5 text-[14px]">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Pembahasan — jawaban: <span className="font-mono normal-case tracking-normal text-fg">{q.accept[0]}</span>
+            </p>
+            <RichText text={q.explanation} />
+          </div>
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+const EXPLAIN_MIN = 40;
+
+/** Menjelaskan kembali: contoh jawaban baru dibuka setelah peserta menulis, lalu dinilai sendiri memakai rubrik. */
+function ExplainQuiz({ q }: { q: ExplainQuestion }) {
+  const answers = useQuizAnswers();
+  const mounted = useMounted();
+  const saved = mounted ? answers[q.id] : undefined;
+  const chosen = typeof saved?.answer === "string" ? saved.answer : null;
+  const answered = chosen !== null;
+  const [value, setValue] = useState("");
+  const [reveal, setReveal] = useState(false);
+  const ready = value.trim().length >= EXPLAIN_MIN;
+  const save = (correct: boolean) => saveQuizAnswer(q.id, value.trim().slice(0, 4000), correct);
+
+  return (
+    <Shell
+      q={q}
+      answered={answered}
+      onRetry={() => {
+        setValue("");
+        setReveal(false);
+        clearQuizAnswers([q.id]);
+      }}
+    >
+      <RichText text={q.question} className="mb-3 font-medium" />
+      <textarea
+        value={answered ? chosen : value}
+        onChange={(e) => setValue(e.target.value)}
+        disabled={answered || reveal}
+        rows={4}
+        maxLength={4000}
+        aria-label="Penjelasan Anda"
+        placeholder="Jelaskan dengan bahasa Anda sendiri…"
+        className="w-full rounded-md border border-border bg-bg px-3 py-2 text-[14px] outline-none focus:border-primary disabled:opacity-100"
+        data-testid="quiz-explain"
+      />
+      {!answered && !reveal && (
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <Button size="sm" onClick={() => setReveal(true)} disabled={!ready} data-testid="quiz-check">
+            Bandingkan dengan contoh jawaban
+          </Button>
+          {!ready && <span className="text-[12.5px] text-muted">Tulis minimal {EXPLAIN_MIN} karakter dulu.</span>}
+        </div>
+      )}
+      {(reveal || answered) && (
+        <div className="mt-4 space-y-3">
+          <div className="rounded-lg bg-bg-2 px-3 py-2.5 text-[14px]">
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Contoh jawaban</p>
+            <RichText text={q.model} />
+            <p className="mb-1 mt-3 text-[11px] font-semibold uppercase tracking-wider text-muted">Rubrik — jawaban Anda memuat:</p>
+            <ul className="list-disc space-y-1 pl-5">
+              {q.rubric.map((r) => (
+                <li key={r}>
+                  <InlineText text={r} />
+                </li>
+              ))}
+            </ul>
+          </div>
+          {!answered ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[13.5px] text-muted">Nilai sendiri dengan jujur:</span>
+              <Button size="sm" variant="outline" onClick={() => save(true)} data-testid="quiz-self-ok">
+                Semua poin rubrik terpenuhi
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => save(false)} data-testid="quiz-self-retry">
+                Belum lengkap
+              </Button>
+            </div>
+          ) : (
+            <p className={cn("rounded-lg px-3 py-2 text-sm font-medium", saved?.correct ? "bg-success/10 text-success" : "bg-warning/12 text-warning")} role="status" data-testid="quiz-result">
+              Penilaian mandiri: {saved?.correct ? "rubrik terpenuhi" : "belum lengkap — ulangi setelah membaca materinya"}
+            </p>
+          )}
+        </div>
+      )}
+    </Shell>
+  );
+}
+
 /** Satu soal kuis interaktif. Jawaban tersimpan di LocalStorage (bertahan setelah refresh). */
 export function QuizCard({ question }: { question: QuizQuestion }) {
   if (question.type === "truefalse") return <TrueFalseQuiz q={question} />;
   if (question.type === "matching") return <MatchingQuiz q={question} />;
+  if (question.type === "input") return <InputQuiz q={question} />;
+  if (question.type === "explain") return <ExplainQuiz q={question} />;
   return <ChoiceQuiz q={question} />;
 }

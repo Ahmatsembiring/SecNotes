@@ -1,0 +1,5 @@
+{"waktu_perangkat":"2026-05-04T09:00:47+07:00","request_id":"req-c01","layar":"nilai","hasil":"sukses","detail":""}
+{"waktu_perangkat":"2026-05-04T09:01:04+07:00","request_id":"req-c02","layar":"krs","hasil":"timeout","detail":"tidak ada respons dalam 10 detik"}
+{"waktu_perangkat":"2026-05-04T09:01:21+07:00","request_id":"req-c03","layar":"nilai","hasil":"sukses","detail":"Authorization: Bearer CONTOH-TOKEN-FIKTIF-3"}
+{"waktu_perangkat":"2026-05-04T09:01:38+07:00","request_id":"req-c04","layar":"krs","hasil":"gagal","detail":""}
+{"waktu_perangkat":"2026-05-04T09:01:55+07:00","request_id":"req-c05","layar":"nilai","hasil":"gagal","detail":""}

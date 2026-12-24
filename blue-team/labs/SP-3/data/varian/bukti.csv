@@ -1,0 +1,4 @@
+host,hash_cocok,penguasaan_lengkap,catatan
+WEB-ADM-1,ya,ya,
+SRV-WEB-01,tidak,ya,Log diputar saat penyalinan; ambil ulang
+SRV-DB-01,ya,ya,

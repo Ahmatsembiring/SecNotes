@@ -1,0 +1,19 @@
+alert_id,dibuat_utc,ditanggapi_utc,aturan,entitas,severity,status,alasan_tutup,sla_menit
+J3001,2026-06-04T01:25:46Z,2026-06-04T02:31:20Z,berkas-berubah,WS-LAB-07,3,ditutup,positif palsu: pola dikenal,60
+J3002,2026-06-04T02:08:50Z,2026-06-04T02:17:16Z,rasio-5xx,WS-LAB-03,3,ditutup,,60
+J3003,2026-06-04T02:11:51Z,2026-06-04T02:24:44Z,proses-jarang,WS-LAB-07,4,ditutup,perubahan terjadwal,15
+J3004,2026-06-04T02:18:46Z,2026-06-04T04:22:45Z,domain-jarang,u_340,2,ditutup,positif palsu: pola dikenal,240
+J3005,2026-06-04T02:45:00Z,2026-06-04T10:05:58Z,proses-jarang,u_377,1,ditutup,,480
+J3006,2026-06-04T02:49:18Z,2026-06-04T04:20:35Z,proses-jarang,WS-LAB-03,2,ditutup,perubahan terjadwal,240
+J3007,2026-06-04T03:30:12Z,2026-06-04T13:12:15Z,akses-lintas-akun,u_340,1,ditutup,sudah masuk kasus lain,480
+J3008,2026-06-04T03:35:37Z,2026-06-04T07:13:58Z,domain-jarang,WS-LAB-07,2,ditutup,positif palsu: pola dikenal,240
+J3009,2026-06-04T04:47:06Z,2026-06-04T11:09:14Z,akses-lintas-akun,u_340,1,ditutup,perubahan terjadwal,480
+J3010,2026-06-04T04:52:11Z,2026-06-04T05:21:12Z,login-gagal,WS-LAB-01,3,ditutup,perubahan terjadwal,60
+J3011,2026-06-04T05:01:52Z,,akses-lintas-akun,WS-LAB-07,4,terbuka,,15
+J3012,2026-06-04T05:11:11Z,2026-06-04T12:00:29Z,akses-lintas-akun,WS-LAB-07,1,ditutup,sudah masuk kasus lain,480
+J3013,2026-06-04T05:22:06Z,2026-06-04T07:38:46Z,rasio-5xx,PC-TU-3,2,ditutup,positif palsu: pola dikenal,240
+J3014,2026-06-04T05:36:01Z,,proses-jarang,PC-HUMAS-2,2,terbuka,,240
+J3015,2026-06-04T05:43:29Z,2026-06-04T05:50:09Z,akses-lintas-akun,WS-LAB-07,4,ditutup,sudah masuk kasus lain,15
+J3016,2026-06-04T06:50:30Z,2026-06-04T10:46:27Z,akses-lintas-akun,u_340,2,ditutup,,240
+J3017,2026-06-04T08:00:34Z,2026-06-04T12:34:52Z,rasio-5xx,WS-LAB-03,2,ditutup,sudah masuk kasus lain,240
+J3018,2026-06-04T08:24:40Z,2026-06-04T08:33:22Z,login-gagal,WS-LAB-03,3,ditutup,,60

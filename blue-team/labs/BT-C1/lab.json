@@ -1,0 +1,207 @@
+{
+  "id": "BT-C1",
+  "kind": "lab",
+  "module": "C1",
+  "level": "C",
+  "order": 9,
+  "title": "Parser yang jujur tentang baris rusak",
+  "question": "Berapa banyak log yang benar-benar dapat dianalisis, dan mengapa sisanya ditolak?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "Tabel di browser",
+    "Python 3"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/03-operasi-soc/c1-pengumpulan-dan-mutu-log.md",
+  "files": [
+    {
+      "name": "mentah.log",
+      "title": "Log mentah",
+      "description": "Baris sebagaimana diterima kolektor: waktu terima, tanda |, lalu isi log aplikasi.",
+      "timeFields": [],
+      "fields": {}
+    },
+    {
+      "name": "hasil.csv",
+      "title": "Keluaran parser",
+      "description": "Satu baris per baris mentah, termasuk yang ditolak.",
+      "timeFields": [
+        "event_time_utc",
+        "ingest_time_utc"
+      ],
+      "fields": {
+        "line_no": "Nomor baris pada mentah.log, mulai dari 1.",
+        "event_time_utc": "Waktu kejadian setelah dinormalkan ke UTC. Kosong bila ditolak.",
+        "ingest_time_utc": "Waktu kolektor menerima baris, UTC.",
+        "source": "Layanan pengirim: portal, api, atau direktori.",
+        "user_ref": "Referensi pengguna tersamar. Kosong berarti tidak dikirim aplikasi.",
+        "action": "Jenis kegiatan.",
+        "status": "Status code.",
+        "hasil": "diterima atau ditolak.",
+        "alasan": "Alasan penolakan."
+      }
+    },
+    {
+      "name": "parser.py",
+      "title": "Parser latihan",
+      "description": "Parser pustaka standar Python yang menghasilkan hasil.csv. Baca dulu sebelum menjalankan.",
+      "timeFields": [],
+      "fields": {}
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Nomor baris mana yang ditolak parser?",
+      "type": "set",
+      "calc": {
+        "file": "hasil.csv",
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "ditolak"
+          ]
+        ],
+        "agg": "list",
+        "field": "line_no"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Apa alasan penolakan yang paling sering?",
+      "type": "choice",
+      "options": [
+        "waktu tidak sesuai ISO 8601",
+        "status bukan angka",
+        "field status tidak ada",
+        "sumber tidak dikenal"
+      ],
+      "calc": {
+        "file": "hasil.csv",
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "ditolak"
+          ]
+        ],
+        "agg": "mode",
+        "field": "alasan"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Berapa persen baris mentah yang diterima?",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "hasil.csv",
+        "agg": "ratio",
+        "num": [
+          [
+            "hasil",
+            "eq",
+            "diterima"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Berapa median keterlambatan ingest pada baris yang diterima?",
+      "help": "ingest_time_utc dikurangi event_time_utc.",
+      "type": "number",
+      "unit": "detik",
+      "calc": {
+        "file": "hasil.csv",
+        "derive": {
+          "lag": {
+            "op": "diffsec",
+            "a": "ingest_time_utc",
+            "b": "event_time_utc"
+          }
+        },
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "diterima"
+          ]
+        ],
+        "agg": "median",
+        "field": "lag"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Baris diterima mana yang waktu kejadiannya lebih baru daripada waktu ingest?",
+      "type": "set",
+      "calc": {
+        "file": "hasil.csv",
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "diterima"
+          ],
+          [
+            "event_time_utc",
+            "gtfield",
+            "ingest_time_utc"
+          ]
+        ],
+        "agg": "list",
+        "field": "line_no"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa baris diterima yang user_ref-nya kosong?",
+      "type": "number",
+      "unit": "baris",
+      "calc": {
+        "file": "hasil.csv",
+        "where": [
+          [
+            "hasil",
+            "eq",
+            "diterima"
+          ],
+          [
+            "user_ref",
+            "empty"
+          ]
+        ],
+        "agg": "count"
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Kamus data singkat",
+      "help": "Untuk event_time, ingest_time, source, dan user_ref: arti, format, sumber, boleh kosong atau tidak."
+    },
+    {
+      "id": "p2",
+      "label": "Nasib baris yang ditolak",
+      "help": "Dibuang, disimpan terpisah, atau diperbaiki? Jelaskan akibatnya bagi analis."
+    },
+    {
+      "id": "p3",
+      "label": "Usulan perbaikan kepada tim aplikasi",
+      "help": "Tunjukkan contoh baris rusak dan format yang diminta.",
+      "maxWords": 100
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026. parser.py dijalankan dengan Python 3.14.7 di Windows 11; keluarannya sama dengan hasil.csv."
+}

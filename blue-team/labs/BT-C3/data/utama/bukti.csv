@@ -1,0 +1,6 @@
+bukti_id,ticket_id,waktu_utc,sumber,isi
+B-301,T-301,2026-05-19T23:08:00Z,log portal,18 dari 60 permintaan berstatus 503
+B-302,T-301,2026-05-19T23:12:00Z,pemantau eksternal,3 dari 5 titik uji gagal
+B-303,T-302,2026-05-19T23:25:00Z,audit direktori,akun a_417 ditambahkan ke Domain Admins oleh a_ops2; tanpa nomor perubahan
+B-304,T-304,2026-05-19T23:38:00Z,audit cloud,akun svc-arsip mengunduh 4.100 objek
+B-305,T-305,2026-05-19T23:50:00Z,laporan pengguna,tangkapan layar tanpa header email

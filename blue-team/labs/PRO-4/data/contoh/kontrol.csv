@@ -1,0 +1,5 @@
+kontrol_id,nama,biaya_juta,poin_risiko,wajib,butuh
+K601,Passkey untuk administrator,20,60,ya,
+K602,Pengumpulan log terpusat,50,55,tidak,
+K603,Pelatihan pelaporan,10,25,tidak,
+K604,Uji pemulihan,15,45,ya,

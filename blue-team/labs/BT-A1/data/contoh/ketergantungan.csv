@@ -1,0 +1,5 @@
+asset_id,bergantung_pada,dampak_bila_putus
+AST-41,AST-42,berhenti
+AST-41,AST-43,berhenti
+AST-44,AST-41,berhenti
+AST-44,AST-42,berhenti

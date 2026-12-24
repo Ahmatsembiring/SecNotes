@@ -1,0 +1,9 @@
+item_id,host,produk,build,terpapar_internet,kekritisan,pemilik
+P101,SRV-WEB-01,GerbangWeb,4120,ya,5,Unit TI Infrastruktur
+P102,SRV-WEB-02,GerbangWeb,4188,ya,4,Unit TI Infrastruktur
+P103,SRV-API-02,MesinAPI,300,tidak,5,Unit TI Aplikasi
+P104,SRV-DB-01,BasisData,910,tidak,5,Bagian Akademik
+P105,SRV-BERITA,KelolaKonten,77,ya,2,Humas
+P106,SRV-ARSIP,KelolaKonten,77,tidak,3,
+P107,WS-LAB-07,PenyuntingLab,15,tidak,1,Laboratorium
+P108,SRV-LOG-01,PenerimaLog,52,tidak,3,Unit TI Infrastruktur

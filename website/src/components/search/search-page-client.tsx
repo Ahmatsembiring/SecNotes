@@ -17,7 +17,7 @@ import { ResultItemBody } from "./result-item";
 import { TrackFilter } from "./track-filter";
 import { resultHref, useSearchEngine, useSearchResults } from "./use-search";
 
-const VALID: (TrackId | "all")[] = ["all", "web", "android", "api", "http", "general"];
+const VALID: (TrackId | "all")[] = ["all", "web", "android", "api", "http", "os", "blue", "general"];
 
 export function SearchPageClient() {
   const params = useSearchParams();
@@ -163,7 +163,9 @@ export function SearchPageClient() {
 
       <div className="mt-2 space-y-6">
         {grouped.map(([docId, rs]) => {
-          const doc = byId.get(docId);
+          const first = rs[0]!.section;
+          // paket praktik Blue Team bukan dokumen; judul dan tautannya diambil dari indeks
+          const doc = byId.get(docId) ?? (docId.startsWith("lab:") ? { href: first.href, title: first.title, track: first.track } : undefined);
           if (!doc) return null;
           const st = trackStyle[doc.track];
           return (

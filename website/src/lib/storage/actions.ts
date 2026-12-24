@@ -2,7 +2,7 @@
 
 import type { ExportData, Note } from "./schema";
 import { exportSchema } from "./schema";
-import { bookmarksStore, historyStore, notesStore, progressStore, quizStore, recentSearchesStore } from "./stores";
+import { bookmarksStore, historyStore, labsStore, notesStore, progressStore, quizStore, recentSearchesStore, simStore } from "./stores";
 import type { QuizAnswer } from "@/lib/quiz/schema";
 
 const now = () => new Date().toISOString();
@@ -104,6 +104,11 @@ export function clearQuizAnswers(ids: string[]) {
   quizStore.set((q) => Object.fromEntries(Object.entries(q).filter(([k]) => !drop.has(k))));
 }
 
+/** Tandai latihan simulator terminal selesai (waktu pertama dipertahankan). */
+export function completeSimTask(id: string) {
+  if (!simStore.get()[id]) simStore.set((s) => ({ ...s, [id]: now() }));
+}
+
 // ----------------------------- Export / Import ----------------------------
 export function buildExport(): ExportData {
   return {
@@ -115,6 +120,8 @@ export function buildExport(): ExportData {
     bookmarks: bookmarksStore.get(),
     notes: notesStore.get(),
     quiz: quizStore.get(),
+    labs: labsStore.get(),
+    sim: simStore.get(),
   };
 }
 
@@ -142,4 +149,6 @@ export function applyImport(data: ExportData) {
   bookmarksStore.set(data.bookmarks);
   notesStore.set(data.notes);
   quizStore.set(data.quiz);
+  labsStore.set(data.labs);
+  simStore.set(data.sim);
 }

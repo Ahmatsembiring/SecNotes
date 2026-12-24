@@ -9,7 +9,7 @@ export const siteConfig = {
   name: "SecNotes",
   fullName: "SecNotes — Personal Cybersecurity Knowledge Base",
   description:
-    "Platform baca pribadi untuk catatan belajar keamanan aplikasi Web, Android, dan API beserta pusat referensi HTTP, diambil langsung dari file Markdown lokal.",
+    "Platform baca pribadi untuk catatan belajar keamanan aplikasi Web, Android, API, dan sistem operasi (Linux & Windows) beserta pusat referensi HTTP, diambil langsung dari file Markdown lokal.",
   /** Kata per menit untuk estimasi waktu baca materi teknis berbahasa Indonesia. */
   wordsPerMinute: 200,
 } as const;
@@ -25,6 +25,8 @@ export interface TrackConfig {
   standard?: string;
   /** Folder sumber (relatif root konten) yang otomatis masuk jalur ini. */
   folders: string[];
+  /** Kedalaman folder yang dihitung sebagai satu modul (default 2 = sub-folder tingkat pertama). */
+  moduleDepth?: number;
   /** true = bukan learning path berurutan, melainkan pusat referensi. */
   reference?: boolean;
 }
@@ -72,6 +74,27 @@ export const tracks: TrackConfig[] = [
     reference: true,
   },
   {
+    id: "os",
+    slug: "operating-system-security",
+    title: "Operating System Security & Command Line Mastery",
+    shortTitle: "OS Security",
+    description:
+      "Linux dan Windows dari nol sampai administrasi server: cara kerja sistem operasi, command line, membaca output, troubleshooting berbasis bukti, dan hardening defensif — lengkap dengan ensiklopedia command, simulator terminal, laboratorium, studi kasus, dan uji pemahaman.",
+    standard: "man-pages · GNU · systemd · Microsoft Learn",
+    folders: ["operating-system-security"],
+    moduleDepth: 3,
+  },
+  {
+    id: "blue",
+    slug: "blue-team",
+    title: "Blue Team Academy",
+    shortTitle: "Blue Team",
+    description:
+      "Operasi pertahanan dari nol: membaca log, menilai mutu data, triase tiket, rekayasa deteksi, respons insiden, forensik dasar, pemulihan, cloud, hingga merancang SOC — dengan praktik lokal memakai data sintetis Kampus Arunika.",
+    standard: "NIST CSF 2.0 · SP 800-61 Rev. 3 · NICE",
+    folders: ["blue-team"],
+  },
+  {
     id: "general",
     slug: "general",
     title: "Dokumentasi Umum",
@@ -93,6 +116,7 @@ export const rootFileAssignments: Record<string, { track: TrackId; group: DocGro
   "celah-kritis-dan-sinyal-arsitektur.md": { track: "web", group: "supporting" },
   "peta-fitur-wajib-diuji.md": { track: "web", group: "supporting" },
   "IMPLEMENTATION-PROGRESS.md": { track: "general", group: "supporting" },
+  "OS-SECURITY-PROGRESS.md": { track: "general", group: "supporting" },
 };
 
 /**
@@ -165,6 +189,18 @@ export const moduleLabels: Record<string, { title: string; description?: string 
   "http-reference/security-headers": { title: "Security Headers", description: "CSP, HSTS, nosniff, framing, referrer, permissions, dan cross-origin isolation." },
   "http-reference/cors-headers": { title: "CORS Headers", description: "Same-Origin Policy, CORS, preflight, dan perbedaan browser, Android native, serta WebView." },
   "http-reference/glossary": { title: "Glosarium", description: "Istilah teknis API & HTTP beserta definisi, fungsi, dan cara kerjanya." },
+  "blue-team/01-fondasi": { title: "Tingkat A — Fondasi", description: "Aset dan risiko, perjalanan permintaan, Windows dan Linux, serta arti sebuah log." },
+  "blue-team/02-telemetri": { title: "Tingkat B — Telemetri", description: "Windows event, Sysmon, journal Linux, jaringan, dan observabilitas web, API, serta Android." },
+  "blue-team/03-operasi-soc": { title: "Tingkat C — Operasi SOC", description: "Mutu log, SIEM, antrean tiket, email, identitas, dan hak akses." },
+  "blue-team/04-deteksi": { title: "Tingkat D — Deteksi", description: "Rekayasa deteksi, precision dan recall, threat hunting, serta sensor endpoint dan jaringan." },
+  "blue-team/05-respons": { title: "Tingkat E — Respons & Pemulihan", description: "Keputusan insiden, bukti digital, pemulihan, hardening, dan patch." },
+  "blue-team/06-lanjutan": { title: "Tingkat F — Cloud, Otomasi & Tata Kelola", description: "IAM cloud, container, otomasi yang aman, dan rancangan SOC." },
+  "blue-team/07-panduan-alat": { title: "Panduan Alat", description: "Sepuluh panduan dengan status pengujian terpisah untuk setiap bagian." },
+  "blue-team/08-studi-kasus": { title: "Studi Kasus Publik", description: "Tiga insiden dari laporan organisasi yang mengalaminya." },
+  "blue-team/09-pendalaman": { title: "Jalur Pendalaman", description: "Analis SOC, detection engineer, incident responder, dan cloud security analyst." },
+  "blue-team/10-proyek-akhir": { title: "Proyek Akhir", description: "Empat proyek yang menggabungkan beberapa modul dan memerlukan penilai." },
+  "blue-team/11-kamus": { title: "Kamus", description: "Istilah operasi pertahanan beserta contoh dan materi terkait." },
+  "blue-team/12-evaluasi": { title: "Evaluasi", description: "Tes penempatan dan kuis beralasan untuk enam tingkat." },
 };
 
 export type DocGroup = "intro" | "roadmap" | "module" | "supporting";
@@ -186,6 +222,12 @@ export const indexFileNames = ["INDEX.md", "index.md", "README.md"];
  * titik (.git, .vscode, …) dan node_modules selalu dikecualikan.
  */
 export const contentExclusions = ["website", "reports", "node_modules"];
+
+/**
+ * Sub-folder (relatif root konten) yang berisi berkas kerja, bukan artikel:
+ * paket lab (termasuk solusi) dan templat Blue Team punya halaman sendiri.
+ */
+export const contentExcludedPaths = ["blue-team/labs", "blue-team/templat"];
 
 /**
  * Callout hanya dibuat dari penanda yang memang ada di sumber:
@@ -216,6 +258,9 @@ export const calloutLabelMap: Record<string, CalloutType> = {
   prasyarat: "note",
   "poin kunci": "important",
   "batas cakupan": "warning",
+  "kasus publik": "reference",
+  "simulasi sintetis": "info",
+  "hasil praktik": "tip",
 };
 
 /** Kata kunci heading → bagian pembelajaran (dipakai laporan coverage & chip modul). */
@@ -232,7 +277,7 @@ export const learningSections: { id: string; label: string; patterns: RegExp[] }
 ];
 
 /** Halaman alat interaktif (dipakai dashboard, halaman jalur, dan navigasi). */
-export const interactiveTools: { href: string; title: string; description: string; track: TrackId; icon: "status" | "headers" | "explorer" | "glossary" | "quiz" }[] = [
+export const interactiveTools: { href: string; title: string; description: string; track: TrackId; icon: "status" | "headers" | "explorer" | "glossary" | "quiz" | "lab" | "logs" | "template" | "competency" | "command" | "compare" | "terminal" | "cheat" | "trouble" | "case" | "interview" }[] = [
   {
     href: "/http-reference/status-codes",
     title: "HTTP Status Code Dictionary",
@@ -268,17 +313,74 @@ export const interactiveTools: { href: string; title: string; description: strin
     track: "api",
     icon: "quiz",
   },
+  { href: "/operating-system-security/command", title: "Ensiklopedia Command", description: "165 command Linux, CMD, dan PowerShell. Cari menurut nama, parameter, fungsi, atau kategori, lalu simpan yang penting.", track: "os", icon: "command" },
+  { href: "/operating-system-security/perbandingan", title: "Perbandingan Command", description: "Padanan Linux, CMD, dan PowerShell menurut kebutuhan, lengkap dengan perbedaan mekanismenya.", track: "os", icon: "compare" },
+  { href: "/operating-system-security/terminal", title: "Simulator Terminal", description: "Bash, Command Prompt, dan PowerShell virtual dengan latihan command, membaca output, dan tantangan troubleshooting.", track: "os", icon: "terminal" },
+  { href: "/operating-system-security/cheat-sheet", title: "Cheat Sheet Command", description: "Command harian tiga shell dalam satu halaman yang dapat dicetak.", track: "os", icon: "cheat" },
+  { href: "/operating-system-security/lab", title: "Laboratorium Praktik OS", description: "25 lab bertahap. Saring menurut sistem, tingkat, dan status pengujian.", track: "os", icon: "lab" },
+  { href: "/operating-system-security/troubleshooting", title: "Pusat Troubleshooting", description: "Cari pesan kesalahan, lalu lihat lapis dan pemeriksaan pertamanya.", track: "os", icon: "trouble" },
+  { href: "/operating-system-security/studi-kasus", title: "Pusat Studi Kasus", description: "Sepuluh kasus kerja dengan solusi yang dibuka bertahap.", track: "os", icon: "case" },
+  { href: "/operating-system-security/uji", title: "Uji Pemahaman OS", description: "Soal per modul dan per command, dari beginner sampai expert.", track: "os", icon: "quiz" },
+  { href: "/operating-system-security/glosarium", title: "Glosarium OS Security", description: "Istilah sistem operasi dan keamanannya, dengan contoh dan tautan materi.", track: "os", icon: "glossary" },
+  { href: "/operating-system-security/wawancara", title: "Persiapan Wawancara", description: "Pertanyaan menurut bidang dan tingkat, dengan kerangka jawaban yang disembunyikan.", track: "os", icon: "interview" },
+  {
+    href: "/blue-team/lab",
+    title: "Peta Praktik Blue Team",
+    description: "Lab per modul, proyek akhir, dan pendalaman peran. Saring menurut tingkat, OS, waktu, alat, dan status pengerjaan.",
+    track: "blue",
+    icon: "lab",
+  },
+  {
+    href: "/blue-team/penampil-log",
+    title: "Penampil Log Lokal",
+    description: "Buka CSV atau JSONL di browser: cari, saring waktu, ubah UTC/WIB, buang duplikat, dan lihat detail baris. Berkas tidak diunggah.",
+    track: "blue",
+    icon: "logs",
+  },
+  {
+    href: "/blue-team/templat",
+    title: "Templat Kerja & Portofolio",
+    description: "Tiket triase, kronologi, serah terima, laporan insiden, playbook, dan lainnya dalam versi kosong dan contoh terisi.",
+    track: "blue",
+    icon: "template",
+  },
+  {
+    href: "/blue-team/kompetensi",
+    title: "Kompetensi & Status Belajar",
+    description: "Bedakan modul yang baru dibaca, praktik selesai, lulus otomatis, dan menunggu ulasan manusia.",
+    track: "blue",
+    icon: "competency",
+  },
+  {
+    href: "/blue-team/kuis",
+    title: "Kuis Blue Team",
+    description: "Tes penempatan dan kuis beralasan untuk enam tingkat.",
+    track: "blue",
+    icon: "quiz",
+  },
+  {
+    href: "/blue-team/kamus",
+    title: "Kamus Blue Team",
+    description: "Istilah operasi pertahanan: definisi, contoh, istilah terkait, dan materi lengkapnya.",
+    track: "blue",
+    icon: "glossary",
+  },
 ];
+
+/** Halaman jalur per sistem operasi (app/operating-system-security/jalur/[nama]). */
+export const osPathRoutes = ["linux", "linux-server", "windows", "windows-server"].map((p) => `/operating-system-security/jalur/${p}`);
 
 /**
  * Rute halaman situs (bukan dokumen) yang boleh ditautkan langsung dari Markdown,
  * mis. `[Status Code Dictionary](/http-reference/status-codes?code=403)`.
  * Tautan seperti ini tidak dianggap tautan dokumen yang rusak.
  */
-export const sitePageRoutes: string[] = ["/", "/search", "/bookmarks", "/progress", "/notes", ...tracks.map((t) => "/" + t.slug), ...interactiveTools.map((t) => t.href)];
+export const sitePageRoutes: string[] = [...osPathRoutes, "/", "/search", "/bookmarks", "/progress", "/notes", ...tracks.map((t) => "/" + t.slug), ...interactiveTools.map((t) => t.href)];
 
 export function isSitePageLink(url: string): boolean {
   if (!url.startsWith("/") || url.startsWith("//")) return false;
   const pathOnly = url.split(/[?#]/)[0]!.replace(/\/+$/, "") || "/";
+  // halaman paket praktik Blue Team; keberadaan ID-nya divalidasi di lib/blue/data.ts
+  if (/^\/blue-team\/lab\/(bt|pro|sp)-[a-z0-9]+$/.test(pathOnly)) return true;
   return sitePageRoutes.includes(pathOnly);
 }

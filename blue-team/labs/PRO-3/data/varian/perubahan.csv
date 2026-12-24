@@ -1,0 +1,3 @@
+change_id,mulai_utc,aset,ringkasan,rollback
+CHG-0770,2026-06-17T07:14:00Z,API Akademik,Ukuran kumpulan koneksi diturunkan,Kembalikan nilai lama
+CHG-0771,2026-06-17T05:00:00Z,Portal,Perubahan gaya halaman,Kembalikan aset

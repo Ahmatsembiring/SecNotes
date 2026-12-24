@@ -1,0 +1,9 @@
+aturan_id,nama,sumber,teknik,alert_90h,benar_90h,menit_per_alert,uji_terakhir_utc,tinjau_utc,pemilik
+R101,Login gagal beruntun,direktori,T1110,1240,31,7,2026-05-16T00:00:00Z,2026-06-25T00:00:00Z,tim-deteksi
+R102,Grup istimewa berubah,direktori,T1098,46,12,18,2026-06-13T00:00:00Z,2026-06-25T00:00:00Z,tim-deteksi
+R103,Proses jarang dari editor,endpoint,T1204,210,9,15,2025-12-07T00:00:00Z,2026-06-25T00:00:00Z,
+R104,Domain jarang,dns,T1071,890,6,9,,2026-06-25T00:00:00Z,tim-deteksi
+R105,Log dihapus,endpoint,T1070,3,3,25,2026-05-26T00:00:00Z,2026-06-25T00:00:00Z,tim-deteksi
+R106,Unduhan massal cloud,cloud,T1530,0,0,20,2026-01-26T00:00:00Z,2026-06-25T00:00:00Z,tim-cloud
+R107,Rasio 5xx naik,gateway,,75,40,12,2026-06-05T00:00:00Z,2026-06-25T00:00:00Z,tim-aplikasi
+R108,Berkas web berubah,fim,T1505,34,5,22,,2026-06-25T00:00:00Z,

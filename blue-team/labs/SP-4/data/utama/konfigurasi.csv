@@ -1,0 +1,7 @@
+sumber_daya,akun,jenis,publik,terenkripsi,klasifikasi,pemilik
+krs-ekspor,111111111111,bucket,ya,ya,rahasia,Bagian Akademik
+aset-web,111111111111,bucket,ya,tidak,publik,Humas
+arsip-tugas,222222222222,bucket,tidak,tidak,internal,
+db-akademik,111111111111,database,tidak,ya,rahasia,Bagian Akademik
+log-audit,333333333333,jejak audit,tidak,ya,rahasia,Unit TI Infrastruktur
+uji-lama,222222222222,bucket,ya,tidak,internal,

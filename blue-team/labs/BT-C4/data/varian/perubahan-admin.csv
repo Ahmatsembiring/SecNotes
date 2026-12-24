@@ -1,0 +1,4 @@
+audit_id,waktu_utc,pelaku,tindakan,target,change_id
+AU201,2026-05-28T03:00:00Z,a_204,tambah anggota grup,Server Operators ← a_206,CHG-0555
+AU202,2026-05-28T04:30:00Z,a_201,ubah kebijakan kata sandi,semua pengguna,
+AU203,2026-05-28T06:00:00Z,a_204,reset MFA,a_203,CHG-0556

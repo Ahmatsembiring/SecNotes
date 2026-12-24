@@ -1,0 +1,257 @@
+{
+  "id": "BT-E4",
+  "kind": "lab",
+  "module": "E4",
+  "level": "E",
+  "order": 20,
+  "title": "Delapan perbaikan, satu jendela perubahan",
+  "question": "Perbaikan mana yang didahulukan, dan apa yang terjadi pada perangkat yang belum bisa ditambal?",
+  "readMinutes": 15,
+  "practiceMinutes": 75,
+  "tools": [
+    "Tabel di browser",
+    "SQLite"
+  ],
+  "os": [
+    "Windows",
+    "Linux",
+    "WSL2"
+  ],
+  "mode": "ringan",
+  "install": "tanpa instalasi",
+  "prerequisites": [],
+  "article": "blue-team/05-respons/e4-hardening-dan-patch.md",
+  "files": [
+    {
+      "name": "inventaris.csv",
+      "title": "Inventaris perangkat lunak",
+      "description": "Perangkat lunak fiktif pada host kampus.",
+      "timeFields": [],
+      "fields": {
+        "item_id": "ID item.",
+        "host": "Nama host.",
+        "produk": "Produk fiktif.",
+        "build": "Nomor build terpasang.",
+        "terpapar_internet": "ya atau tidak.",
+        "kekritisan": "1–5 menurut pemilik layanan.",
+        "pemilik": "Unit pemilik. Kosong bila belum ada."
+      }
+    },
+    {
+      "name": "advisori.csv",
+      "title": "Advisori",
+      "description": "Advisori fiktif. ID ADV bukan CVE nyata.",
+      "timeFields": [],
+      "fields": {
+        "advisori_id": "ID advisori latihan.",
+        "produk": "Produk terkait.",
+        "build_aman": "Build pertama yang sudah diperbaiki.",
+        "cvss": "Skor keparahan dasar 0–10.",
+        "epss": "Perkiraan peluang eksploitasi 30 hari, 0–1.",
+        "dieksploitasi": "ya bila sudah diketahui dieksploitasi (meniru katalog KEV).",
+        "rollback": "Cara kembali bila perbaikan gagal."
+      }
+    },
+    {
+      "name": "pengecualian.csv",
+      "title": "Pengecualian risiko",
+      "description": "Item yang diizinkan menunda perbaikan.",
+      "timeFields": [
+        "berlaku_sampai_utc",
+        "tinjau_utc"
+      ],
+      "fields": {
+        "pengecualian_id": "ID pengecualian.",
+        "item_id": "Item terkait.",
+        "alasan": "Alasan penundaan.",
+        "kontrol_pengganti": "Kontrol sementara. Kosong bila tidak ada.",
+        "berlaku_sampai_utc": "Akhir masa berlaku, UTC.",
+        "tinjau_utc": "Tanggal tinjauan ini, UTC."
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "label": "Item mana yang build-nya masih di bawah build aman?",
+      "type": "set",
+      "calc": {
+        "file": "inventaris.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "produk",
+            "produk"
+          ],
+          "prefix": "a_"
+        },
+        "where": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ]
+        ],
+        "agg": "list",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t2",
+      "label": "Item rentan mana yang terpapar internet dan kelemahannya sudah dieksploitasi?",
+      "type": "set",
+      "calc": {
+        "file": "inventaris.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "produk",
+            "produk"
+          ],
+          "prefix": "a_"
+        },
+        "where": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ],
+          [
+            "terpapar_internet",
+            "eq",
+            "ya"
+          ],
+          [
+            "a_dieksploitasi",
+            "eq",
+            "ya"
+          ]
+        ],
+        "agg": "list",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t3",
+      "label": "Item rentan mana yang memiliki CVSS tertinggi?",
+      "type": "text",
+      "calc": {
+        "file": "inventaris.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "produk",
+            "produk"
+          ],
+          "prefix": "a_"
+        },
+        "where": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ]
+        ],
+        "sort": [
+          [
+            "a_cvss",
+            "desc"
+          ]
+        ],
+        "agg": "first",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t4",
+      "label": "Pengecualian mana yang sudah berakhir pada tanggal tinjauan?",
+      "type": "set",
+      "calc": {
+        "file": "pengecualian.csv",
+        "where": [
+          [
+            "berlaku_sampai_utc",
+            "ltfield",
+            "tinjau_utc"
+          ]
+        ],
+        "agg": "list",
+        "field": "pengecualian_id"
+      }
+    },
+    {
+      "id": "t5",
+      "label": "Item rentan mana yang belum memiliki pemilik?",
+      "type": "set",
+      "calc": {
+        "file": "inventaris.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "produk",
+            "produk"
+          ],
+          "prefix": "a_"
+        },
+        "where": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ],
+          [
+            "pemilik",
+            "empty"
+          ]
+        ],
+        "agg": "list",
+        "field": "item_id"
+      }
+    },
+    {
+      "id": "t6",
+      "label": "Berapa persen inventaris yang rentan menurut advisori?",
+      "help": "Pembilangnya jawaban t1, penyebutnya semua item yang produknya memiliki advisori.",
+      "type": "number",
+      "unit": "%",
+      "calc": {
+        "file": "inventaris.csv",
+        "join": {
+          "file": "advisori.csv",
+          "on": [
+            "produk",
+            "produk"
+          ],
+          "prefix": "a_"
+        },
+        "agg": "ratio",
+        "num": [
+          [
+            "build",
+            "ltfield",
+            "a_build_aman"
+          ]
+        ]
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "Rencana perbaikan",
+      "help": "Per item: urutan, pemilik, tenggat, uji sesudahnya, dan rollback."
+    },
+    {
+      "id": "p2",
+      "label": "Keputusan tentang pengecualian",
+      "help": "Perpanjang, tolak, atau minta kontrol pengganti? Siapa yang menandatangani?"
+    },
+    {
+      "id": "p3",
+      "label": "Jelaskan mengapa CVSS tertinggi bukan yang pertama",
+      "help": "Atau pertahankan bila Anda memang mendahulukannya.",
+      "maxWords": 80
+    }
+  ],
+  "tested": "tabel web dan periksa.py dijalankan pada 24 Desember 2026."
+}

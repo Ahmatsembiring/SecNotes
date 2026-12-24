@@ -1,0 +1,4 @@
+advisori_id,komponen,build_aman,tingkat
+ADV-31,pustaka-log,90,kritis
+ADV-32,pembaca-gambar,15,sedang
+ADV-33,klien-db,39,tinggi

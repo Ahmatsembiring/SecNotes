@@ -1,0 +1,4 @@
+{"ts":1778202005,"uid":"D13Arnk01","id.orig_h":"10.20.13.5","id.orig_p":30001,"id.resp_h":"10.20.0.53","id.resp_p":53,"proto":"udp","query":"portal.arunika.example","qtype_name":"A","rcode_name":"NOERROR","answers":["203.0.113.20"]}
+{"ts":1778202026,"uid":"D13Arnk02","id.orig_h":"10.20.13.6","id.orig_p":30002,"id.resp_h":"10.20.0.53","id.resp_p":53,"proto":"udp","query":"portal.arunika.example","qtype_name":"A","rcode_name":"NOERROR","answers":["203.0.113.20"]}
+{"ts":1778202047,"uid":"D13Arnk03","id.orig_h":"10.20.13.7","id.orig_p":30003,"id.resp_h":"10.20.0.53","id.resp_p":53,"proto":"udp","query":"portal.arunika.example","qtype_name":"A","rcode_name":"NOERROR","answers":["203.0.113.20"]}
+{"ts":1778202040,"uid":"D13Nxdm01","id.orig_h":"10.20.14.60","id.orig_p":33100,"id.resp_h":"10.20.0.53","id.resp_p":53,"proto":"udp","query":"portall.arunika.example","qtype_name":"A","rcode_name":"NXDOMAIN","answers":null}

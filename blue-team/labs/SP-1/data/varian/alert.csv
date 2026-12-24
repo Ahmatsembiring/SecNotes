@@ -1,0 +1,53 @@
+alert_id,dibuat_utc,ditanggapi_utc,aturan,entitas,severity,status,alasan_tutup,sla_menit
+J2001,2026-06-18T01:03:57Z,2026-06-18T03:35:54Z,akses-lintas-akun,svc-arsip,2,eskalasi,,240
+J2002,2026-06-18T01:07:17Z,2026-06-18T01:18:41Z,berkas-berubah,svc-arsip,4,eskalasi,,15
+J2003,2026-06-18T01:07:53Z,,rasio-5xx,WS-LAB-03,2,terbuka,,240
+J2004,2026-06-18T01:09:28Z,2026-06-18T01:24:03Z,berkas-berubah,SRV-WEB-01,4,ditutup,positif palsu: pola dikenal,15
+J2005,2026-06-18T01:20:55Z,2026-06-18T11:19:29Z,akses-lintas-akun,SRV-WEB-01,1,ditutup,perubahan terjadwal,480
+J2006,2026-06-18T01:27:32Z,2026-06-18T02:37:37Z,berkas-berubah,WS-LAB-03,3,eskalasi,,60
+J2007,2026-06-18T02:04:00Z,,proses-jarang,PC-HUMAS-2,3,terbuka,,60
+J2008,2026-06-18T02:11:59Z,2026-06-18T05:50:59Z,proses-jarang,WS-LAB-01,1,ditutup,positif palsu: pola dikenal,480
+J2009,2026-06-18T02:22:21Z,2026-06-18T03:12:55Z,proses-jarang,PC-HUMAS-2,3,ditutup,sudah masuk kasus lain,60
+J2010,2026-06-18T02:28:00Z,2026-06-18T04:22:55Z,proses-jarang,WS-LAB-01,2,terbuka,,240
+J2011,2026-06-18T02:35:29Z,2026-06-18T03:48:36Z,proses-jarang,PC-TU-3,3,ditutup,perubahan terjadwal,60
+J2012,2026-06-18T02:46:51Z,2026-06-18T03:00:27Z,login-gagal,svc-arsip,4,ditutup,positif palsu: pola dikenal,15
+J2013,2026-06-18T02:48:08Z,2026-06-18T07:03:26Z,login-gagal,u_340,1,ditutup,perubahan terjadwal,480
+J2014,2026-06-18T02:56:48Z,2026-06-18T04:48:20Z,berkas-berubah,WS-LAB-03,1,ditutup,positif palsu: pola dikenal,480
+J2015,2026-06-18T03:30:27Z,2026-06-18T06:39:43Z,rasio-5xx,PC-TU-3,2,ditutup,positif palsu: pola dikenal,240
+J2016,2026-06-18T03:31:44Z,,rasio-5xx,WS-LAB-03,2,terbuka,,240
+J2017,2026-06-18T04:03:37Z,,berkas-berubah,svc-arsip,1,terbuka,,480
+J2018,2026-06-18T04:07:13Z,2026-06-18T04:17:58Z,berkas-berubah,svc-arsip,4,ditutup,aktivitas dikonfirmasi pemilik,15
+J2019,2026-06-18T04:29:34Z,2026-06-18T12:44:08Z,berkas-berubah,PC-HUMAS-2,1,ditutup,positif palsu: pola dikenal,480
+J2020,2026-06-18T04:51:48Z,2026-06-18T11:15:58Z,rasio-5xx,SRV-WEB-01,1,ditutup,sudah masuk kasus lain,480
+J2021,2026-06-18T04:59:56Z,2026-06-18T09:01:51Z,akses-lintas-akun,svc-arsip,2,ditutup,,240
+J2022,2026-06-18T05:06:21Z,2026-06-18T08:11:14Z,rasio-5xx,PC-HUMAS-2,2,ditutup,,240
+J2023,2026-06-18T05:28:37Z,2026-06-18T07:19:00Z,domain-jarang,u_340,1,eskalasi,,480
+J2024,2026-06-18T05:35:35Z,2026-06-18T09:42:55Z,rasio-5xx,svc-arsip,2,ditutup,positif palsu: pola dikenal,240
+J2025,2026-06-18T05:36:42Z,2026-06-18T06:08:13Z,login-gagal,svc-arsip,2,ditutup,perubahan terjadwal,240
+J2026,2026-06-18T05:40:20Z,2026-06-18T09:34:58Z,domain-jarang,SRV-LOG-01,1,ditutup,positif palsu: pola dikenal,480
+J2027,2026-06-18T05:51:12Z,2026-06-18T08:12:13Z,akses-lintas-akun,u_201,2,ditutup,sudah masuk kasus lain,240
+J2028,2026-06-18T05:52:09Z,2026-06-18T08:53:55Z,berkas-berubah,SRV-WEB-01,2,ditutup,positif palsu: pola dikenal,240
+J2029,2026-06-18T05:53:31Z,2026-06-18T07:04:34Z,rasio-5xx,SRV-WEB-01,3,ditutup,sudah masuk kasus lain,60
+J2030,2026-06-18T06:16:29Z,2026-06-18T07:11:55Z,domain-jarang,SRV-WEB-01,3,ditutup,,60
+J2031,2026-06-18T06:19:12Z,,proses-jarang,u_377,1,terbuka,,480
+J2032,2026-06-18T06:33:56Z,2026-06-18T07:25:15Z,berkas-berubah,svc-arsip,3,ditutup,positif palsu: pola dikenal,60
+J2033,2026-06-18T06:38:36Z,2026-06-18T16:23:11Z,proses-jarang,PC-TU-3,1,eskalasi,,480
+J2034,2026-06-18T06:44:26Z,2026-06-18T07:13:10Z,proses-jarang,PC-TU-3,2,ditutup,aktivitas dikonfirmasi pemilik,240
+J2035,2026-06-18T06:45:46Z,2026-06-18T16:05:55Z,akses-lintas-akun,PC-TU-3,1,ditutup,positif palsu: pola dikenal,480
+J2036,2026-06-18T06:46:36Z,2026-06-18T08:39:40Z,domain-jarang,u_377,1,ditutup,,480
+J2037,2026-06-18T06:59:53Z,2026-06-18T07:14:40Z,berkas-berubah,SRV-WEB-01,4,ditutup,positif palsu: pola dikenal,15
+J2038,2026-06-18T07:01:02Z,2026-06-18T09:03:32Z,domain-jarang,WS-LAB-01,1,ditutup,aktivitas dikonfirmasi pemilik,480
+J2039,2026-06-18T07:05:29Z,2026-06-18T08:16:25Z,rasio-5xx,SRV-WEB-01,3,terbuka,,60
+J2040,2026-06-18T07:12:35Z,2026-06-18T07:24:12Z,rasio-5xx,svc-arsip,4,eskalasi,,15
+J2041,2026-06-18T07:15:44Z,2026-06-18T07:49:29Z,login-gagal,u_340,3,ditutup,sudah masuk kasus lain,60
+J2042,2026-06-18T07:16:21Z,2026-06-18T07:29:04Z,login-gagal,svc-arsip,4,ditutup,perubahan terjadwal,15
+J2043,2026-06-18T07:18:06Z,2026-06-18T11:33:12Z,proses-jarang,u_340,2,ditutup,sudah masuk kasus lain,240
+J2044,2026-06-18T07:28:35Z,2026-06-18T11:13:09Z,akses-lintas-akun,u_201,1,terbuka,,480
+J2045,2026-06-18T07:38:13Z,2026-06-18T07:48:05Z,rasio-5xx,u_377,3,ditutup,perubahan terjadwal,60
+J2046,2026-06-18T07:47:35Z,,berkas-berubah,SRV-WEB-01,1,terbuka,,480
+J2047,2026-06-18T07:48:10Z,2026-06-18T17:24:41Z,rasio-5xx,u_377,1,ditutup,,480
+J2048,2026-06-18T07:58:58Z,2026-06-18T11:24:30Z,rasio-5xx,PC-TU-3,2,terbuka,,240
+J2049,2026-06-18T08:07:17Z,2026-06-18T08:29:50Z,akses-lintas-akun,SRV-WEB-01,3,eskalasi,,60
+J2050,2026-06-18T08:15:26Z,2026-06-18T15:02:30Z,rasio-5xx,PC-TU-3,1,eskalasi,,480
+J2051,2026-06-18T08:30:22Z,2026-06-18T13:26:31Z,rasio-5xx,SRV-WEB-01,2,ditutup,positif palsu: pola dikenal,240
+J2052,2026-06-18T08:35:23Z,2026-06-18T10:01:42Z,akses-lintas-akun,SRV-WEB-01,1,ditutup,,480
