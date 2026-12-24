@@ -1,7 +1,8 @@
 # SecNotes — Website Dokumentasi Pembelajaran Pribadi
 
 Website untuk membaca, menavigasi, mencari, dan mengelola catatan belajar
-OWASP Top 10 (Web) dan OWASP Mobile Top 10 di repositori ini. Isinya
+OWASP Top 10 (Web), OWASP Mobile Top 10, jalur **API Security**, dan
+**HTTP Reference Center** di repositori ini. Isinya
 **diambil langsung dari file Markdown** di folder induk (`../`). File asli
 tidak pernah diubah oleh website.
 
@@ -41,7 +42,7 @@ Untuk memakai port lain: `npm run dev -- -p 4000` atau
 | `npm run start` | Menjalankan hasil build |
 | `npm run lint` | ESLint (aturan Next.js + TypeScript) |
 | `npm run typecheck` | Pemeriksaan TypeScript (`tsc --noEmit`) |
-| `npm run test` | Unit test (Vitest): content engine, rendering semua dokumen, keamanan, pencarian, validasi data |
+| `npm run test` | Unit test (Vitest): content engine, rendering semua dokumen, keamanan, pencarian, validasi data, kuis & keterkaitan lintas jalur |
 | `npm run test:e2e` | Uji browser end-to-end memakai **Microsoft Edge** yang terpasang (jalankan `npm run build` dulu) |
 | `npm run content:check` | Validasi konten saja (tautan rusak, slug duplikat, dsb.); exit 1 bila ada error |
 | `npm run content:report` | Menulis ulang `../reports/CONTENT-INVENTORY.md` & `../reports/CONTENT-COVERAGE.md` |
@@ -55,13 +56,19 @@ Untuk memakai port lain: `npm run dev -- -p 4000` atau
 
 | Area | Isi |
 |---|---|
-| **Dashboard** (`/`) | Pencarian global, statistik dokumentasi (dihitung dari file), 2 learning path dengan progress, Lanjutkan membaca, Baru dibuka, Bookmark, Learning roadmap, Navigasi cepat |
-| **Learning path** (`/web-security`, `/android-security`, `/general`) | Overview, modul berurutan sesuai `INDEX.md`, status & progress per modul, estimasi waktu baca, bagian (BAGIAN I…) per modul, dokumentasi pendukung, tombol mulai/lanjutkan |
+| **Dashboard** (`/`) | Pencarian global, statistik dokumentasi (dihitung dari file), 3 learning path dan HTTP Reference Center dengan progress, Lanjutkan membaca, Baru dibuka, Bookmark, Learning roadmap, Navigasi cepat |
+| **Learning path** (`/web-security`, `/android-security`, `/api-security`, `/http-reference`, `/general`) | Overview, modul berurutan sesuai `INDEX.md`, status & progress per modul, estimasi waktu baca, bagian (BAGIAN I…) per modul, dokumentasi pendukung, tombol mulai/lanjutkan |
 | **Reader** (`/docs/...`) | Layout 3 kolom (sidebar navigasi, artikel, *On this page*), breadcrumb, metadata, isi Markdown lengkap, tabel, code block, Mermaid, callout, tautan antardokumen, dokumen terkait (tautan keluar & backlinks), sebelumnya/berikutnya, tandai selesai, bookmark, catatan |
 | **Pencarian** (`Ctrl/⌘ K`, `/search`) | Full-text di judul, heading, dan isi; toleran salah ketik (Fuse.js); highlight; filter kategori; navigasi keyboard; riwayat pencarian; hasil langsung menuju heading |
 | **Bookmark** (`/bookmarks`) | Tambah/hapus, cari, filter kategori, tanggal simpan |
 | **Progress** (`/progress`) | Total/selesai/sedang/belum dibaca, progress per jalur, riwayat membaca, lanjutkan bacaan terakhir, reset (dengan konfirmasi), ekspor & impor JSON (tervalidasi) |
 | **Catatan** (`/notes`) | Buat/edit/hapus, kaitkan ke heading tertentu, cari, ekspor Markdown, buka artikel terkait |
+| **HTTP Status Code Dictionary** (`/http-reference/status-codes`) | Cari status code berdasarkan angka atau nama; definisi, analogi, contoh response, perbandingan, registry IANA, tautan artikel |
+| **Header Dictionary** (`/http-reference/headers`) | Kamus header per kategori dengan relevansi untuk browser, Android native, dan WebView |
+| **HTTP Message Explorer** (`/http-reference/explorer`) | Klik bagian pesan HTTP statis (method, target, status, header, body) untuk melihat penjelasannya; dapat menempel pesan sendiri |
+| **Glosarium** (`/http-reference/glossary`) | Istilah API & HTTP yang dapat diklik: definisi, fungsi, cara kerja, istilah terkait, materi lengkap |
+| **Kuis** (blok ```quiz di Markdown, hub `/api-security/quiz`) | Pilihan ganda, benar/salah, mencocokkan, interpretasi pesan HTTP, studi kasus desain; pembahasan setiap pilihan; jawaban tersimpan di LocalStorage dan ikut ekspor/impor |
+| **Keterkaitan lintas jalur** | Frontmatter `related` / `crossLinks` menampilkan "Materi terkait lintas jalur" di dokumen Web, Android, API, dan HTTP tanpa mengubah isi dokumen asli |
 | **Kenyamanan baca** | Dark (default) & light mode, ukuran teks 14–22px, focus mode, fullscreen reading, sidebar bisa disembunyikan, progress bar baca, posisi scroll terakhir dipulihkan, kembali ke atas, cetak/simpan PDF |
 
 ### Keyboard shortcuts (halaman artikel)
@@ -100,8 +107,11 @@ Penempatan otomatis:
 
 - File di `owasp-top10/` masuk ke **Web Security** (biru).
 - File di `owasp-mobile-top10/` masuk ke **Android Security** (hijau).
+- File di `api-security/` masuk ke **API Security** (oranye); sub-folder
+  bernomor (`01-fundamentals/` …) menjadi kelompok modul di sidebar.
+- File di `http-reference/` masuk ke **HTTP Reference Center** (violet).
 - File `INDEX.md` di dalam folder menjadi **Pengantar** jalur itu.
-- File di root repo masuk ke **Dokumentasi Umum** (ungu), kecuali
+- File di root repo masuk ke **Dokumentasi Umum** (abu-abu), kecuali
   didaftarkan di `rootFileAssignments` (lihat §5).
 
 ### Frontmatter (opsional, tidak wajib)
@@ -112,13 +122,28 @@ Dokumen tanpa frontmatter tetap tampil normal. Bila perlu override:
 ---
 title: Judul tampilan (bila tidak ada H1)
 description: Ringkasan untuk kartu modul
-track: web            # web | android | general
+track: web            # web | android | api | http | general
 group: supporting     # intro | roadmap | module | supporting
 order: 5              # urutan di dalam grup
 id: owasp-top10/A01-broken-access-control.md   # identifier stabil (lihat bawah)
 slug: owasp-top10/bac # URL kustom
+related:              # keterkaitan lintas jalur, dua arah (path dari root repo)
+  - api-security/07-owasp-api-security/API1-broken-object-level-authorization.md
 ---
 ```
+
+Untuk menautkan dokumen yang **tidak boleh diubah** (misalnya `owasp-top10/*`),
+pakai `crossLinks` di dokumen lain: peta `path sumber → daftar path tujuan`.
+Contoh lengkapnya ada di
+`../api-security/09-web-android-integration/02-peta-keterkaitan-web-android-api.md`.
+Path yang tidak ditemukan dilaporkan sebagai error oleh `npm run content:check`.
+
+### Menambah soal kuis
+
+Tulis blok kode berbahasa `quiz` berisi YAML di file Markdown mana pun. Format,
+lima jenis soal, dan aturan ID dijelaskan di
+`../api-security/13-learning-evaluation/INDEX.md`. Soal yang formatnya salah
+ditampilkan sebagai peringatan di halaman dan dilaporkan oleh `npm run content:check`.
 
 ---
 

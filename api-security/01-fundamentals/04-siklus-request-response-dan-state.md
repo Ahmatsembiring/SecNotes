@@ -145,13 +145,15 @@ POST /v1/loans HTTP/1.1
 Host: api.perpustakaan.example
 Authorization: Bearer <access-token-fiktif>
 Content-Type: application/json
-Idempotency-Key: 5b1d2c9e-6f0a-4a57-9d2e-7c1b3a4f8e21
+Idempotency-Key: "5b1d2c9e-6f0a-4a57-9d2e-7c1b3a4f8e21"
 
 {"bookId": "B-2041", "durationDays": 14}
 ```
 
 Header `Idempotency-Key` sedang distandarkan oleh IETF dalam bentuk **Internet-Draft**
-(belum menjadi RFC saat verifikasi). Banyak API sudah memakainya, tetapi perilakunya tetap
+(belum menjadi RFC saat verifikasi). Draft tersebut mendefinisikan nilainya sebagai *String* dalam
+format Structured Field (RFC 9651), sehingga ditulis di dalam tanda kutip seperti contoh di atas.
+Banyak API sudah memakainya, tetapi perilakunya tetap
 harus didokumentasikan di kontrak API Anda: berapa lama kunci disimpan, apa yang terjadi
 bila kunci sama dipakai dengan body berbeda (umumnya ditolak), dan apa jawaban bila
 request pertama masih diproses.

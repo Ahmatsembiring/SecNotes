@@ -93,7 +93,7 @@ Accept: application/json
 Authorization: Bearer eyJhbGciOiJFUzI1NiJ9.contoh-fiktif.tanda-tangan
 Content-Type: application/json; charset=utf-8
 Content-Length: 37
-Idempotency-Key: 9d0f6e1a-3b7c-4c8e-a2f5-1e6d7b9c0a34
+Idempotency-Key: "9d0f6e1a-3b7c-4c8e-a2f5-1e6d7b9c0a34"
 Accept-Encoding: gzip
 
 {"bookId":"B-2041","durationDays":14}

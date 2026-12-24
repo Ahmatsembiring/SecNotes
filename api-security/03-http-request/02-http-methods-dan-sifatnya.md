@@ -93,7 +93,7 @@ POST /v1/loans HTTP/1.1
 Host: api.perpustakaan.example
 Authorization: Bearer <token-fiktif>
 Content-Type: application/json
-Idempotency-Key: 2f8c1d7e-9a4b-4e3f-8c6d-5b2a1e0f9d77
+Idempotency-Key: "2f8c1d7e-9a4b-4e3f-8c6d-5b2a1e0f9d77"
 
 {"bookId": "B-2041", "durationDays": 14}
 ```

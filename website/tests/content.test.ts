@@ -8,6 +8,7 @@ import { getContentIndex, getDocBySlug, getPrevNext } from "@/lib/content";
 import { renderDocToHast } from "@/lib/content/render-pipeline";
 import { resolveRelative, getContentRoot } from "@/lib/content/paths";
 import { slugFromRelPath } from "@/lib/content/slug";
+import { isSitePageLink } from "@/config/site";
 
 /** Hitung file .md secara independen dari engine (pembanding). */
 function countMarkdownIndependently(root: string): string[] {
@@ -130,12 +131,13 @@ describe("rendering (semua dokumen)", () => {
     const lastLine = doc.body.trim().split("\n").filter((l) => /[a-zA-Z]{4}/.test(l) && !l.startsWith("|") && !l.startsWith("```")).pop()!;
     const word = lastLine.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter((w) => w.length > 4).pop();
     if (word) expect(hastToString(hast)).toContain(word);
-    // tautan internal sudah diubah ke URL situs; eksternal hanya http(s)/mailto
+    // tautan internal sudah diubah ke URL situs; eksternal hanya http(s)/mailto;
+    // rute halaman situs (alat interaktif seperti /http-reference/explorer) boleh ditautkan langsung
     for (const a of r.links) {
       const href = String(a.properties.href ?? "");
       if (a.properties.dataBrokenLink !== undefined) throw new Error(`broken link ${a.properties.dataBrokenLink}`);
       if (href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("#")) continue;
-      expect(href.startsWith("/docs/") || href.startsWith("/content-assets/")).toBe(true);
+      expect(href.startsWith("/docs/") || href.startsWith("/content-assets/") || isSitePageLink(href), href).toBe(true);
     }
   });
 

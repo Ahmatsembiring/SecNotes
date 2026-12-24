@@ -133,8 +133,11 @@ aplikasi — terapkan prinsip yang sama: jangan menyimpan data sensitif tanpa ke
 
 Tinggi: WebView memiliki cache yang menghormati header ini. Mode cache dapat diatur melalui
 `WebSettings.setCacheMode()` (misalnya `LOAD_DEFAULT` atau `LOAD_NO_CACHE`), dan cache dapat dibersihkan
-dengan `WebView.clearCache()` — misalnya saat pengguna logout. Cache WebView bersifat per aplikasi,
-sehingga pembersihan berlaku untuk semua WebView di aplikasi tersebut.
+dengan `WebView.clearCache()` — misalnya saat pengguna logout.
+
+> **Catatan kejujuran:** Cakupan `clearCache()`, yaitu apakah pembersihan berlaku untuk semua WebView di
+> aplikasi, belum dapat diverifikasi dari teks dokumentasi `WebView` secara verbatim pada sesi riset ini.
+> Periksa deskripsi method tersebut di dokumentasi resmi sebelum mengandalkan perilakunya.
 
 ## Referensi resmi
 

@@ -72,6 +72,9 @@ function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(msg);
 }
 
+/** Halaman alat interaktif jalur API Security & HTTP Reference Center. */
+const TOOL_PAGES = ["/http-reference/status-codes", "/http-reference/headers", "/http-reference/explorer", "/http-reference/glossary", "/api-security/quiz"];
+
 const overflowX = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 async function main() {
@@ -84,7 +87,7 @@ async function main() {
   // ------------------------------------------------------------------ halaman
   await test("Semua halaman utama terbuka (200) tanpa error console/hydration", async () => {
     const ctx = await newContext();
-    for (const url of ["/", "/web-security", "/android-security", "/general", "/search", "/bookmarks", "/progress", "/notes"]) {
+    for (const url of ["/", "/web-security", "/android-security", "/api-security", "/http-reference", "/general", "/search", "/bookmarks", "/progress", "/notes", ...TOOL_PAGES]) {
       const { page, errors, status } = await open(ctx, url);
       assert(status === 200, `${url} status ${status}`);
       assert(errors.length === 0, `${url}: ${errors[0]}`);
@@ -125,6 +128,83 @@ async function main() {
     for (const url of ["/.env", "/.git/config", "/content-assets/..%2F.git%2Fconfig", "/content-assets/website/package.json"]) {
       const r = await fetch(BASE + url);
       assert(r.status === 404, `${url} seharusnya 404, dapat ${r.status}`);
+    }
+    await ctx.close();
+  });
+
+  // ------------------------------------------------- API Security & HTTP Reference
+  await test("Status Code Dictionary: cari 403 lalu buka detailnya", async () => {
+    const ctx = await newContext();
+    const { page, errors } = await open(ctx, "/http-reference/status-codes");
+    await page.getByTestId("status-search").fill("403");
+    await page.locator("[data-testid=status-item][data-code='403']").first().click();
+    await page.locator("[data-testid=status-detail][data-code='403']").waitFor({ timeout: 5000 });
+    assert(errors.length === 0, errors[0] ?? "");
+    await ctx.close();
+  });
+
+  await test("Header Dictionary: pencarian 'cache' menampilkan Cache-Control", async () => {
+    const ctx = await newContext();
+    const { page } = await open(ctx, "/http-reference/headers");
+    const before = await page.getByTestId("header-item").count();
+    await page.getByTestId("header-search").fill("cache");
+    await page.locator("[data-testid=header-item][data-header='Cache-Control']").waitFor({ timeout: 5000 });
+    const after = await page.getByTestId("header-item").count();
+    assert(after > 0 && after < before, `hasil filter tidak menyempit: ${before} → ${after}`);
+    await ctx.close();
+  });
+
+  await test("HTTP Message Explorer: klik bagian pesan menampilkan penjelasannya", async () => {
+    const ctx = await newContext();
+    const { page } = await open(ctx, "/http-reference/explorer");
+    const part = page.locator("[data-testid=explorer-part][data-part='header-0']").first();
+    await part.click();
+    await page.locator("[data-testid=explorer-explain][data-part='header-0']").waitFor({ timeout: 5000 });
+    assert((await part.getAttribute("aria-pressed")) === "true", "bagian yang diklik tidak aktif");
+    await ctx.close();
+  });
+
+  await test("Glosarium: istilah dapat diklik untuk membuka definisi", async () => {
+    const ctx = await newContext();
+    const { page } = await open(ctx, "/http-reference/glossary");
+    await page.getByTestId("glossary-toggle").first().click();
+    await page.getByTestId("glossary-detail").first().waitFor({ timeout: 5000 });
+    await ctx.close();
+  });
+
+  await test("Kuis: jawaban tersimpan setelah refresh & terhitung di halaman kuis", async () => {
+    const ctx = await newContext();
+    const quizHref = docHrefs.find((h) => /kuis-01/.test(h));
+    assert(quizHref, "dokumen kuis-01 tidak ada di indeks");
+    const { page, errors } = await open(ctx, quizHref);
+    assert((await page.getByTestId("quiz-card").count()) >= 8, "kurang dari 8 soal dirender");
+    assert((await page.getByTestId("quiz-invalid").count()) === 0, "ada soal yang gagal diparse");
+    const single = page.locator("[data-testid=quiz-card][data-quiz-id='api-m01-q01']");
+    await single.getByTestId("quiz-option").first().check();
+    await single.getByTestId("quiz-check").click();
+    await single.getByTestId("quiz-result").waitFor({ timeout: 5000 });
+    const tf = page.locator("[data-testid=quiz-card][data-quiz-id='api-m01-q02']");
+    await tf.getByTestId("quiz-true").click();
+    await tf.getByTestId("quiz-result").waitFor({ timeout: 5000 });
+    await page.reload({ waitUntil: "networkidle" });
+    await page.locator("[data-testid=quiz-card][data-quiz-id='api-m01-q01'] [data-testid=quiz-result]").waitFor({ timeout: 5000 });
+    await page.locator("[data-testid=quiz-card][data-quiz-id='api-m01-q02'] [data-testid=quiz-result]").waitFor({ timeout: 5000 });
+    assert(errors.length === 0, errors[0] ?? "");
+    const hub = await ctx.newPage();
+    await hub.goto(BASE + "/api-security/quiz", { waitUntil: "networkidle" });
+    const score = (await hub.getByTestId("quiz-hub-score").textContent()) ?? "";
+    assert(/^2\/\d+ dijawab/.test(score.trim()), `skor hub tidak sesuai: "${score}"`);
+    assert((await hub.getByTestId("quiz-hub-item").count()) >= 13, "daftar kuis di hub kurang dari 13");
+    await ctx.close();
+  });
+
+  await test("Kategori Web & Android menampilkan materi terkait API/HTTP (metadata lintas jalur)", async () => {
+    const ctx = await newContext();
+    for (const url of ["/docs/owasp-top10/a01-broken-access-control", docHrefs.find((h) => /owasp-mobile-top10\/m03/.test(h))!]) {
+      const { page } = await open(ctx, url);
+      const hrefs = await page.locator("[data-testid=related-meta] a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
+      assert(hrefs.some((h) => h.startsWith("/docs/api-security/") || h.startsWith("/docs/http-reference/")), `${url}: tidak ada tautan API/HTTP di related-meta`);
+      await page.close();
     }
     await ctx.close();
   });
@@ -338,14 +418,16 @@ async function main() {
   });
 
   // --------------------------------------------------------------- responsive
-  await test("Tanpa horizontal overflow di 1920/1366/768/390/360 (halaman utama, reader, search)", async () => {
+  await test("Tanpa horizontal overflow di 1920/1366/768/390/360 (halaman utama, reader, search, alat API/HTTP)", async () => {
+    const apiDocs = [/kuis-13/, /cross-platform-security-concepts/, /peta-keterkaitan-web-android-api/, /galeri-contoh-pesan-http/].map((re) => docHrefs.find((h) => re.test(h))).filter((h): h is string => !!h);
     for (const [w, h] of [[1920, 1080], [1366, 768], [768, 1024], [390, 844], [360, 740]] as const) {
       const ctx = await newContext({ width: w, height: h });
-      for (const url of ["/", "/web-security", "/docs/owasp-top10/a01-broken-access-control", "/docs/owasp-top10/a03-injection", "/docs/celah-kritis-dan-sinyal-arsitektur", "/search?q=jwt", "/progress", "/notes", "/bookmarks"]) {
+      for (const url of ["/", "/web-security", "/docs/owasp-top10/a01-broken-access-control", "/docs/owasp-top10/a03-injection", "/docs/celah-kritis-dan-sinyal-arsitektur", "/search?q=jwt", "/progress", "/notes", "/bookmarks", "/api-security", "/http-reference", ...TOOL_PAGES, ...apiDocs]) {
         const { page } = await open(ctx, url);
         const ox = await overflowX(page);
         assert(ox <= 0, `${w}px ${url}: overflow ${ox}px`);
         if (w === 390 && url === "/") await page.screenshot({ path: path.join(OUT, "mobile-390-home.png"), fullPage: false });
+        if (w === 390 && url === "/http-reference/explorer") await page.screenshot({ path: path.join(OUT, "mobile-390-explorer.png"), fullPage: false });
         await page.close();
       }
       await ctx.close();

@@ -52,8 +52,9 @@ konsep *origin* dipakai oleh Same-Origin Policy dan CORS.
 
 Origin juga dapat bersifat **opaque** — origin "tanpa identitas" yang diserialisasi sebagai teks
 `null`. Contohnya dokumen di dalam iframe ber-`sandbox` dan dokumen dengan skema seperti `data:`.
-Untuk skema `file:`, URL Standard menyerahkan origin kepada implementasi dan menganjurkan origin
-opaque bila ragu; dalam praktik, konten `file:` umumnya mengirim `Origin: null`.
+Untuk skema `file:`, URL Standard menyerahkan origin kepada implementasi: *"Unfortunate as it is, this is
+left as an exercise to the reader. When in doubt, return a new opaque origin."*
+Dalam praktik, konten `file:` umumnya mengirim `Origin: null`.
 
 ## Same-Origin Policy: yang dibatasi adalah membaca
 
